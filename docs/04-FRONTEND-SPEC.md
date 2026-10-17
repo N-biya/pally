@@ -477,7 +477,7 @@ Grouped list (sections: Business, Appearance, Language, WhatsApp, Reminders, Pri
 ## 9. Copy guidelines
 - Short, warm, plain: "Order saved", "Couldn't read this message. Fill it in yourself?"
 - Address the seller as "you"; no jargon ("sync" → "Saved to cloud" in user-facing text; "parse" → "read").
-- Money always "Rs 3,200" (no "PKR", no decimals unless needed).
+- Money always "Rs 3,200" (no "PKR", no decimals unless needed), in Urdu too, with Western digits and LTR isolation. Helpers in `core/l10n/formatters.dart`; dates/times always shown in Asia/Karachi.
 - Dates: "Sat 18 Oct", "Tomorrow", "Today"; times "4 pm", "4:30 pm".
 - All strings in ARB files; no hard-coded text in widgets.
 

@@ -86,19 +86,18 @@ const List<String> _settingsPages = [
   Routes.settingsAccount,
 ];
 
-// TODO(DS-05): move labels to ARB files.
-const Map<String, String> _moreLinks = {
-  'Catalog': Routes.catalog,
-  'Insights': Routes.insights,
-  'Templates': Routes.templates,
-  'Settings': Routes.settings,
-};
+final List<PlaceholderLink> _moreLinks = [
+  (label: (l) => l.moreCatalog, path: Routes.catalog),
+  (label: (l) => l.moreInsights, path: Routes.insights),
+  (label: (l) => l.moreTemplates, path: Routes.templates),
+  (label: (l) => l.moreSettings, path: Routes.settings),
+];
 
 GoRoute _route(
   String path, {
   List<RouteBase> children = const [],
   bool fullScreen = false,
-  Map<String, String> links = const {},
+  List<PlaceholderLink> links = const [],
 }) => GoRoute(
   path: path,
   parentNavigatorKey: fullScreen ? _rootKey : null,
@@ -109,10 +108,10 @@ GoRoute _route(
 StatefulShellBranch _branch(
   String path,
   List<RouteBase> children, {
-  Map<String, String> links = const {},
+  List<PlaceholderLink> links = const [],
 }) => StatefulShellBranch(
   routes: [_route(path, children: children, links: links)],
 );
 
-Widget _placeholder(Map<String, String> links) =>
+Widget _placeholder(List<PlaceholderLink> links) =>
     PlaceholderScreen(links: links);

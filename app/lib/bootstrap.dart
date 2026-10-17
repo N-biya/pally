@@ -5,15 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/core/config/constants.dart';
 import 'package:parchi/core/config/env.dart';
-import 'package:parchi/core/theme/theme_controller.dart';
+import 'package:parchi/core/config/preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
-
-/// Business-logic timezone for every date calculation.
-const businessTimeZone = 'Asia/Karachi';
 
 /// Starts the app: binding, error handlers, timezone, Supabase, DB, then
 /// [runApp] inside a [ProviderScope].

@@ -10,7 +10,10 @@ function Invoke-Step([string]$Exe, [string[]]$ArgList) {
 }
 
 switch ($Task) {
-  'gen' { Invoke-Step dart @('run', 'build_runner', 'build', '--delete-conflicting-outputs') }
+  'gen' {
+    Invoke-Step flutter @('gen-l10n')
+    Invoke-Step dart @('run', 'build_runner', 'build', '--delete-conflicting-outputs')
+  }
   'test' { Invoke-Step flutter @('test') }
   'analyze' { Invoke-Step flutter @('analyze') }
   'format' { Invoke-Step dart @('format', 'lib', 'test', 'tool') }

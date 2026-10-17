@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/core/l10n/l10n.dart';
+import 'package:parchi/core/l10n/locale_controller.dart';
 import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/theme/app_theme.dart';
 import 'package:parchi/core/theme/theme_controller.dart';
 
-/// Root widget. Supported locales land in DS-05; typography already
-/// follows the resolved locale via [localizeTheme].
+/// Root widget: theme, locale (EN/UR, RTL for Urdu) and router.
+/// Typography follows the resolved locale via [localizeTheme].
 class ParchiApp extends ConsumerWidget {
   const ParchiApp({super.key});
 
@@ -13,7 +15,10 @@ class ParchiApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(themeControllerProvider);
     return MaterialApp.router(
-      title: 'Parchi',
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      locale: ref.watch(localeControllerProvider).locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildAppTheme(
         settings.preset.tokens(Brightness.light),
         Brightness.light,

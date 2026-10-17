@@ -4,7 +4,10 @@ set -eu
 cd "$(dirname "$0")/.."
 
 case "${1:-}" in
-  gen) dart run build_runner build --delete-conflicting-outputs ;;
+  gen)
+    flutter gen-l10n
+    dart run build_runner build --delete-conflicting-outputs
+    ;;
   test) flutter test ;;
   analyze) flutter analyze ;;
   format) dart format lib test tool ;;

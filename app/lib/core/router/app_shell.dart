@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-// TODO(DS-05): move labels to ARB files.
-const _labels = ['Today', 'Orders', 'Customers', 'More'];
-const _newLabel = 'New';
+List<String> _labels(AppLocalizations l10n) => [
+  l10n.tabToday,
+  l10n.tabOrders,
+  l10n.tabCustomers,
+  l10n.tabMore,
+];
 
 /// Bottom navigation shell: 4 tabs with a centre "New" button (FE §4).
 ///
@@ -35,7 +39,7 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: navigationShell,
       floatingActionButton: FloatingActionButton(
-        tooltip: _newLabel,
+        tooltip: context.l10n.newOrder,
         onPressed: () => unawaited(_showCaptureSheet(context)),
         child: const Icon(PhosphorIconsBold.plus),
       ),
@@ -44,7 +48,7 @@ class AppShell extends StatelessWidget {
         shape: const CircularNotchedRectangle(),
         child: Row(
           children: [
-            for (var i = 0; i < _labels.length; i++) ...[
+            for (var i = 0; i < _icons.length; i++) ...[
               if (i == 2) const SizedBox(width: 72),
               Expanded(child: _tab(context, i)),
             ],
@@ -67,7 +71,7 @@ class AppShell extends StatelessWidget {
           children: [
             Icon(selected ? fill : regular),
             Text(
-              _labels[i],
+              _labels(context.l10n)[i],
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall,

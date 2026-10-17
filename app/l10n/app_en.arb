@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appTitle": "Parchi",
+  "tabToday": "Today",
+  "tabOrders": "Orders",
+  "tabCustomers": "Customers",
+  "tabMore": "More",
+  "newOrder": "New",
+  "@newOrder": {"description": "Centre bottom-bar button that opens the capture sheet."},
+  "moreCatalog": "Catalog",
+  "moreInsights": "Insights",
+  "moreTemplates": "Message templates",
+  "moreSettings": "Settings",
+  "dayToday": "Today",
+  "dayTomorrow": "Tomorrow",
+  "dayYesterday": "Yesterday",
+  "languageSystem": "Phone language",
+  "languageEnglish": "English",
+  "languageUrdu": "اردو",
+  "@languageUrdu": {"description": "Always shown in Urdu script so Urdu readers can find it."}
+}

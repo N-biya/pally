@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/theme/presets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-/// Loaded once in `bootstrap()` and overridden there.
-final sharedPreferencesProvider = Provider<SharedPreferences>(
-  (ref) => throw UnimplementedError('sharedPreferencesProvider not overridden'),
-);
 
 @immutable
 class ThemeSettings {
