@@ -68,7 +68,8 @@ AppTokens _build(
   // Text and fills move away from the backgrounds: darker on light paper.
   final away = isLight ? -1 : 1;
 
-  Color fit(Hct start, List<Color> against) => _fitTone(start, away, against);
+  Color fit(Hct start, List<Color> against, {double min = aaBody}) =>
+      _fitTone(start, away, against, min);
   Color fitColor(Color c, List<Color> against) =>
       against.every((o) => contrastRatio(c, o) >= aaBody)
       ? c
@@ -82,7 +83,11 @@ AppTokens _build(
     Hct.from(brandHct.hue, inkTint.chroma, isLight ? 40 : 76),
     backgrounds,
   );
-  final inkFaint = tone(inkTint, isLight ? 62 : 48);
+  final inkFaint = fit(
+    Hct.from(brandHct.hue, inkTint.chroma, isLight ? 62 : 48),
+    backgrounds,
+    min: aaLarge,
+  );
   final rule = tone(paperTint, isLight ? 87 : 22);
 
   // "On" colours sit on the opposite end: light text on dark fills in light
@@ -118,12 +123,12 @@ AppTokens _build(
   );
 }
 
-/// Steps [start]'s tone by [direction] until it passes AA against all of
-/// [against]. Hue and chroma are kept (gamut permitting).
-Color _fitTone(Hct start, int direction, List<Color> against) {
+/// Steps [start]'s tone by [direction] until its contrast against all of
+/// [against] is at least [min]. Hue and chroma are kept (gamut permitting).
+Color _fitTone(Hct start, int direction, List<Color> against, double min) {
   for (var t = start.tone; t >= 0 && t <= 100; t += direction) {
     final c = Color(Hct.from(start.hue, start.chroma, t).toInt());
-    if (against.every((o) => contrastRatio(c, o) >= aaBody)) return c;
+    if (against.every((o) => contrastRatio(c, o) >= min)) return c;
   }
   // Pure black/white always passes against the paper family.
   return Color(direction < 0 ? 0xFF000000 : 0xFFFFFFFF);

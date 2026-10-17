@@ -41,7 +41,7 @@ All tokens live in `core/theme/` as a `ThemeExtension<AppTokens>` plus a Materia
 | `paperSunken` | Inputs, grouped areas, list headers | `#F3EAE0` | `#2C211C` |
 | `ink` | Primary text, primary buttons | `#2B1A14` | `#F3E9DF` |
 | `inkMuted` | Secondary text | `#6E5A50` | `#BFAEA2` |
-| `inkFaint` | Placeholder, disabled | `#A4928A` | `#7D6C63` |
+| `inkFaint` | Placeholder, disabled (never text that must be read) | `#98837A` | `#7D6C63` |
 | `rule` | Hairline borders, dividers, perforations | `#E3D5C6` | `#3E2F28` |
 | `brand` (chocolate) | Brand surfaces, app bar accents, selected nav | `#4A2C21` | `#E8C4A8` |
 | `onBrand` | Text on brand | `#FFF8F1` | `#2B1A14` |
@@ -58,7 +58,7 @@ All tokens live in `core/theme/` as a `ThemeExtension<AppTokens>` plus a Materia
 
 Rules:
 - `stamp` and `danger` are both reds; **danger is always paired with an icon and text**, never colour alone. `stamp` is never used for errors.
-- All text/background pairs above meet WCAG AA (4.5:1 for body, 3:1 for ≥ 18 sp bold). A widget test asserts this for every preset (ticket DS-04).
+- All text/background pairs above meet WCAG AA (4.5:1 for body, 3:1 for ≥ 18 sp bold). `inkFaint` is held to 3:1 on every paper tone (placeholders/disabled only; light value darkened from `#A4928A` in every preset to reach it). A unit test asserts this for every preset (ticket DS-04); the pair list lives in `core/theme/contrast.dart`.
 
 ### 2.2 Theme presets (Settings → Appearance)
 Each preset defines the full token table for light and dark. Paper/ink tones shift subtly to match. Full tables live in `core/theme/presets.dart`; semantic colours (success, warning, highlight, danger, info) are shared across presets. Light-mode stamps for Pistachio, Saffron and Rose were darkened from the original brief (`#C0703A`, `#D08A1E`, `#D0577A`) so text on and in stamp colour passes AA.
@@ -165,7 +165,7 @@ Rubber-stamp chip: 1.5 px border in stamp colour, text in same colour, transpare
 | ready | `success` | READY | تیار |
 | out_for_delivery | `info` | ON THE WAY | راستے میں |
 | delivered | `success` (filled `successSoft`) | DELIVERED | پہنچ گیا |
-| cancelled | `inkFaint`, strikethrough | CANCELLED | منسوخ |
+| cancelled | `inkMuted`, strikethrough | CANCELLED | منسوخ |
 
 Payment status uses a separate small `PaymentTag` (not a stamp): Unpaid (`stamp`), Partial (`warning`), Paid (`success`), Overpaid (`info`).
 

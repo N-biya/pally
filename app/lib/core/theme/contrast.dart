@@ -18,8 +18,13 @@ bool meetsAA(Color foreground, Color background, {bool largeText = false}) =>
 /// Text/background token pairs that must pass AA in every theme
 /// (FE §2.1), as `(foreground, background, minimum)` token names.
 ///
-/// `inkFaint` (placeholder/disabled) is excluded; WCAG exempts disabled text.
+/// `inkFaint` (placeholders, disabled text) is held to 3:1 rather than 4.5:1;
+/// it must never be used for text that has to be read (e.g. CANCELLED stamps
+/// use `inkMuted`).
 const List<(String, String, double)> contrastPairs = [
+  ('inkFaint', 'paper', aaLarge),
+  ('inkFaint', 'paperRaised', aaLarge),
+  ('inkFaint', 'paperSunken', aaLarge),
   ('ink', 'paper', aaBody),
   ('ink', 'paperRaised', aaBody),
   ('ink', 'paperSunken', aaBody),
