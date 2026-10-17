@@ -1,0 +1,22 @@
+# Dev tasks for Windows. Usage: ./tool/dev.ps1 <gen|test|analyze|format|check>
+param([Parameter(Mandatory)][ValidateSet('gen', 'test', 'analyze', 'format', 'check')][string]$Task)
+
+$ErrorActionPreference = 'Stop'
+Set-Location (Join-Path $PSScriptRoot '..')
+
+function Invoke-Step([string]$Exe, [string[]]$ArgList) {
+  & $Exe @ArgList
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+switch ($Task) {
+  'gen' { Invoke-Step dart @('run', 'build_runner', 'build', '--delete-conflicting-outputs') }
+  'test' { Invoke-Step flutter @('test') }
+  'analyze' { Invoke-Step flutter @('analyze') }
+  'format' { Invoke-Step dart @('format', 'lib', 'test', 'tool') }
+  'check' {
+    Invoke-Step dart @('format', '--output=none', '--set-exit-if-changed', 'lib', 'test', 'tool')
+    Invoke-Step flutter @('analyze')
+    Invoke-Step flutter @('test')
+  }
+}

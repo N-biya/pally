@@ -49,7 +49,7 @@ Read with: `01-PRD.md` (what), `03-SECURITY-AND-ACCESS.md` (RLS, secrets), `04-F
 | Framework | Flutter (latest stable), Dart 3 | Android only. `minSdk 24`, `targetSdk` = latest required by Play. |
 | State | `flutter_riverpod` + `riverpod_annotation` / `riverpod_generator` | AsyncNotifier / Notifier; no global singletons. |
 | Navigation | `go_router` | Typed routes, deep links for share intent and notifications. |
-| Local DB | `drift` + `sqlcipher_flutter_libs` | Encrypted SQLite. Reactive streams. |
+| Local DB | `drift` + `sqlcipher_flutter_libs` | Encrypted SQLite. Reactive streams. Pinned to drift 2.31 / sqlite3 2.x with `sqlcipher_flutter_libs` 0.6.x (0.7.0+eol is empty — no encryption). Moving to sqlite3 3.x needs its own SQLCipher setup. |
 | Models | `freezed` + `json_serializable` | Immutable domain models. |
 | Backend SDK | `supabase_flutter` | Auth, PostgREST, Storage, Functions. |
 | Google sign-in | `google_sign_in` | Native ID token → `supabase.auth.signInWithIdToken`. |
@@ -73,7 +73,7 @@ Read with: `01-PRD.md` (what), `03-SECURITY-AND-ACCESS.md` (RLS, secrets), `04-F
 | UUIDs | `uuid` (v7 preferred, time-ordered) | Client-generated primary keys. |
 | Logging | `logger` (debug only), crash reporting via Sentry free tier with PII scrubbing (optional, off by default) | |
 | Testing | `flutter_test`, `mocktail`, `integration_test`, Drift in-memory DB | |
-| Lints | `very_good_analysis` or `flutter_lints` strict + `custom_lint` + `riverpod_lint` | |
+| Lints | `very_good_analysis` (+ `riverpod_lint` deferred) | `riverpod_lint` for Riverpod 3 needs `meta` ≥1.18, newer than Flutter 3.41 ships; add it after a Flutter upgrade. |
 
 ### Backend
 | Concern | Choice |
