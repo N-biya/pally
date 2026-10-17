@@ -191,14 +191,14 @@ Opened by the FAB. Three large options, each a horizontal row with a line illust
 Plus a tip at the bottom: "Fastest: in WhatsApp, long-press the message → Share → Parchi" with a 3-frame mini illustration.
 
 ### 3.7 Other shared components
-- `ParchiButton`: primary (ink fill), stamp (stamp fill, max one per screen), secondary (outlined `rule`), text. Height 52, radius 12, label `label` style. Loading state keeps width.
+- `ParchiButton`: primary (ink fill), stamp (stamp fill, max one per screen), secondary (outlined `rule`), text, danger (`danger` fill, destructive confirmations only). Height 52, radius 12, label `label` style. Loading state keeps width.
 - `ParchiInput`: filled `paperSunken`, no underline, 12 radius, label above field (not floating — clearer in Urdu).
 - `SectionHeader`: Fraunces `titleM` + optional trailing action.
 - `EmptyState`: illustration + Fraunces headline + one sentence + one action.
 - `OfflineBanner`: thin bar under the app bar, `paperSunken` with wilting-signal icon: "Offline — everything still works. We'll sync later."
 - `SyncDot`: tiny indicator in the app bar (synced / syncing / pending N / error).
 - `QuantityStepper`: − [mono number] +, long-press to repeat, supports decimals for kg.
-- `WhatsAppButton`: outlined, WhatsApp-green icon only (not a green fill), label "Send on WhatsApp".
+- `WhatsAppButton`: outlined, WhatsApp-green icon only (not a green fill), label "Send on WhatsApp". Icon is `#128C7E` in light mode (`#25D366` is too faint on paper) and `#25D366` in dark; see `core/theme/brand_colors.dart`.
 - `ConfirmDestructiveSheet`: for deletes; destructive button in `danger`, requires second tap.
 
 ## 4. Navigation

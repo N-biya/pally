@@ -15,5 +15,17 @@
   "dayYesterday": "گزشتہ کل",
   "languageSystem": "فون کی زبان",
   "languageEnglish": "English",
-  "languageUrdu": "اردو"
+  "languageUrdu": "اردو",
+  "offlineBanner": "آف لائن — سب کچھ چلتا رہے گا۔ ہم بعد میں محفوظ کر لیں گے۔",
+  "syncSynced": "کلاؤڈ پر محفوظ",
+  "syncSyncing": "کلاؤڈ پر محفوظ ہو رہا ہے…",
+  "syncPending": "{count, plural, =1{1 تبدیلی محفوظ ہونا باقی} other{{count} تبدیلیاں محفوظ ہونا باقی}}",
+  "syncError": "کلاؤڈ پر محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں گے۔",
+  "sendOnWhatsApp": "واٹس ایپ پر بھیجیں",
+  "cancel": "منسوخ",
+  "delete": "ڈیلیٹ",
+  "tapAgainToConfirm": "تصدیق کے لیے دوبارہ دبائیں",
+  "increase": "بڑھائیں",
+  "decrease": "کم کریں",
+  "loading": "لوڈ ہو رہا ہے"
 }

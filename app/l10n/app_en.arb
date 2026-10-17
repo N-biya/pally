@@ -6,7 +6,9 @@
   "tabCustomers": "Customers",
   "tabMore": "More",
   "newOrder": "New",
-  "@newOrder": {"description": "Centre bottom-bar button that opens the capture sheet."},
+  "@newOrder": {
+    "description": "Centre bottom-bar button that opens the capture sheet."
+  },
   "moreCatalog": "Catalog",
   "moreInsights": "Insights",
   "moreTemplates": "Message templates",
@@ -17,5 +19,26 @@
   "languageSystem": "Phone language",
   "languageEnglish": "English",
   "languageUrdu": "اردو",
-  "@languageUrdu": {"description": "Always shown in Urdu script so Urdu readers can find it."}
+  "@languageUrdu": {
+    "description": "Always shown in Urdu script so Urdu readers can find it."
+  },
+  "offlineBanner": "Offline — everything still works. We'll sync later.",
+  "syncSynced": "Saved to cloud",
+  "syncSyncing": "Saving to cloud…",
+  "syncPending": "{count, plural, =1{1 change waiting to save} other{{count} changes waiting to save}}",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncError": "Couldn't save to cloud. Will retry.",
+  "sendOnWhatsApp": "Send on WhatsApp",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "tapAgainToConfirm": "Tap again to confirm",
+  "increase": "Increase",
+  "decrease": "Decrease",
+  "loading": "Loading"
 }
