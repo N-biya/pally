@@ -10,9 +10,9 @@ case "${1:-}" in
     ;;
   test) flutter test ;;
   analyze) flutter analyze ;;
-  format) dart format lib test tool ;;
+  format) dart format lib test tool integration_test ;;
   check)
-    dart format --output=none --set-exit-if-changed lib test tool
+    dart format --output=none --set-exit-if-changed lib test tool integration_test
     flutter analyze
     flutter test --exclude-tags golden
     ;;

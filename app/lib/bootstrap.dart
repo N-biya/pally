@@ -8,12 +8,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/config/constants.dart';
 import 'package:parchi/core/config/env.dart';
 import 'package:parchi/core/config/preferences.dart';
+import 'package:parchi/core/db/database_opener.dart';
+import 'package:parchi/core/db/db_key_store.dart';
+import 'package:parchi/core/db/db_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-/// Starts the app: binding, error handlers, timezone, Supabase, DB, then
+/// Starts the app: binding, error handlers, timezone, Supabase, encrypted
+/// DB, then
 /// [runApp] inside a [ProviderScope].
 Future<void> bootstrap(Widget Function() builder) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +37,8 @@ Future<void> bootstrap(Widget Function() builder) async {
     debug: false,
   );
 
-  await _openDatabase();
+  final keys = DbKeyStore();
+  final db = await openEncryptedDatabase(keys: keys);
 
   // Loaded before runApp so the saved theme applies on the first frame.
   final prefs = await SharedPreferences.getInstance();
@@ -43,6 +48,8 @@ Future<void> bootstrap(Widget Function() builder) async {
       overrides: [
         envProvider.overrideWithValue(env),
         sharedPreferencesProvider.overrideWithValue(prefs),
+        dbKeyStoreProvider.overrideWithValue(keys),
+        appDatabaseProvider.overrideWithValue(db),
       ],
       child: builder(),
     ),
@@ -91,6 +98,3 @@ void _registerFontLicenses() {
     }
   });
 }
-
-// TODO(DB-01): open the encrypted Drift database with a key from secure storage.
-Future<void> _openDatabase() async {}

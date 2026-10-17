@@ -18,9 +18,9 @@ switch ($Task) {
   'test' { Invoke-Step flutter @('test') }
   'goldens' { Invoke-Step flutter @('test', '--tags', 'golden', '--update-goldens') }
   'analyze' { Invoke-Step flutter @('analyze') }
-  'format' { Invoke-Step dart @('format', 'lib', 'test', 'tool') }
+  'format' { Invoke-Step dart @('format', 'lib', 'test', 'tool', 'integration_test') }
   'check' {
-    Invoke-Step dart @('format', '--output=none', '--set-exit-if-changed', 'lib', 'test', 'tool')
+    Invoke-Step dart @('format', '--output=none', '--set-exit-if-changed', 'lib', 'test', 'tool', 'integration_test')
     Invoke-Step flutter @('analyze')
     Invoke-Step flutter @('test')
   }
