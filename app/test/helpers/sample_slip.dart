@@ -1,4 +1,4 @@
-import 'package:parchi/core/models/order_enums.dart';
+import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/widgets/parchi_slip.dart';
 
 /// Sat 17 Oct 2026, 4–6 pm Karachi.
@@ -19,7 +19,7 @@ SlipData sampleSlip({
     (quantity: '12', name: 'Cupcakes'),
     (quantity: '6', name: 'Brownies'),
   ],
-  fulfilment: Fulfilment.delivery,
+  deliveryType: DeliveryType.delivery,
   place: place,
   totalPaisa: 480000,
   duePaisa: 280000,

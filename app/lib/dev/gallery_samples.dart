@@ -1,4 +1,4 @@
-import 'package:parchi/core/models/order_enums.dart';
+import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/widgets/parchi_slip.dart';
 
 /// Sample data for the gallery (debug only).
@@ -11,7 +11,7 @@ abstract final class GallerySamples {
     bool urdu = false,
     OrderStatus status = OrderStatus.confirmed,
     bool overdue = false,
-    Fulfilment fulfilment = Fulfilment.delivery,
+    DeliveryType deliveryType = DeliveryType.delivery,
     int duePaisa = 280000,
     PaymentStatus payment = PaymentStatus.partial,
   }) => SlipData(
@@ -26,7 +26,7 @@ abstract final class GallerySamples {
       (quantity: '12', name: urdu ? 'کپ کیک' : 'Cupcakes'),
       (quantity: '0.5 kg', name: urdu ? 'براؤنیز' : 'Brownies'),
     ],
-    fulfilment: fulfilment,
+    deliveryType: deliveryType,
     place: urdu ? 'ڈی ایچ اے فیز 5' : 'DHA Phase 5',
     totalPaisa: 480000,
     duePaisa: duePaisa,

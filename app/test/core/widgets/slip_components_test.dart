@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/generated/app_localizations_en.dart';
-import 'package:parchi/core/models/order_enums.dart';
+import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/widgets/money_text.dart';
 import 'package:parchi/core/widgets/parchi_slip.dart';

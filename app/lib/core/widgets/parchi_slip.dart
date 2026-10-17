@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/l10n.dart';
-import 'package:parchi/core/models/order_enums.dart';
+import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/widgets/ltr.dart';
@@ -24,7 +24,7 @@ class SlipData {
     required this.customerName,
     required this.status,
     required this.items,
-    required this.fulfilment,
+    required this.deliveryType,
     required this.totalPaisa,
     required this.duePaisa,
     required this.payment,
@@ -38,7 +38,7 @@ class SlipData {
   final String customerName;
   final OrderStatus status;
   final List<SlipItem> items;
-  final Fulfilment fulfilment;
+  final DeliveryType deliveryType;
   final int totalPaisa;
   final int duePaisa;
   final PaymentStatus payment;

@@ -3,7 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:parchi/core/models/order_enums.dart';
+import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/widgets/parchi_slip.dart';
 
 import '../helpers/fonts.dart';

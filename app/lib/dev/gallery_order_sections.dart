@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:parchi/core/l10n/formatters.dart';
-import 'package:parchi/core/models/order_enums.dart';
+import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/widgets/ai_field.dart';
 import 'package:parchi/core/widgets/capture_sheet.dart';
@@ -50,7 +50,7 @@ List<Widget> orderSections({required bool urdu}) => [
       data: GallerySamples.slip(
         urdu: urdu,
         status: OrderStatus.delivered,
-        fulfilment: Fulfilment.pickup,
+        deliveryType: DeliveryType.pickup,
         duePaisa: 0,
         payment: PaymentStatus.paid,
       ),

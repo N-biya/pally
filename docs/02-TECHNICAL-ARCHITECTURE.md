@@ -372,6 +372,8 @@ Mirrors the synced tables 1:1 with the same columns, plus:
 | `prep_checks(date, product_key, checked)` | Local prep-list tick boxes (not synced). |
 | `orders.payment_status` | Derived and cached locally for fast filtering; recomputed on payment/order change. Not synced. |
 
+Local representation notes (DB-02): money columns are `int` paisa; `numeric` quantities are `real` rounded to 2 dp; `date` is `YYYY-MM-DD` text; `time` (`window_start/end`) is minutes since midnight; timestamps are ISO-8601 UTC text (millisecond precision for LWW); enums are stored as their Postgres strings; `text[]`/`jsonb` as JSON text. No local foreign keys (pulled rows may arrive in any order; the server enforces integrity). The outbox also has `next_attempt_at` for backoff. Conversions to the wire happen only in `core/db/mappers` + `core/sync/wire.dart` (numerics sent as exact decimal strings). Schema dumps live in `app/drift_schemas/`.
+
 ### 4.3 `businesses.settings` JSON
 ```json
 {

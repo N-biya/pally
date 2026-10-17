@@ -114,7 +114,7 @@ class _Footer extends StatelessWidget {
     final t = context.tokens;
     final type = context.type;
     final l10n = context.l10n;
-    final pickup = data.fulfilment == Fulfilment.pickup;
+    final pickup = data.deliveryType == DeliveryType.pickup;
 
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,

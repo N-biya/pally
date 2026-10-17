@@ -1,13 +1,81 @@
 import 'package:drift/drift.dart';
+import 'package:parchi/core/db/converters.dart';
+import 'package:parchi/core/db/tables/local_tables.dart';
+import 'package:parchi/core/db/tables/synced_tables.dart';
+import 'package:parchi/core/models/enums.dart';
 
 part 'app_database.g.dart';
 
 /// The local, encrypted source of truth (ARCH §4.2). Open it with
 /// `openEncryptedDatabase`; tests pass an in-memory executor.
-@DriftDatabase()
+///
+/// Migrations: bump [schemaVersion], add a step to [_steps] for the old
+/// version, and dump the new schema (`dart run drift_dev schema dump
+/// lib/core/db/app_database.dart drift_schemas/`). Never edit a released
+/// step.
+@DriftDatabase(
+  tables: [
+    Businesses,
+    Products,
+    ProductVariants,
+    Customers,
+    CustomerAddresses,
+    Orders,
+    OrderItems,
+    Payments,
+    MessageTemplates,
+    MessageLog,
+    Outbox,
+    SyncState,
+    CaptureDrafts,
+    PrepChecks,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
   int get schemaVersion => 1;
+
+  /// Synced tables in pull/dependency order (ARCH §5).
+  static const syncedTables = [
+    'businesses',
+    'products',
+    'product_variants',
+    'customers',
+    'customer_addresses',
+    'orders',
+    'order_items',
+    'payments',
+    'message_templates',
+    'message_log',
+  ];
+
+  /// Upgrade steps keyed by the version being upgraded *from*.
+  static final Map<int, Future<void> Function(Migrator m, AppDatabase db)>
+  _steps = {};
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await _createPartialIndexes();
+    },
+    onUpgrade: (m, from, to) async {
+      for (var v = from; v < to; v++) {
+        final step = _steps[v];
+        if (step == null) {
+          throw StateError('No migration from schema v$v to v${v + 1}');
+        }
+        await step(m, this);
+      }
+    },
+  );
+
+  /// Indexes Drift annotations can't express (partial, mirrors Postgres).
+  Future<void> _createPartialIndexes() => customStatement(
+    'CREATE UNIQUE INDEX IF NOT EXISTS customers_business_phone_uq '
+    'ON customers (business_id, phone) '
+    'WHERE phone IS NOT NULL AND deleted_at IS NULL',
+  );
 }
