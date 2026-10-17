@@ -483,7 +483,7 @@ Grouped list (sections: Business, Appearance, Language, WhatsApp, Reminders, Pri
 - All strings in ARB files; no hard-coded text in widgets.
 
 ## 10. Implementation notes
-- Build the design system first (tokens, theme presets, custom theme engine, typography, core widgets) with a hidden **`/dev/gallery`** route showing every component in all states, both themes, both directions. Use it to review before building screens.
+- Build the design system first (tokens, theme presets, custom theme engine, typography, core widgets) with a hidden **`/dev/gallery`** route showing every component in all states, both themes, both directions. Use it to review before building screens. Implemented in `lib/dev/` (DS-10): registered only when `kDebugMode`, so release builds have no route and tree-shake the code; reachable from More in debug. Its labels are English literals (dev tool, never shipped) — the one exception to the ARB-only rule. Preview toggles (light/dark, preset + sample custom theme, EN/UR, 1×/1.5×/2×) never change saved settings.
 - Screens consume only `core/widgets` + tokens. No inline styling except layout.
 - Keep widgets small: screen file < 300 lines; extract sections into private widgets in the same feature folder.
 - Every screen has at least one widget test and one golden (light LTR); key screens also dark + RTL goldens.

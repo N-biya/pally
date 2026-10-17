@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import 'package:parchi/core/router/app_shell.dart';
 import 'package:parchi/core/router/placeholder_screen.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
+import 'package:parchi/dev/dev_routes.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -22,8 +24,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootKey,
     initialLocation: Routes.splash,
     refreshListenable: refresh,
-    redirect: (context, state) =>
-        resolveStartRedirect(ref.read(appStartProvider), state.matchedLocation),
+    redirect: (context, state) {
+      // Dev tools open in any start state (debug builds only).
+      if (kDebugMode && state.matchedLocation.startsWith('/dev/')) return null;
+      return resolveStartRedirect(
+        ref.read(appStartProvider),
+        state.matchedLocation,
+      );
+    },
     routes: [
       _route(Routes.splash),
       _route(Routes.signIn),
@@ -68,6 +76,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             _route(path.substring(Routes.settings.length + 1)),
         ],
       ),
+      ...DevRoutes.routes(),
     ],
   );
   ref.onDispose(router.dispose);
@@ -91,6 +100,8 @@ final List<PlaceholderLink> _moreLinks = [
   (label: (l) => l.moreInsights, path: Routes.insights),
   (label: (l) => l.moreTemplates, path: Routes.templates),
   (label: (l) => l.moreSettings, path: Routes.settings),
+  // Debug-only developer tool; never shipped, so not localized.
+  if (kDebugMode) (label: (_) => 'Component gallery', path: DevRoutes.gallery),
 ];
 
 GoRoute _route(
