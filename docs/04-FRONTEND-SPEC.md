@@ -1,0 +1,488 @@
+# Parchi — Frontend Specification
+
+Read with: `01-PRD.md` (requirement IDs referenced here), `02-TECHNICAL-ARCHITECTURE.md` (theming engine, routes).
+
+---
+
+## 1. Design direction: "Kitchen Ledger"
+
+Parchi should feel like a **well-kept order book on a bakery counter**: warm paper, chocolate-brown ink, a red rubber stamp, receipt slips. Crafted and tactile, but calm and fast to use with flour on your hands.
+
+**One-line test:** if a screen could belong to any other app with a different logo, it's not done.
+
+### Principles
+1. **The order is a parchi.** Orders are rendered as paper slips (tickets), not generic cards. This is the signature element; use it consistently and nowhere decorative.
+2. **Ink, paper, stamp.** Three roles for colour: *paper* (backgrounds), *ink* (text, primary actions), *stamp* (status and the one most important action per screen). Stamp colour is used sparingly — if everything is red, nothing is.
+3. **Numbers are first-class.** Money, quantities, times, and order numbers use a monospaced receipt face with tabular figures, so columns line up like a till receipt.
+4. **Calm by default, loud when it matters.** Unpaid balances, AI-uncertain fields, and overdue orders are the only things allowed to shout.
+5. **Thumb-first.** Primary actions in the bottom 40% of the screen. One-handed use while cooking.
+6. **Urdu is not a translation afterthought.** Every layout is designed and tested in RTL with Nastaliq line heights.
+
+### Anti-generic rules (do not do these)
+- ❌ Purple/blue gradients, glassmorphism, neon glows, "AI sparkle" icons everywhere.
+- ❌ Default Inter/Roboto everywhere; default Material icons.
+- ❌ Three identical rounded stat cards at the top of every screen.
+- ❌ Heavy drop shadows on every card. Use paper tone + hairline borders; shadow only for things that float (sheets, FAB, snackbars).
+- ❌ Emoji as icons. Stock 3D illustrations. Lottie confetti.
+- ❌ Centered-everything layouts with giant empty hero areas.
+- ❌ Pure black (#000) dark mode or pure white (#FFF) light backgrounds.
+- ✅ Instead: paper textures (very subtle), perforated slip edges, stamp chips, monospace numbers, hand-drawn line illustrations, editorial serif headlines.
+
+## 2. Design tokens
+
+All tokens live in `core/theme/` as a `ThemeExtension<AppTokens>` plus a Material `ColorScheme` mapped from them. **Widgets never use raw hex values or `Colors.*`.**
+
+### 2.1 Colour — default preset "Chocolate Cherry"
+
+| Token | Role | Light | Dark |
+|---|---|---|---|
+| `paper` | App background | `#FBF6EF` | `#17110E` |
+| `paperRaised` | Cards, slips | `#FFFDF9` | `#211814` |
+| `paperSunken` | Inputs, grouped areas, list headers | `#F3EAE0` | `#2C211C` |
+| `ink` | Primary text, primary buttons | `#2B1A14` | `#F3E9DF` |
+| `inkMuted` | Secondary text | `#6E5A50` | `#BFAEA2` |
+| `inkFaint` | Placeholder, disabled | `#A4928A` | `#7D6C63` |
+| `rule` | Hairline borders, dividers, perforations | `#E3D5C6` | `#3E2F28` |
+| `brand` (chocolate) | Brand surfaces, app bar accents, selected nav | `#4A2C21` | `#E8C4A8` |
+| `onBrand` | Text on brand | `#FFF8F1` | `#2B1A14` |
+| `stamp` (cherry) | FAB, key CTA, status stamps, unpaid | `#C2412D` | `#FF7A66` |
+| `onStamp` | Text on stamp | `#FFFFFF` | `#2B1A14` |
+| `success` | Paid, delivered | `#2F6B3A` | `#8FCB97` |
+| `successSoft` | Paid chip background | `#E3F0E2` | `#1F3323` |
+| `warning` | Due soon, capacity warnings | `#8A5A00` | `#F3C969` |
+| `highlight` | AI-uncertain field background | `#FCEBB6` | `#4A3B12` |
+| `onHighlight` | Text on highlight | `#5C4300` | `#FCEBB6` |
+| `danger` | Errors, destructive actions | `#8E1B1B` | `#FF9C8F` |
+| `dangerSoft` | Error backgrounds | `#F7E1DD` | `#3D1A16` |
+| `info` | Neutral info, pickup tag | `#2E5E7A` | `#9CC6E0` |
+
+Rules:
+- `stamp` and `danger` are both reds; **danger is always paired with an icon and text**, never colour alone. `stamp` is never used for errors.
+- All text/background pairs above meet WCAG AA (4.5:1 for body, 3:1 for ≥ 18 sp bold). A widget test asserts this for every preset (ticket DS-04).
+
+### 2.2 Theme presets (Settings → Appearance)
+Each preset defines the full token table for light and dark. Paper/ink tones shift subtly to match.
+
+| Preset | Brand | Stamp | Mood |
+|---|---|---|---|
+| **Chocolate Cherry** (default) | `#4A2C21` | `#C2412D` | Bakery, warm |
+| **Pistachio Kulfi** | `#2F4A34` | `#C0703A` | Fresh, calm |
+| **Saffron Biryani** | `#5A3A12` | `#D08A1E` | Rich, golden |
+| **Rose Falooda** | `#5B2A3A` | `#D0577A` | Soft, festive |
+| **Indigo Ink** | `#22304F` | `#C2412D` | Classic ledger |
+| **Custom** | user-picked | user-picked | — |
+
+### 2.3 Custom colours
+- Settings → Appearance → Custom: pick **Main colour** (brand) and **Highlight colour** (stamp) from a curated swatch grid of 24 colours, or a full HSV picker behind "More colours".
+- Engine (see architecture §10): derive tonal palettes (HCT) → map to tokens for light and dark → **auto-correct contrast** (shift tone until AA passes) → show a live preview of a parchi, a button, and a status stamp before saving.
+- If correction changed the colour noticeably, show a small note: "Adjusted slightly so text stays readable."
+- "Reset to default" always available.
+
+### 2.4 Typography
+
+| Role | Font | Notes |
+|---|---|---|
+| Display / headlines | **Fraunces** (variable, OFL) | Soft serif with character. Use optical size axis; `SOFT` 50, `WONK` 0 for UI headings. |
+| Body / UI | **Instrument Sans** (OFL) | Clean, slightly condensed, not the default AI-app look. |
+| Numbers, money, order no., times | **IBM Plex Mono** (OFL) | Receipt feel; tabular figures. |
+| Urdu (all roles) | **Noto Nastaliq Urdu** (OFL) | Increased line height; never mono for Urdu text. |
+
+Bundle fonts in `assets/fonts/` (no runtime fetching — offline). Load the Urdu font only when locale is `ur` if size is a concern.
+
+**Type scale (English; sp)**
+
+| Token | Font | Size / line height | Weight | Use |
+|---|---|---|---|---|
+| `displayL` | Fraunces | 34 / 40 | 600 | Onboarding, empty-state headlines |
+| `titleL` | Fraunces | 26 / 32 | 600 | Screen titles ("Today") |
+| `titleM` | Fraunces | 20 / 26 | 600 | Section headings, sheet titles |
+| `bodyL` | Instrument Sans | 16 / 24 | 400 | Main text |
+| `bodyM` | Instrument Sans | 14 / 20 | 400 | Secondary text |
+| `label` | Instrument Sans | 14 / 18 | 600 | Buttons, chips, tabs |
+| `caption` | Instrument Sans | 12 / 16 | 500 | Metadata |
+| `numL` | Plex Mono | 24 / 28 | 600 | Totals, dashboard figures |
+| `numM` | Plex Mono | 16 / 22 | 500 | Prices, quantities in lists |
+| `numS` | Plex Mono | 13 / 18 | 500 | Order numbers, times |
+| `stamp` | Instrument Sans | 11 / 14 | 700, letter-spacing 0.8, UPPERCASE | Status stamps (English) |
+
+**Urdu adjustments:** same sizes +1 sp for body roles; line height ×1.6 (Nastaliq needs vertical room); stamps not uppercased (no case in Urdu); headlines use Nastaliq 600 rather than Fraunces. Numbers stay in Plex Mono with Western digits.
+
+### 2.5 Spacing, radius, elevation
+- Spacing scale (4-pt): `4, 8, 12, 16, 20, 24, 32, 40, 56`. Screen side padding **16**. Between slips **12**.
+- Radius: slips **14**, inputs **12**, buttons **12**, chips **8**, bottom sheets **24** (top only), FAB **18** (squircle-ish, not a circle).
+- Elevation: none for slips (border `rule` 1 px). `level1` soft shadow (y 2, blur 8, ink @ 8%) only for bottom sheets, FAB, snackbars, sticky footers.
+- Paper texture: optional 2% opacity noise PNG tiled on `paper`; disabled in dark mode and when "Reduce motion/effects" is on.
+
+### 2.6 Iconography
+- **Phosphor Icons** (`phosphor_flutter`), *Regular* weight for UI, *Duotone* only in empty states and onboarding.
+- Size 20 in lists, 24 in nav/app bar.
+- Directional icons (arrows, chevrons, send) mirror in RTL; non-directional (clock, cake) do not.
+
+### 2.7 Illustrations
+- Small **hand-drawn line illustrations** (single-weight 2 px strokes, `brand` colour, one `stamp` accent) for empty states and onboarding: a rolling pin, a stack of parchis on a spike, a delivery bike, a cash box, a wilting phone signal (offline).
+- Provided as SVG in `assets/illustrations/`, recoloured via `ColorFilter` from tokens so they follow custom themes.
+- Commission or draw them; placeholder simple line SVGs are acceptable for alpha but must be replaced before the portfolio release.
+
+### 2.8 Motion
+| Moment | Animation | Duration |
+|---|---|---|
+| Status change | Stamp "press": scale 1.25 → 1.0, rotate −8° → −3°, slight ink-spread opacity 0.6 → 1 + light haptic | 220 ms, `easeOutBack` |
+| New order saved | Slip slides in from bottom of list with a 2% overshoot | 280 ms |
+| AI parsing | Skeleton slip with a horizontal "pen writing" shimmer line, plus rotating friendly lines ("Reading the order…", "Checking your menu…") | loop |
+| Uncertain field appears | Highlight fades in 150 ms after the value | 150 ms |
+| Bottom sheets | Standard Material spring | — |
+| Prep checklist tick | Strike-through draws left→right (RTL: right→left) | 180 ms |
+
+Respect `MediaQuery.disableAnimations` and an in-app "Reduce motion" setting: replace with simple fades ≤ 100 ms.
+
+## 3. Signature components (`core/widgets/`)
+
+### 3.1 `ParchiSlip` (order card)
+```
+┌────────────────────────────────────────┐  ← top edge: subtle perforation (dotted, `rule`)
+│ #1024            Sat 18 Oct · 4–6 pm   │  ← numS (mono)
+│ Ayesha Khan                  [CONFIRMED]│  ← titleM-ish (Fraunces 18) + StatusStamp rotated −3°
+│ 1 × Chocolate cake (2 lb)              │
+│ 12 × Cupcakes                    +1 more│  ← bodyM, max 2 lines of items
+│ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ │  ← dashed rule
+│ ⌂ DHA Phase 5          Rs 4,800 · Due 2,800│ ← delivery/pickup icon, numM; due in `stamp`
+└────────────────────────────────────────┘
+```
+- Variants: `compact` (lists), `full` (order detail header), `receipt` (shareable image — includes business name, perforation top and bottom, "Thank you" footer).
+- Left edge strip 4 px in status colour **only** for overdue orders (past window and not delivered) using `danger`.
+- Tap → order detail. Long-press → quick actions sheet (change status, record payment, message customer).
+- Swipe right (LTR) / left (RTL) → advance status one step, with undo snackbar.
+- Semantics label: "Order 1024, Ayesha Khan, Saturday 18 October 4 to 6 pm, confirmed, total 4,800 rupees, 2,800 due".
+
+### 3.2 `StatusStamp`
+Rubber-stamp chip: 1.5 px border in stamp colour, text in same colour, transparent fill, rotated −3°, slightly irregular corners (custom `ShapeBorder` with 1 px jitter baked in, not random per frame).
+
+| Status | Colour token | Label EN | Label UR |
+|---|---|---|---|
+| new | `info` | NEW | نیا |
+| confirmed | `brand` | CONFIRMED | کنفرم |
+| preparing | `warning` | PREPARING | تیاری |
+| ready | `success` | READY | تیار |
+| out_for_delivery | `info` | ON THE WAY | راستے میں |
+| delivered | `success` (filled `successSoft`) | DELIVERED | پہنچ گیا |
+| cancelled | `inkFaint`, strikethrough | CANCELLED | منسوخ |
+
+Payment status uses a separate small `PaymentTag` (not a stamp): Unpaid (`stamp`), Partial (`warning`), Paid (`success`), Overpaid (`info`).
+
+### 3.3 `MoneyText`
+Formats integer paisa → `Rs 3,200` (no decimals unless non-zero). Plex Mono, tabular figures. `tone`: neutral / due (stamp) / paid (success). In RTL, wrapped in LTR isolation so "Rs 3,200" never reorders.
+
+### 3.4 `AiField` (review screen)
+Text field wrapper that shows confidence:
+- **high:** normal field.
+- **medium:** `highlight` background, small "Check" label with Phosphor `Eye` icon.
+- **low / missing:** `highlight` background + dashed `warning` border + label "Not sure" or "Missing".
+- Tapping the info icon shows the **source snippet** from the original message that produced the value (e.g. "…Saturday ko chahiye…").
+- When the user edits the field, highlight clears (they've confirmed it).
+
+### 3.5 `DayStrip`
+Horizontal scroll of the next 14 days: weekday (caption), date number (numM), and a dot count of orders under each. Selected day = `brand` filled pill. "Today" and "Tomorrow" labels instead of weekday for those days. Long-press opens a month calendar sheet.
+
+### 3.6 `CaptureSheet`
+Opened by the FAB. Three large options, each a horizontal row with a line illustration:
+1. **Paste message** — opens paste screen; auto-pastes from clipboard if it contains text (with Android 13 clipboard toast awareness).
+2. **Voice note file** — file picker for audio.
+3. **Write it myself** — manual order form.
+Plus a tip at the bottom: "Fastest: in WhatsApp, long-press the message → Share → Parchi" with a 3-frame mini illustration.
+
+### 3.7 Other shared components
+- `ParchiButton`: primary (ink fill), stamp (stamp fill, max one per screen), secondary (outlined `rule`), text. Height 52, radius 12, label `label` style. Loading state keeps width.
+- `ParchiInput`: filled `paperSunken`, no underline, 12 radius, label above field (not floating — clearer in Urdu).
+- `SectionHeader`: Fraunces `titleM` + optional trailing action.
+- `EmptyState`: illustration + Fraunces headline + one sentence + one action.
+- `OfflineBanner`: thin bar under the app bar, `paperSunken` with wilting-signal icon: "Offline — everything still works. We'll sync later."
+- `SyncDot`: tiny indicator in the app bar (synced / syncing / pending N / error).
+- `QuantityStepper`: − [mono number] +, long-press to repeat, supports decimals for kg.
+- `WhatsAppButton`: outlined, WhatsApp-green icon only (not a green fill), label "Send on WhatsApp".
+- `ConfirmDestructiveSheet`: for deletes; destructive button in `danger`, requires second tap.
+
+## 4. Navigation
+
+### Bottom navigation (4 tabs + center FAB)
+| Tab | Icon (Phosphor) | Route |
+|---|---|---|
+| Today | `SunHorizon` | `/today` |
+| Orders | `Receipt` | `/orders` |
+| **[ + New ]** FAB (stamp colour, squircle, notched into the bar) | `Plus` | opens `CaptureSheet` |
+| Customers | `UsersThree` | `/customers` |
+| More | `DotsThreeCircle` | `/more` (Catalog, Insights, Templates, Settings) |
+
+### Route map
+```
+/splash
+/auth/sign-in
+/auth/sign-up
+/auth/verify-email
+/auth/reset
+/onboarding/business → /onboarding/products → /onboarding/look → /onboarding/ai-privacy
+/today
+/today/prep/:date
+/today/delivery/:date
+/orders                         (list with view switcher)
+/orders/calendar
+/orders/:id
+/orders/:id/edit
+/orders/new                     (manual)
+/capture/paste
+/capture/review/:draftId
+/capture/queue                  (drafts waiting / failed)
+/payments/new?orderId=          (+ ?draftImage=)
+/payments/:id
+/customers
+/customers/:id
+/customers/:id/edit
+/catalog
+/catalog/:productId
+/insights
+/templates
+/templates/:id
+/settings
+/settings/appearance
+/settings/language
+/settings/reminders
+/settings/whatsapp
+/settings/privacy
+/settings/security
+/settings/sync
+/settings/export
+/settings/account
+```
+
+## 5. Screens
+
+For each screen: purpose, layout, states, and PRD IDs. All screens support light/dark, EN/UR, and text scale up to 200%.
+
+### 5.1 Splash
+Paper background, Parchi wordmark (Fraunces, brand colour) with a small stamp icon that "presses" once. Decides route: signed out → sign-in; no business → onboarding; else `/today` (or pending share → capture). Max 1.5 s.
+
+### 5.2 Sign in / Sign up (ACC-1)
+- Top: illustration of a stack of slips on a spike; headline "Your orders, all in one place." (Fraunces `displayL`).
+- "Continue with Google" (secondary button with Google logo per Google branding rules).
+- Divider "or".
+- Email + password fields, "Sign in" (ink primary). Links: "Create account", "Forgot password?".
+- Language toggle (EN | اردو) at top-right so Urdu users can switch before signing in.
+- Errors inline under fields; network errors as snackbar with retry.
+- Verify-email screen: envelope illustration, "Open email app" button, "Resend" with 60 s cooldown.
+
+### 5.3 Onboarding (ACC-2…4, SET-10)
+Four steps with a slim progress bar of 4 "slip" segments.
+1. **Your business** — business name, type (5 large selectable tiles with illustrations: Bakery, Food & catering, Clothing, Crafts & gifts, Other), your name, WhatsApp number (+92 prefix).
+2. **What do you sell?** — type-specific suggestions as tappable chips ("Chocolate cake", "Cupcakes (dozen)", "Biryani (per deg)", "Lawn suit 3-pc"); tapping adds with editable price. "Skip for now".
+3. **Make it yours** — language, light/dark/system, preset swatches with live mini preview of a parchi.
+4. **How AI reading works** — short, honest explanation (see security doc §6), toggle "Use AI to read orders" (on), "Got it" button.
+End: celebratory but calm — a single stamp "READY" presses onto a blank slip; button "Go to Today".
+
+### 5.4 Today (home) (ORD-4, PRP, DLV, REM)
+```
+[app bar]  Parchi            (SyncDot) (search)
+Good morning, Sana                       ← Fraunces titleL, greeting by time
+Saturday, 18 October                     ← bodyM inkMuted
+
+┌ Today at a glance (one row, not 3 cards) ───────────────┐
+│ 6 orders   ·   2 deliveries before 1 pm   ·   Rs 4,500 to collect │  ← numM inline sentence
+└────────────────────────────────────────────────────────┘
+
+[ Prep list → ]   [ Delivery list → ]     ← two wide secondary buttons, side by side
+
+Needs attention                           ← SectionHeader, only if any:
+  • 2 orders waiting for review (drafts)  → /capture/queue
+  • 1 order overdue
+  • 3 tomorrow not confirmed
+
+Morning (9–12)                            ← grouped by time window
+  ParchiSlip …
+Afternoon (12–5)
+  ParchiSlip …
+Pickup
+  ParchiSlip …
+```
+- `DayStrip` collapses into the app bar on scroll to switch days (Today is default).
+- Empty day: illustration "rolling pin resting" — "No orders for today. Enjoy the chai." + "Add order" button.
+- Pull to refresh = sync now.
+
+### 5.5 Orders list (ORD-4)
+- Segmented control: **Upcoming** | **All** | **Calendar**.
+- Filter chips row (scrollable): status chips, "Unpaid", "Delivery", "Pickup".
+- Search bar (expands from app bar): customer, item, #number.
+- Upcoming groups by day headers ("Tomorrow · Sun 19 Oct · 4 orders · Rs 12,300").
+- Calendar: month grid; each day shows order count as small stamp dots; tap day → that day's list in a sheet.
+- Empty: "No orders yet. Share a WhatsApp message to Parchi to add your first one." with the 3-frame share tip.
+
+### 5.6 Order detail (ORD-1…7, PAY-4, MSG)
+- Top: `ParchiSlip` in `full` variant with large `StatusStamp`.
+- **Status rail**: horizontal stepper of stamps (New → … → Delivered); current one pressed, next one as a ghost stamp; tap next to advance (with stamp animation). Cancel in overflow menu.
+- Sections (each a sunken panel):
+  1. **Items** — rows: qty (mono) × name (variant) … line total (mono). Custom notes in italic under the item with a pen icon.
+  2. **Delivery** — type, date, window, address (tap → Google Maps), customer phone (tap → call / WhatsApp).
+  3. **Money** — subtotal, delivery, discount, **Total**, Paid, **Due** (stamp colour if > 0). List of payments with method icon and proof thumbnail. Button "Record payment".
+  4. **Messages** — suggested next message as a highlighted row ("Send ready message"), others in a list; sent log with timestamps ("Opened in WhatsApp · 4:12 pm").
+  5. **Original message** — collapsible; shows raw WhatsApp text or transcript, with "Play voice note" if still on device.
+- Sticky footer: [Send on WhatsApp] [Advance status → *Ready*] (stamp button).
+- Overflow: Edit, Duplicate, Share receipt (image/PDF), Cancel order, Delete.
+
+### 5.7 Capture: Paste (CAP-4)
+Large multi-line paste area (`paperSunken`), "Paste from clipboard" chip, character count. Button "Read order" (stamp). If AI reading is off → "Continue" to manual form.
+
+### 5.8 Capture: Review (CAP-5…14) — the most important screen
+```
+[app bar] ← Review order                     (⋯ Re-read · Fill manually · Discard)
+
+┌ Original message (collapsed to 3 lines, expand) ─────────┐
+│ "Assalam o alaikum, 2 pound chocolate cake Saturday ko…" │
+│ ▶ 0:42 voice note   (if audio)                           │
+└──────────────────────────────────────────────────────────┘
+
+Customer                                     ← AiField-style
+  [ Ayesha Khan ▾ ]   suggestions: Ayesha Khan (0300…), Ayesha R. · + New customer
+  Phone [ +92 … ]
+
+Items
+  [1] × [Chocolate cake ▾] [2 lb ▾]   Rs 3,200   ← medium confidence → highlighted
+        Note: "Happy Birthday Ali"
+  [12] × [Cupcakes ▾] [—]             Rs 1,800
+  ⚠ "red velvet slice" — not in your menu  [Pick item] [Add as custom]
+  + Add item
+
+Delivery
+  (•) Delivery  ( ) Pickup
+  Date [ Sat 18 Oct ]   Time [ 4:00 pm – ? ]  ← missing end time = highlighted
+  Address [ House 12, Street 4, DHA Phase 5 ]
+
+Payment
+  Advance mentioned (JazzCash) — [ Record now ]
+
+Missing info: delivery time                   ← warning panel
+  [ Ask customer on WhatsApp ]
+
+Notes [ Less sugar ]
+
+─────────────────────────────────────────────
+Total  Rs 5,000            [ Save order ]    ← sticky footer, stamp button
+```
+States:
+- **Parsing:** skeleton slip with pen-shimmer; rotating status lines; "Fill manually instead" link always visible.
+- **Queued (offline):** illustration + "Saved. We'll read it when you're back online." + "Fill manually now".
+- **Not an order:** "This looks like a question, not an order." Buttons: "Create order anyway" / "Discard".
+- **Error / quota:** clear message + manual fallback with raw text pinned at the top.
+- Capacity warning inline under item: "You have 9 of 10 cakes booked for Saturday."
+- Save → success snackbar "Order #1024 saved" with action "Send confirmation".
+- Back with unsaved changes → confirm discard sheet; draft stays in queue unless discarded.
+
+### 5.9 Capture queue
+List of drafts with status chips (Waiting for internet, Reading…, Ready to review, Couldn't read). Tap → review. Swipe to discard.
+
+### 5.10 Manual order form (CAP-4, ORD-5)
+Same layout as Review without AI highlights. Customer search-or-create at top; item picker opens a catalog sheet with search and variant selection; quantity stepper.
+
+### 5.11 Record payment (PAY-1…6)
+- Header shows order #, total, paid, due.
+- Amount (numL, mono, large), quick chips: "Full due (Rs 2,800)", "Half".
+- Method segmented: Cash · JazzCash · Easypaisa · Bank · Other (with brand-neutral icons — don't use JazzCash/Easypaisa logos).
+- Type: Advance / Partial / Final / Refund.
+- Date & time, Transaction ID, Note.
+- **Screenshot**: "Add screenshot" → picker; after OCR, fields fill with `AiField` highlights and a thumbnail; "Detected: JazzCash · Rs 2,000 · TID 0123456789".
+- Duplicate TID → blocking dialog: "This transaction ID was already used for order #1011 (Rs 2,000, 12 Oct). Save anyway?"
+- From share intent with no order: "Which order is this for?" list of suggested unpaid orders (same customer name if detected, nearest dates).
+
+### 5.12 Prep list (PRP-1…5)
+- Header: date selector, toggle "Group by time", toggle "Include new orders".
+- Each aggregate row: big mono quantity, item + variant, and a checkbox (tick strikes through).
+  ```
+  ☐  7   Chocolate cake — 2 lb
+         #1024  "Happy Birthday Ali"
+         #1027  less sugar
+  ☐  3   Chocolate cake — 1 lb
+  ☐ 60   Cupcakes
+  ```
+- Rows from unconfirmed orders show a small `NEW` stamp.
+- Footer: "Share list" (image styled as a kitchen ticket / text).
+- Empty: "Nothing to prepare for this day."
+
+### 5.13 Delivery list (DLV-1…4)
+- Summary row: "5 deliveries · Rs 7,300 to collect".
+- Sections: per time window, then Pickup.
+- Each row: order #, customer, area, window, amount to collect (stamp if > 0), buttons: Map, Call, WhatsApp, ✓ Delivered.
+- "✓ Delivered" opens a mini sheet: "Collected Rs 2,800 cash?" [Yes, full] [Different amount] [Not collected].
+- Footer: "Send list to rider" (WhatsApp share with formatted text).
+
+### 5.14 Customers list and detail (CUS-1…6)
+- List: name, phone (mono), order count, outstanding (stamp if > 0). Sort: recent / name / most due. Search.
+- Detail: header with name + call/WhatsApp buttons; **Khata panel** (Outstanding Rs X, Lifetime spent Rs Y, Orders N); addresses list; notes; order history (compact slips); "New order for Ayesha" button.
+
+### 5.15 Catalog (CAT-1…5)
+- Grid on wide screens, list on phones: photo (or initial in a paper square), name, price range, variant count, capacity.
+- Product edit: name, Urdu name, unit, base price, photo, description, **Variants** (reorderable list: name + price), **"Customers also call it"** aliases (chip input with hint: "choc cake, chocolate wala"), daily capacity, active toggle.
+
+### 5.16 Insights (INS-1…5)
+- Period switcher: This week / This month / Custom.
+- **Not** three stat cards. A ledger-style summary block:
+  ```
+  October so far
+  Revenue ……………………… Rs 86,400
+  Orders ………………………… 54
+  Average order ………… Rs 1,600
+  Outstanding …………… Rs 9,200  →
+  ```
+  (dotted leaders, mono numbers, Fraunces heading)
+- Best sellers: horizontal bar chart (`fl_chart`), bars in `brand`, top bar in `stamp`.
+- Busiest days: 7 vertical bars.
+- Top customers list.
+
+### 5.17 Templates (MSG-1…3)
+- List grouped by kind; language tabs (English / Roman Urdu / اردو).
+- Editor: text area with placeholder chips to insert (`{customer_name}` shown as a friendly pill "Customer name"); live preview using a sample order.
+
+### 5.18 Settings
+Grouped list (sections: Business, Appearance, Language, WhatsApp, Reminders, Privacy & AI, Security, Sync, Data, Account). Each row: title, current value in `inkMuted`, chevron (mirrors in RTL).
+- **Appearance:** mode (Light/Dark/System), preset swatch carousel with live parchi preview, Custom colours editor (§2.3), Reduce motion, Paper texture toggle.
+- **Sync:** last synced, pending changes count, failed items with retry, "Sync now".
+- **Account:** sign out, delete account (danger, re-auth flow).
+
+## 6. RTL and Urdu
+
+- Use `EdgeInsetsDirectional`, `AlignmentDirectional`, `PositionedDirectional`, `TextAlign.start/end` everywhere. A lint/grep check in CI flags `EdgeInsets.only(left:` / `right:`.
+- Phone numbers, order numbers, money, times, and URLs are wrapped in LTR isolation (`Directionality(textDirection: TextDirection.ltr)` or Unicode LRI/PDI for inline text).
+- Mixed content (Urdu sentence containing an English product name) relies on Unicode bidi; test with real samples.
+- Nastaliq: never clip — no fixed heights on text containers; min row heights computed from text style.
+- Swipe directions flip (advance status = swipe toward the reading direction's end).
+- Charts: x-axis order reverses in RTL for weekdays.
+- **Golden tests** for Today, Order detail, Review, Prep list in both directions (FE tickets).
+- Translation tone: friendly, simple Urdu, not formal government Urdu. Keep common loanwords in Urdu script where people use them (آرڈر، ڈیلیوری، ایڈوانس).
+
+## 7. Accessibility
+- Touch targets ≥ 48×48 dp; stepper buttons 48 dp.
+- Every icon-only button has a semantic label (EN + UR).
+- Status and payment state never conveyed by colour alone (text label always present).
+- Text scale: layouts reflow; slips grow vertically; footers become two rows at > 150%.
+- Focus order logical in forms; `TextInputAction.next` chains.
+- TalkBack: `ParchiSlip` merged semantics (one swipe = one order).
+- Contrast: AA enforced by test for presets and by engine for custom colours.
+
+## 8. States checklist (every screen)
+| State | Pattern |
+|---|---|
+| Loading (local DB) | Rarely visible; if > 200 ms, skeleton slips (paperSunken blocks) |
+| Loading (network) | Inline progress in the triggering control; never full-screen spinners |
+| Empty | `EmptyState` with illustration + one action |
+| Error | Inline message with icon + retry; never raw exception text |
+| Offline | `OfflineBanner`; AI actions show queued state |
+| Syncing | `SyncDot` only, no blocking UI |
+| Permission denied | Explain why + "Open settings" |
+
+## 9. Copy guidelines
+- Short, warm, plain: "Order saved", "Couldn't read this message. Fill it in yourself?"
+- Address the seller as "you"; no jargon ("sync" → "Saved to cloud" in user-facing text; "parse" → "read").
+- Money always "Rs 3,200" (no "PKR", no decimals unless needed).
+- Dates: "Sat 18 Oct", "Tomorrow", "Today"; times "4 pm", "4:30 pm".
+- All strings in ARB files; no hard-coded text in widgets.
+
+## 10. Implementation notes
+- Build the design system first (tokens, theme presets, custom theme engine, typography, core widgets) with a hidden **`/dev/gallery`** route showing every component in all states, both themes, both directions. Use it to review before building screens.
+- Screens consume only `core/widgets` + tokens. No inline styling except layout.
+- Keep widgets small: screen file < 300 lines; extract sections into private widgets in the same feature folder.
+- Every screen has at least one widget test and one golden (light LTR); key screens also dark + RTL goldens.
