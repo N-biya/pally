@@ -1,0 +1,69 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/core/config/env.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
+/// Business-logic timezone for every date calculation.
+const businessTimeZone = 'Asia/Karachi';
+
+/// Starts the app: binding, error handlers, timezone, Supabase, DB, then
+/// [runApp] inside a [ProviderScope].
+Future<void> bootstrap(Widget Function() builder) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  _installErrorHandlers();
+
+  // Fails fast with the list of missing keys if env/*.json was not passed.
+  final env = Env.fromDefines();
+
+  tz_data.initializeTimeZones();
+  tz.setLocalLocation(tz.getLocation(businessTimeZone));
+
+  await Supabase.initialize(
+    url: env.supabaseUrl,
+    // The anon key is Supabase's "publishable" key; same value, new name.
+    publishableKey: env.supabaseAnonKey,
+    debug: false,
+  );
+
+  await _openDatabase();
+
+  runApp(
+    ProviderScope(
+      overrides: [envProvider.overrideWithValue(env)],
+      child: builder(),
+    ),
+  );
+}
+
+/// Logs uncaught errors. Only the error and stack trace are logged — never
+/// app data such as messages, phone numbers or addresses (SEC §8).
+void _installErrorHandlers() {
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    _logError(details.exception, details.stack);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    _logError(error, stack);
+    return true;
+  };
+}
+
+void _logError(Object error, StackTrace? stack) {
+  // Crash reporting is opt-in (ARCH §2) and not wired yet.
+  if (kReleaseMode) return;
+  developer.log(
+    'Uncaught error',
+    name: 'parchi',
+    error: error,
+    stackTrace: stack,
+  );
+}
+
+// TODO(DB-01): open the encrypted Drift database with a key from secure storage.
+Future<void> _openDatabase() async {}
