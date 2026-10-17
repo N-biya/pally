@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/router/routes.dart';
+import 'package:parchi/core/widgets/capture_sheet.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 List<String> _labels(AppLocalizations l10n) => [
@@ -82,28 +83,11 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  // TODO(DS-08): replace with the real CaptureSheet component.
-  Future<void> _showCaptureSheet(BuildContext context) =>
-      showModalBottomSheet<void>(
-        context: context,
-        builder: (sheetContext) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final path in [
-                Routes.capturePaste,
-                Routes.newOrder,
-                Routes.captureQueue,
-              ])
-                ListTile(
-                  title: Text(path),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    unawaited(context.push(path));
-                  },
-                ),
-            ],
-          ),
-        ),
-      );
+  Future<void> _showCaptureSheet(BuildContext context) => CaptureSheet.show(
+    context,
+    onPaste: () => unawaited(context.push(Routes.capturePaste)),
+    // TODO(CAP-01): open the audio file picker.
+    onVoice: () => unawaited(context.push(Routes.capturePaste)),
+    onManual: () => unawaited(context.push(Routes.newOrder)),
+  );
 }

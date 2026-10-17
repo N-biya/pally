@@ -62,3 +62,36 @@ class PaintedStrip extends StatelessWidget {
     child: CustomPaint(painter: painter),
   );
 }
+
+/// Dashed rounded-rectangle outline (AI "not sure"/"missing" fields).
+class DashedRRectPainter extends CustomPainter {
+  const DashedRRectPainter(this.color, {this.radius = 12, this.width = 1.5});
+
+  final Color color;
+  final double radius;
+  final double width;
+
+  static const double dash = 5;
+  static const double gap = 4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = width
+      ..style = PaintingStyle.stroke;
+    final rrect = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(width / 2),
+      Radius.circular(radius),
+    );
+    for (final metric in (Path()..addRRect(rrect)).computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += dash + gap) {
+        canvas.drawPath(metric.extractPath(d, d + dash), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(DashedRRectPainter old) =>
+      old.color != color || old.radius != radius || old.width != width;
+}

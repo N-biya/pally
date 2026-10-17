@@ -6,8 +6,8 @@ import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/widgets/ltr.dart';
 import 'package:parchi/core/widgets/money_text.dart';
+import 'package:parchi/core/widgets/painters.dart';
 import 'package:parchi/core/widgets/payment_tag.dart';
-import 'package:parchi/core/widgets/slip_painters.dart';
 import 'package:parchi/core/widgets/status_stamp.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 

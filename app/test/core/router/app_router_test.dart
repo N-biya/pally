@@ -33,8 +33,8 @@ void main() {
     return container.read(routerProvider);
   }
 
-  String location(GoRouter router) =>
-      router.routerDelegate.currentConfiguration.uri.toString();
+  // `state` includes pushed routes; currentConfiguration.uri does not.
+  String location(GoRouter router) => router.state.uri.toString();
 
   testWidgets('splash redirects to Today and shows the tab shell', (
     tester,
@@ -54,10 +54,13 @@ void main() {
   });
 
   testWidgets('New button opens the capture sheet', (tester) async {
-    await pumpApp(tester);
+    final router = await pumpApp(tester);
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    expect(find.text(Routes.capturePaste), findsOneWidget);
+    expect(find.text('Paste message'), findsOneWidget);
+    await tester.tap(find.text('Write it myself'));
+    await tester.pumpAndSettle();
+    expect(location(router), Routes.newOrder);
   });
 
   testWidgets('changing start state re-runs the redirect', (tester) async {
