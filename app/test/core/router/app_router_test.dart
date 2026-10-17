@@ -7,12 +7,21 @@ import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/placeholder_screen.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
+import 'package:parchi/core/theme/theme_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late ProviderContainer container;
 
   Future<GoRouter> pumpApp(WidgetTester tester) async {
-    container = ProviderContainer();
+    SharedPreferences.setMockInitialValues({});
+    container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(
+          await SharedPreferences.getInstance(),
+        ),
+      ],
+    );
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(

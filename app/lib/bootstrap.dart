@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/config/env.dart';
+import 'package:parchi/core/theme/theme_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -33,9 +35,15 @@ Future<void> bootstrap(Widget Function() builder) async {
 
   await _openDatabase();
 
+  // Loaded before runApp so the saved theme applies on the first frame.
+  final prefs = await SharedPreferences.getInstance();
+
   runApp(
     ProviderScope(
-      overrides: [envProvider.overrideWithValue(env)],
+      overrides: [
+        envProvider.overrideWithValue(env),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
       child: builder(),
     ),
   );

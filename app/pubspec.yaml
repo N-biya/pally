@@ -42,6 +42,7 @@ dependencies:
   receive_sharing_intent: ^1.9.0
   riverpod_annotation: 4.0.2
   share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
   sqlcipher_flutter_libs: ^0.6.0
   supabase_flutter: ^2.18.3
   timezone: ^0.11.2

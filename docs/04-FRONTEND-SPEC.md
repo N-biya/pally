@@ -61,14 +61,14 @@ Rules:
 - All text/background pairs above meet WCAG AA (4.5:1 for body, 3:1 for ≥ 18 sp bold). A widget test asserts this for every preset (ticket DS-04).
 
 ### 2.2 Theme presets (Settings → Appearance)
-Each preset defines the full token table for light and dark. Paper/ink tones shift subtly to match.
+Each preset defines the full token table for light and dark. Paper/ink tones shift subtly to match. Full tables live in `core/theme/presets.dart`; semantic colours (success, warning, highlight, danger, info) are shared across presets. Light-mode stamps for Pistachio, Saffron and Rose were darkened from the original brief (`#C0703A`, `#D08A1E`, `#D0577A`) so text on and in stamp colour passes AA.
 
 | Preset | Brand | Stamp | Mood |
 |---|---|---|---|
 | **Chocolate Cherry** (default) | `#4A2C21` | `#C2412D` | Bakery, warm |
-| **Pistachio Kulfi** | `#2F4A34` | `#C0703A` | Fresh, calm |
-| **Saffron Biryani** | `#5A3A12` | `#D08A1E` | Rich, golden |
-| **Rose Falooda** | `#5B2A3A` | `#D0577A` | Soft, festive |
+| **Pistachio Kulfi** | `#2F4A34` | `#A56032` | Fresh, calm |
+| **Saffron Biryani** | `#5A3A12` | `#986516` | Rich, golden |
+| **Rose Falooda** | `#5B2A3A` | `#C83B64` | Soft, festive |
 | **Indigo Ink** | `#22304F` | `#C2412D` | Classic ledger |
 | **Custom** | user-picked | user-picked | — |
 
