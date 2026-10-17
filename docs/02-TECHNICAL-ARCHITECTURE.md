@@ -48,7 +48,7 @@ Read with: `01-PRD.md` (what), `03-SECURITY-AND-ACCESS.md` (RLS, secrets), `04-F
 |---|---|---|
 | Framework | Flutter (latest stable), Dart 3 | Android only. `minSdk 24`, `targetSdk` = latest required by Play. |
 | State | `flutter_riverpod` + `riverpod_annotation` / `riverpod_generator` | AsyncNotifier / Notifier; no global singletons. |
-| Navigation | `go_router` | Typed routes, deep links for share intent and notifications. |
+| Navigation | `go_router` | Typed path helpers in `core/router/routes.dart` (no `go_router_builder`, avoids extra codegen). Deep links `parchi://app/<route>` for share intent and notifications. |
 | Local DB | `drift` + `sqlcipher_flutter_libs` | Encrypted SQLite. Reactive streams. Pinned to drift 2.31 / sqlite3 2.x with `sqlcipher_flutter_libs` 0.6.x (0.7.0+eol is empty — no encryption). Moving to sqlite3 3.x needs its own SQLCipher setup. |
 | Models | `freezed` + `json_serializable` | Immutable domain models. |
 | Backend SDK | `supabase_flutter` | Auth, PostgREST, Storage, Functions. |

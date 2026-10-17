@@ -1,0 +1,118 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:parchi/core/router/app_shell.dart';
+import 'package:parchi/core/router/placeholder_screen.dart';
+import 'package:parchi/core/router/routes.dart';
+import 'package:parchi/core/router/start_redirect.dart';
+
+final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+/// App router (FE §4). Tabs live in a [StatefulShellRoute]; everything else
+/// is full-screen on the root navigator.
+///
+/// Feature tickets swap each [_placeholder] for the real screen.
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier(0);
+  ref
+    ..listen(appStartProvider, (_, _) => refresh.value++)
+    ..onDispose(refresh.dispose);
+
+  final router = GoRouter(
+    navigatorKey: _rootKey,
+    initialLocation: Routes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        resolveStartRedirect(ref.read(appStartProvider), state.matchedLocation),
+    routes: [
+      _route(Routes.splash),
+      _route(Routes.signIn),
+      _route(Routes.signUp),
+      _route(Routes.verifyEmail),
+      _route(Routes.resetPassword),
+      _route(Routes.onboardingBusiness),
+      _route(Routes.onboardingProducts),
+      _route(Routes.onboardingLook),
+      _route(Routes.onboardingAiPrivacy),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(navigationShell: shell),
+        branches: [
+          _branch(Routes.today, [
+            _route('prep/:date'),
+            _route('delivery/:date'),
+          ]),
+          // `calendar` and `new` must precede `:id`.
+          _branch(Routes.orders, [
+            _route('calendar'),
+            _route('new', fullScreen: true),
+            _route(':id', children: [_route('edit', fullScreen: true)]),
+          ]),
+          _branch(Routes.customers, [
+            _route(':id', children: [_route('edit', fullScreen: true)]),
+          ]),
+          _branch(Routes.more, const [], links: _moreLinks),
+        ],
+      ),
+      _route(Routes.capturePaste),
+      _route(Routes.captureQueue),
+      _route('/capture/review/:draftId'),
+      _route(Routes.newPaymentPath),
+      _route('/payments/:id'),
+      _route(Routes.catalog, children: [_route(':productId')]),
+      _route(Routes.insights),
+      _route(Routes.templates, children: [_route(':id')]),
+      _route(
+        Routes.settings,
+        children: [
+          for (final path in _settingsPages)
+            _route(path.substring(Routes.settings.length + 1)),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+const List<String> _settingsPages = [
+  Routes.settingsAppearance,
+  Routes.settingsLanguage,
+  Routes.settingsReminders,
+  Routes.settingsWhatsapp,
+  Routes.settingsPrivacy,
+  Routes.settingsSecurity,
+  Routes.settingsSync,
+  Routes.settingsExport,
+  Routes.settingsAccount,
+];
+
+// TODO(DS-05): move labels to ARB files.
+const Map<String, String> _moreLinks = {
+  'Catalog': Routes.catalog,
+  'Insights': Routes.insights,
+  'Templates': Routes.templates,
+  'Settings': Routes.settings,
+};
+
+GoRoute _route(
+  String path, {
+  List<RouteBase> children = const [],
+  bool fullScreen = false,
+  Map<String, String> links = const {},
+}) => GoRoute(
+  path: path,
+  parentNavigatorKey: fullScreen ? _rootKey : null,
+  builder: (context, state) => _placeholder(links),
+  routes: children,
+);
+
+StatefulShellBranch _branch(
+  String path,
+  List<RouteBase> children, {
+  Map<String, String> links = const {},
+}) => StatefulShellBranch(
+  routes: [_route(path, children: children, links: links)],
+);
+
+Widget _placeholder(Map<String, String> links) =>
+    PlaceholderScreen(links: links);
