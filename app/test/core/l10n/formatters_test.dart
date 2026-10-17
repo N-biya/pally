@@ -1,17 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/generated/app_localizations.dart';
 import 'package:parchi/core/l10n/generated/app_localizations_en.dart';
 import 'package:parchi/core/l10n/generated/app_localizations_ur.dart';
-import 'package:timezone/data/latest.dart' as tz_data;
 
 void main() {
-  setUpAll(() async {
-    tz_data.initializeTimeZones();
-    await initializeDateFormatting();
-  });
-
   // 2026-10-17 11:00 UTC = Sat 17 Oct, 4:00 pm in Karachi (UTC+5).
   final satAfternoon = DateTime.utc(2026, 10, 17, 11);
 

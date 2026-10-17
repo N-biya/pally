@@ -153,6 +153,7 @@ Respect `MediaQuery.disableAnimations` and an in-app "Reduce motion" setting: re
 - Tap → order detail. Long-press → quick actions sheet (change status, record payment, message customer).
 - Swipe right (LTR) / left (RTL) → advance status one step, with undo snackbar.
 - Semantics label: "Order 1024, Ayesha Khan, Saturday 18 October 4 to 6 pm, confirmed, total 4,800 rupees, 2,800 due".
+- Implementation notes: in Urdu the date row uses the body (Nastaliq) font, since Plex Mono has no Urdu glyphs; swipe-to-advance and the quick-actions sheet are built with the orders feature (ORD tickets). Golden tests are tagged `golden` and run locally only (pixels differ between Windows and the Linux CI).
 
 ### 3.2 `StatusStamp`
 Rubber-stamp chip: 1.5 px border in stamp colour, text in same colour, transparent fill, rotated −3°, slightly irregular corners (custom `ShapeBorder` with 1 px jitter baked in, not random per frame).

@@ -1,5 +1,6 @@
-# Dev tasks for Windows. Usage: ./tool/dev.ps1 <gen|test|analyze|format|check>
-param([Parameter(Mandatory)][ValidateSet('gen', 'test', 'analyze', 'format', 'check')][string]$Task)
+# Dev tasks for Windows. Usage: ./tool/dev.ps1 <gen|test|analyze|format|check|goldens>
+# `goldens` regenerates golden images after an intended visual change.
+param([Parameter(Mandatory)][ValidateSet('gen', 'test', 'analyze', 'format', 'check', 'goldens')][string]$Task)
 
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
@@ -15,6 +16,7 @@ switch ($Task) {
     Invoke-Step dart @('run', 'build_runner', 'build', '--delete-conflicting-outputs')
   }
   'test' { Invoke-Step flutter @('test') }
+  'goldens' { Invoke-Step flutter @('test', '--tags', 'golden', '--update-goldens') }
   'analyze' { Invoke-Step flutter @('analyze') }
   'format' { Invoke-Step dart @('format', 'lib', 'test', 'tool') }
   'check' {

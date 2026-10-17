@@ -117,9 +117,9 @@ AppTokens _build(
     stamp: fill(stampHct, stampExact, 70, onFill),
     onStamp: onFill,
     success: fitColor(base.success, [base.successSoft, paperRaised]),
-    warning: fitColor(base.warning, [paper]),
+    warning: fitColor(base.warning, [paper, paperRaised]),
     danger: fitColor(base.danger, [base.dangerSoft, paper]),
-    info: fitColor(base.info, [paper]),
+    info: fitColor(base.info, [paper, paperRaised]),
   );
 }
 

@@ -12,6 +12,8 @@ Future<void> pumpThemed(
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.light,
   bool settle = true,
+  bool reduceMotion = false,
+  double textScale = 1,
 }) async {
   final tokens = ThemePreset.fallback.tokens(brightness);
   await tester.pumpWidget(
@@ -23,6 +25,13 @@ Future<void> pumpThemed(
         tokens,
         brightness,
         languageCode: locale.languageCode,
+      ),
+      builder: (context, app) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations: reduceMotion,
+          textScaler: TextScaler.linear(textScale),
+        ),
+        child: app!,
       ),
       home: Scaffold(body: Center(child: child)),
     ),

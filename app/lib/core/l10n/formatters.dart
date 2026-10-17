@@ -11,20 +11,39 @@ import 'package:timezone/timezone.dart' as tz;
 /// and `GlobalMaterialLocalizations` do both.
 
 /// `Rs 3,200`, or `Rs 3,200.50` when there are paisa. Money is integer paisa.
-String formatMoney(int paisa) {
-  final negative = paisa < 0;
+String formatMoney(int paisa) =>
+    '${paisa < 0 ? '-' : ''}Rs ${formatAmount(paisa.abs())}';
+
+/// The number part only: `3,200` or `3,200.50` (for spoken labels).
+String formatAmount(int paisa) {
   final abs = paisa.abs();
   final rupees = NumberFormat('#,##0', 'en').format(abs ~/ 100);
   final cents = abs % 100;
   final amount = cents == 0
       ? rupees
       : '$rupees.${cents.toString().padLeft(2, '0')}';
-  return '${negative ? '-' : ''}Rs $amount';
+  return '${paisa < 0 ? '-' : ''}$amount';
 }
 
 /// `Sat 18 Oct` (English) / `ہفتہ 18 اکتوبر` (Urdu).
 String formatDate(DateTime when, String locale) =>
     DateFormat('EEE d MMM', locale).format(_karachi(when));
+
+/// `Saturday 17 October` — for screen-reader labels.
+String formatDateLong(DateTime when, String locale) =>
+    DateFormat('EEEE d MMMM', locale).format(_karachi(when));
+
+/// `4–6 pm`, `11 am–1 pm`; a single time when [end] is null.
+String formatTimeWindow(DateTime start, DateTime? end, String locale) {
+  if (end == null) return formatTime(start, locale);
+  final s = formatTime(start, locale);
+  final e = formatTime(end, locale);
+  final samePeriod = (_karachi(start).hour < 12) == (_karachi(end).hour < 12);
+  if (locale.startsWith('en') && samePeriod) {
+    return '${s.replaceAll(RegExp(r' [ap]m$'), '')}–$e';
+  }
+  return '$s–$e';
+}
 
 /// `4 pm` / `4:30 pm` (English); Urdu uses its own day-period marker.
 String formatTime(DateTime when, String locale) {

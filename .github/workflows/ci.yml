@@ -36,7 +36,8 @@ jobs:
       - name: Format check
         run: dart format --output=none --set-exit-if-changed lib test tool
       - run: flutter analyze
-      - run: flutter test
+      # Goldens are rendered on Windows locally; pixels differ on Linux.
+      - run: flutter test --exclude-tags golden
 
   functions:
     name: Edge functions

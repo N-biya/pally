@@ -14,7 +14,7 @@ case "${1:-}" in
   check)
     dart format --output=none --set-exit-if-changed lib test tool
     flutter analyze
-    flutter test
+    flutter test --exclude-tags golden
     ;;
   *) echo "usage: $0 <gen|test|analyze|format|check>" >&2; exit 64 ;;
 esac

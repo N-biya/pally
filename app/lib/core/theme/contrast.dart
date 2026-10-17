@@ -40,8 +40,10 @@ const List<(String, String, double)> contrastPairs = [
   ('success', 'successSoft', aaBody),
   ('success', 'paperRaised', aaBody),
   ('warning', 'paper', aaBody),
+  ('warning', 'paperRaised', aaBody),
   ('onHighlight', 'highlight', aaBody),
   ('danger', 'dangerSoft', aaBody),
   ('danger', 'paper', aaBody),
   ('info', 'paper', aaBody),
+  ('info', 'paperRaised', aaBody),
 ];

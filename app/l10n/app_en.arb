@@ -40,5 +40,92 @@
   "tapAgainToConfirm": "Tap again to confirm",
   "increase": "Increase",
   "decrease": "Decrease",
-  "loading": "Loading"
+  "loading": "Loading",
+  "statusNew": "New",
+  "statusConfirmed": "Confirmed",
+  "statusPreparing": "Preparing",
+  "statusReady": "Ready",
+  "statusOutForDelivery": "On the way",
+  "statusDelivered": "Delivered",
+  "statusCancelled": "Cancelled",
+  "paymentUnpaid": "Unpaid",
+  "paymentPartial": "Partly paid",
+  "paymentPaid": "Paid",
+  "paymentOverpaid": "Overpaid",
+  "moreItems": "+{count} more",
+  "@moreItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueLabel": "Due",
+  "pickup": "Pickup",
+  "thankYou": "Thank you!",
+  "overdue": "Overdue",
+  "slipOrder": "Order {number}",
+  "@slipOrder": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "rupeesSpoken": "{amount} rupees",
+  "@rupeesSpoken": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "totalSpoken": "total {amount}",
+  "@totalSpoken": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dueSpoken": "{amount} due",
+  "@dueSpoken": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "timeRange": "{start} to {end}",
+  "@timeRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "aiCheck": "Check",
+  "aiNotSure": "Not sure",
+  "aiMissing": "Missing",
+  "aiFromMessage": "From the message",
+  "aiShowSource": "Show where this came from",
+  "capturePaste": "Paste message",
+  "capturePasteHint": "Copy the WhatsApp message, then tap here",
+  "captureVoice": "Voice note file",
+  "captureVoiceHint": "Pick a voice note you saved",
+  "captureManual": "Write it myself",
+  "captureManualHint": "Fill in the order form",
+  "captureTip": "Fastest: in WhatsApp, long-press the message → Share → Parchi",
+  "ordersCount": "{count, plural, =0{No orders} =1{1 order} other{{count} orders}}",
+  "@ordersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickDate": "Pick a date"
 }

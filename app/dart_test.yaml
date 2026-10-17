@@ -1,0 +1,4 @@
+tags:
+  # Pixel comparisons; rendering differs slightly across OSes, so CI skips
+  # them. Run and update locally: ./tool/dev.ps1 goldens
+  golden:
