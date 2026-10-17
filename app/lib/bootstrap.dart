@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/config/env.dart';
@@ -19,6 +20,7 @@ const businessTimeZone = 'Asia/Karachi';
 Future<void> bootstrap(Widget Function() builder) async {
   WidgetsFlutterBinding.ensureInitialized();
   _installErrorHandlers();
+  _registerFontLicenses();
 
   // Fails fast with the list of missing keys if env/*.json was not passed.
   final env = Env.fromDefines();
@@ -71,6 +73,25 @@ void _logError(Object error, StackTrace? stack) {
     error: error,
     stackTrace: stack,
   );
+}
+
+/// OFL requires the license to ship with the bundled fonts; this shows them
+/// on Flutter's licenses page.
+void _registerFontLicenses() {
+  const fonts = {
+    'Fraunces': 'Fraunces',
+    'InstrumentSans': 'Instrument Sans',
+    'IBMPlexMono': 'IBM Plex Mono',
+    'NotoNastaliqUrdu': 'Noto Nastaliq Urdu',
+  };
+  LicenseRegistry.addLicense(() async* {
+    for (final MapEntry(key: file, value: name) in fonts.entries) {
+      final text = await rootBundle.loadString(
+        'assets/fonts/LICENSES/$file-OFL.txt',
+      );
+      yield LicenseEntryWithLineBreaks([name], text);
+    }
+  });
 }
 
 // TODO(DB-01): open the encrypted Drift database with a key from secure storage.

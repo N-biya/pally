@@ -4,7 +4,8 @@ import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/theme/app_theme.dart';
 import 'package:parchi/core/theme/theme_controller.dart';
 
-/// Root widget. Locales land in DS-05.
+/// Root widget. Supported locales land in DS-05; typography already
+/// follows the resolved locale via [localizeTheme].
 class ParchiApp extends ConsumerWidget {
   const ParchiApp({super.key});
 
@@ -23,6 +24,13 @@ class ParchiApp extends ConsumerWidget {
       ),
       themeMode: settings.mode,
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => Theme(
+        data: localizeTheme(
+          Theme.of(context),
+          Localizations.localeOf(context).languageCode,
+        ),
+        child: child!,
+      ),
     );
   }
 }

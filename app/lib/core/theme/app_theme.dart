@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
+import 'package:parchi/core/theme/app_typography.dart';
 
 /// Builds [ThemeData] whose [ColorScheme] is mapped from [AppTokens].
 ///
 /// Mapping: ink → primary (main text and primary buttons), brand → secondary,
 /// stamp → tertiary (FAB, key CTA), danger → error, paper family → surfaces.
 /// Component styling beyond basics lands in DS-06..DS-08.
-ThemeData buildAppTheme(AppTokens t, Brightness brightness) {
+ThemeData buildAppTheme(
+  AppTokens t,
+  Brightness brightness, {
+  String languageCode = 'en',
+}) {
+  final type = AppTypography.forLanguage(languageCode, t);
   final scheme = ColorScheme(
     brightness: brightness,
     primary: t.ink,
@@ -45,6 +51,8 @@ ThemeData buildAppTheme(AppTokens t, Brightness brightness) {
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
+    textTheme: type.toTextTheme(),
+    fontFamily: languageCode == 'ur' ? AppFonts.urdu : AppFonts.body,
     scaffoldBackgroundColor: t.paper,
     canvasColor: t.paper,
     dividerTheme: DividerThemeData(
@@ -80,6 +88,18 @@ ThemeData buildAppTheme(AppTokens t, Brightness brightness) {
         ),
       ),
     ),
-    extensions: [t],
+    extensions: [t, type],
   );
+}
+
+/// Re-applies typography for [languageCode] (Urdu variant for `ur`).
+/// Used in `MaterialApp.builder`, where the resolved locale is known.
+ThemeData localizeTheme(ThemeData theme, String languageCode) {
+  final wantUrdu = languageCode == 'ur';
+  // Only the Urdu variant drops uppercase stamps, so this tells us which
+  // variant the theme already carries.
+  final isUrdu = !(theme.extension<AppTypography>()?.uppercaseStamps ?? true);
+  if (wantUrdu == isUrdu) return theme;
+  final t = theme.extension<AppTokens>()!;
+  return buildAppTheme(t, theme.brightness, languageCode: languageCode);
 }
