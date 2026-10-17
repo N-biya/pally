@@ -71,6 +71,8 @@ flutter:
 
   assets:
     - assets/fonts/LICENSES/
+    - assets/illustrations/
+    - assets/textures/
 
   # Bundled, never fetched at runtime (FE §2.4). Licenses: assets/fonts/LICENSES.
   # Variable fonts are listed once per weight used so Android doesn't apply a
