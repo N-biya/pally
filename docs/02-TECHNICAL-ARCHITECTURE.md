@@ -594,7 +594,7 @@ App config through `--dart-define-from-file=env/prod.json`:
 `env/*.json` is git-ignored; `env/example.json` committed. Edge function secrets (`GEMINI_API_KEY`, `AI_PROVIDER`, `AI_MODEL`) set with `supabase secrets set`, never in the repo.
 
 ## 12. CI/CD (free)
-- **GitHub Actions `ci.yml`** on PR: `flutter analyze`, `dart format --set-exit-if-changed`, `flutter test`, `deno lint` + `deno test` for functions, SQL migration lint (`supabase db lint` against local).
+- **GitHub Actions `ci.yml`** on PR: `flutter analyze`, `dart format --set-exit-if-changed`, `flutter test`, `deno lint` + `deno test` for functions, SQL migration lint (`supabase db lint` against local; added to CI with BE-02, runs on the GitHub runner only), gitleaks secret scan. Generated code is git-ignored, so CI runs `build_runner` before analyze.
 - **Release:** manual workflow builds signed AAB (`flutter build appbundle --obfuscate --split-debug-info`), uploads artifact; upload to Play Console manually (or fastlane later). Keystore stored as encrypted GitHub secret.
 - **`keep-alive.yml`:** cron every 3 days → `GET {SUPABASE_URL}/functions/v1/keep-alive` (does a trivial `select 1`).
 - **`backup.yml`:** weekly `pg_dump` (via Supabase connection string secret) → encrypt with `age` public key → upload as a workflow artifact with 30-day retention. Never stored unencrypted.
