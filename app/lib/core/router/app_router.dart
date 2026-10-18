@@ -14,6 +14,7 @@ import 'package:parchi/features/auth/presentation/sign_in_screen.dart';
 import 'package:parchi/features/auth/presentation/sign_up_screen.dart';
 import 'package:parchi/features/auth/presentation/splash_screen.dart';
 import 'package:parchi/features/auth/presentation/verify_email_screen.dart';
+import 'package:parchi/features/more/presentation/more_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -82,7 +83,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           _branch(Routes.customers, [
             _route(':id', children: [_route('edit', fullScreen: true)]),
           ]),
-          _branch(Routes.more, const [], links: _moreLinks),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.more,
+                builder: (_, _) => const MoreScreen(),
+              ),
+            ],
+          ),
         ],
       ),
       _route(Routes.capturePaste),
@@ -117,15 +125,6 @@ const List<String> _settingsPages = [
   Routes.settingsSync,
   Routes.settingsExport,
   Routes.settingsAccount,
-];
-
-final List<PlaceholderLink> _moreLinks = [
-  (label: (l) => l.moreCatalog, path: Routes.catalog),
-  (label: (l) => l.moreInsights, path: Routes.insights),
-  (label: (l) => l.moreTemplates, path: Routes.templates),
-  (label: (l) => l.moreSettings, path: Routes.settings),
-  // Debug-only developer tool; never shipped, so not localized.
-  if (kDebugMode) (label: (_) => 'Component gallery', path: DevRoutes.gallery),
 ];
 
 GoRoute _route(

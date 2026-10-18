@@ -7,6 +7,7 @@ import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/placeholder_screen.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
+import 'package:parchi/features/more/presentation/more_screen.dart';
 
 import '../../helpers/app_overrides.dart';
 
@@ -81,7 +82,6 @@ void main() {
       Routes.customers,
       Routes.customer('c1'),
       Routes.editCustomer('c1'),
-      Routes.more,
       Routes.catalog,
       Routes.product('pr1'),
       Routes.insights,
@@ -98,6 +98,10 @@ void main() {
       Routes.settingsExport,
       Routes.settingsAccount,
     ];
+    router.go(Routes.more);
+    await tester.pumpAndSettle();
+    expect(find.byType(MoreScreen), findsOneWidget);
+
     for (final path in paths) {
       router.go(path);
       await tester.pumpAndSettle();

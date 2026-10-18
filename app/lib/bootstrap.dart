@@ -54,7 +54,7 @@ Future<void> bootstrap(Widget Function() builder) async {
         envProvider.overrideWithValue(env),
         sharedPreferencesProvider.overrideWithValue(prefs),
         dbKeyStoreProvider.overrideWithValue(keys),
-        appDatabaseProvider.overrideWithValue(db),
+        appDatabaseProvider.overrideWith(() => DatabaseController(db)),
       ],
       child: builder(),
     ),

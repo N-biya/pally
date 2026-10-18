@@ -66,6 +66,10 @@ class AuthRepository {
   Future<void> updatePassword(String password) =>
       _guard(() => _auth.updateUser(UserAttributes(password: password)));
 
+  /// Ends the session on this phone (default local scope: works offline). Full local cleanup
+  /// is `SignOutService`'s job.
+  Future<void> signOut() => _guard(_auth.signOut);
+
   /// Runs [action], translating every error into an [AuthFailure].
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
