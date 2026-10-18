@@ -3,28 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parchi/app.dart';
-import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/placeholder_screen.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/fake_auth.dart';
+import '../../helpers/app_overrides.dart';
 
 void main() {
   late ProviderContainer container;
 
   Future<GoRouter> pumpApp(WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    container = ProviderContainer(
-      overrides: [
-        ...authOverrides(fakeAuthRepository().repo),
-        sharedPreferencesProvider.overrideWithValue(
-          await SharedPreferences.getInstance(),
-        ),
-      ],
-    );
+    container = ProviderContainer(overrides: await appOverrides());
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -70,7 +60,7 @@ void main() {
     final router = await pumpApp(tester);
     container.read(appStartProvider.notifier).set(AppStart.signedOut);
     await tester.pumpAndSettle();
-    expect(location(router), Routes.signIn);
+    expect(location(router), startsWith(Routes.signIn));
   });
 
   testWidgets('every FE §4 route resolves to a screen', (tester) async {

@@ -2,20 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parchi/app.dart';
-import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/l10n/locale_controller.dart';
 import 'package:parchi/core/router/app_shell.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/app_overrides.dart';
 
 void main() {
   Future<ProviderContainer> pump(
     WidgetTester tester, [
     Map<String, Object> saved = const {},
   ]) async {
-    SharedPreferences.setMockInitialValues(saved);
-    final prefs = await SharedPreferences.getInstance();
     final container = ProviderContainer(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: await appOverrides(prefs: saved),
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(

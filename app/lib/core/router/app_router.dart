@@ -7,9 +7,12 @@ import 'package:parchi/core/router/placeholder_screen.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
 import 'package:parchi/dev/dev_routes.dart';
+import 'package:parchi/features/auth/application/auth_state.dart';
 import 'package:parchi/features/auth/presentation/auth_callback_screen.dart';
 import 'package:parchi/features/auth/presentation/reset_password_screen.dart';
+import 'package:parchi/features/auth/presentation/sign_in_screen.dart';
 import 'package:parchi/features/auth/presentation/sign_up_screen.dart';
+import 'package:parchi/features/auth/presentation/splash_screen.dart';
 import 'package:parchi/features/auth/presentation/verify_email_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -22,6 +25,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref
     ..listen(appStartProvider, (_, _) => refresh.value++)
+    ..listen(passwordRecoveryProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -33,12 +37,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (kDebugMode && state.matchedLocation.startsWith('/dev/')) return null;
       return resolveStartRedirect(
         ref.read(appStartProvider),
-        state.matchedLocation,
+        state.uri,
+        recovering: ref.read(passwordRecoveryProvider),
       );
     },
     routes: [
-      _route(Routes.splash),
-      _route(Routes.signIn),
+      GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
       GoRoute(
         path: Routes.signUp,
         builder: (_, _) => const SignUpScreen(),

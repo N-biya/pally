@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parchi/app.dart';
-import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/start_redirect.dart';
 import 'package:parchi/core/widgets/status_stamp.dart';
 import 'package:parchi/dev/dev_routes.dart';
 import 'package:parchi/dev/gallery_screen.dart';
 import 'package:parchi/dev/gallery_sections.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/app_overrides.dart';
 
 void main() {
   // The list's own Scrollable; inner ones (day strip, etc.) come after.
@@ -30,14 +30,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
-    SharedPreferences.setMockInitialValues({});
-    final container = ProviderContainer(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(
-          await SharedPreferences.getInstance(),
-        ),
-      ],
-    );
+    final container = ProviderContainer(overrides: await appOverrides());
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(container: container, child: const ParchiApp()),
