@@ -6,6 +6,7 @@ import 'package:parchi/core/data/current_business.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/features/auth/application/auth_state.dart';
 import 'package:parchi/features/auth/data/auth_repository.dart';
+import 'package:parchi/features/onboarding/application/onboarding.dart';
 
 /// Where the app should start (FE §5.1).
 enum AppStart { loading, signedOut, needsOnboarding, ready }
@@ -30,7 +31,11 @@ class AppStartNotifier extends Notifier<AppStart> {
     try {
       final business = await ref.read(businessRepositoryProvider).resolve();
       ref.read(currentBusinessIdProvider.notifier).set(business?.id);
-      state = business == null ? AppStart.needsOnboarding : AppStart.ready;
+      // Mid-onboarding the business already exists; stay until the last step.
+      final onboarding = ref.read(onboardingInProgressProvider);
+      state = business == null || onboarding
+          ? AppStart.needsOnboarding
+          : AppStart.ready;
     } on Object {
       // Offline with nothing cached: onboarding explains it needs internet.
       state = AppStart.needsOnboarding;

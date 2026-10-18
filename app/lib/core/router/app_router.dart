@@ -15,6 +15,7 @@ import 'package:parchi/features/auth/presentation/sign_up_screen.dart';
 import 'package:parchi/features/auth/presentation/splash_screen.dart';
 import 'package:parchi/features/auth/presentation/verify_email_screen.dart';
 import 'package:parchi/features/more/presentation/more_screen.dart';
+import 'package:parchi/features/onboarding/presentation/business_details_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -63,7 +64,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.authCallback,
         builder: (_, _) => const AuthCallbackScreen(),
       ),
-      _route(Routes.onboardingBusiness),
+      GoRoute(
+        path: Routes.onboardingBusiness,
+        builder: (_, _) => const BusinessDetailsScreen(),
+      ),
       _route(Routes.onboardingProducts),
       _route(Routes.onboardingLook),
       _route(Routes.onboardingAiPrivacy),

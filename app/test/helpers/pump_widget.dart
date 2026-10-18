@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/theme/app_theme.dart';
 import 'package:parchi/core/theme/presets.dart';
@@ -41,4 +44,44 @@ Future<void> pumpThemed(
   } else {
     await tester.pump();
   }
+}
+
+/// Like [pumpThemed] but inside a GoRouter, for screens that navigate.
+/// [screen] is at `/`; each path in [stubs] shows a Text with its path.
+Future<GoRouter> pumpRouted(
+  WidgetTester tester,
+  Widget screen, {
+  List<String> stubs = const [],
+  Locale locale = const Locale('en'),
+  List<Override> overrides = const [],
+}) async {
+  final router = GoRouter(
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => screen),
+      for (final path in stubs)
+        GoRoute(
+          path: path,
+          builder: (_, state) => Scaffold(body: Text('stub:${state.uri}')),
+        ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: buildAppTheme(
+          ThemePreset.fallback.tokens(Brightness.light),
+          Brightness.light,
+          languageCode: locale.languageCode,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return router;
 }
