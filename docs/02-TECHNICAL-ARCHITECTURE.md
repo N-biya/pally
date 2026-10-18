@@ -54,7 +54,7 @@ Read with: `01-PRD.md` (what), `03-SECURITY-AND-ACCESS.md` (RLS, secrets), `04-F
 | Backend SDK | `supabase_flutter` | Auth, PostgREST, Storage, Functions. |
 | Google sign-in | `google_sign_in` | Native ID token → `supabase.auth.signInWithIdToken`. |
 | Secure storage | `flutter_secure_storage` | DB key, Supabase session. |
-| Share intent | `receive_sharing_intent` (fallback: `share_handler`) | Text, audio, image. |
+| Share intent | `receive_sharing_intent` (fallback: `share_handler`) | Text, audio, image. Not added yet: 1.9.0 needs AGP 9 / compileSdk 37 and breaks our AGP 8.11 build. CAP-01 picks a compatible version (e.g. 1.8.x) or `share_handler`. |
 | OCR | `google_mlkit_text_recognition` | On-device, free, offline. |
 | Images | `image_picker`, `flutter_image_compress` | Compress screenshots before upload. |
 | Audio | `just_audio` (playback in review screen) | Voice files are not uploaded to Storage. |

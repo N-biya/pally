@@ -41,7 +41,6 @@ dependencies:
   phone_numbers_parser: ^9.0.28
   phosphor_flutter: ^2.1.0
   printing: ^5.14.3
-  receive_sharing_intent: ^1.9.0
   riverpod_annotation: 4.0.2
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
