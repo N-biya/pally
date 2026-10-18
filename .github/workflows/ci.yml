@@ -65,6 +65,23 @@ jobs:
       - if: steps.src.outputs.has_ts == 'true'
         run: deno test --allow-env --allow-net=127.0.0.1,localhost
 
+  database:
+    name: Database security (RLS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.121.0
+      # Docker runs on the GitHub runner only, never on dev laptops.
+      - name: Start local Supabase (db, auth, storage)
+        run: supabase start -x realtime,studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor
+      - name: Lint SQL
+        run: supabase db lint --level error
+      - name: RLS + storage security suite (rolls back)
+        run: supabase db query --local -f supabase/tests/rls_security_test.sql
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest
