@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/core/auth/secure_auth_storage.dart';
 import 'package:parchi/core/config/constants.dart';
 import 'package:parchi/core/config/env.dart';
 import 'package:parchi/core/config/preferences.dart';
@@ -35,6 +36,10 @@ Future<void> bootstrap(Widget Function() builder) async {
     // The anon key is Supabase's "publishable" key; same value, new name.
     publishableKey: env.supabaseAnonKey,
     debug: false,
+    authOptions: const FlutterAuthClientOptions(
+      localStorage: SecureSessionStorage(),
+      pkceAsyncStorage: SecurePkceStorage(),
+    ),
   );
 
   final keys = DbKeyStore();
