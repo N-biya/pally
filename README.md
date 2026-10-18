@@ -34,12 +34,27 @@ cd app && flutter analyze && flutter test                            # checks
 cd supabase/functions && deno test                                   # function tests
 ```
 
-### Backend
+### Backend (no Docker on dev machines)
 
-This project runs against a hosted Supabase Free project (no local Docker
-stack). Migrations are applied with `supabase db push`. The local stack
-(`supabase start`) and the RLS test suite in ticket BE-06 need Docker and are
-deferred until it is installed.
+Development and production use a hosted Supabase Free project (region:
+Mumbai, `ap-south-1`). The Supabase CLI lives outside the repo:
+
+```powershell
+$sb = 'E:\tools\supabase-cli\node_modules\.bin\supabase.cmd'
+& $sb login                                   # once; opens the browser
+& $sb link --project-ref <project-ref>        # once; asks for the DB password
+& $sb db push                                 # apply supabase/migrations
+& $sb db query --linked -f supabase/tests/rls_security_test.sql   # security suite (rolls back)
+& $sb functions deploy keep-alive --no-verify-jwt
+```
+
+App config: put the project URL and anon key in `app/env/dev.json` /
+`app/env/prod.json` (git-ignored). Never commit the service-role key or DB
+password.
+
+CI runs a local Supabase stack in Docker on the GitHub runner only and
+executes the same security suite (`.github/workflows/ci.yml`, job
+`database`). The `keep-alive` workflow needs the repo secret `SUPABASE_URL`.
 
 ## Status
 

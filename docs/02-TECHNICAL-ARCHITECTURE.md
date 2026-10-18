@@ -586,8 +586,8 @@ Permissions: `POST_NOTIFICATIONS` (Android 13+) requested in context (first time
 ## 11. Environments and configuration
 | Env | Supabase project | Notes |
 |---|---|---|
-| `dev` | Local Supabase via CLI (Docker) | Seed data; Gemini key from `.env.local` in `supabase/functions/.env`. |
-| `prod` | Supabase Free project #1 | Second free project slot can be `staging` if needed. |
+| `dev` | Hosted Supabase Free project `parchi` (ref `vphvigmjdmyzyspewklf`, ap-south-1 Mumbai) | No Docker on dev machines (decision 2026-10-19). Migrations via `supabase db push`; security suite via `supabase db query --linked -f supabase/tests/rls_security_test.sql` (rolls back). CI runs the same suite against a Docker stack on the GitHub runner. |
+| `prod` | Second Supabase Free project (create before beta) | Until then the dev project is the only backend; `env/prod.json` is created with it. |
 
 App config through `--dart-define-from-file=env/prod.json`:
 ```json
