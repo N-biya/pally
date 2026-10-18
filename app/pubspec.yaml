@@ -1,4 +1,4 @@
-name: parchi
+﻿name: parchi
 description: "WhatsApp order manager for Pakistani home sellers."
 publish_to: 'none'
 version: 1.0.0+1
@@ -8,10 +8,11 @@ environment:
 
 # Exact pins on the codegen group (drift, riverpod, freezed) keep generator and
 # runtime versions matched; Flutter 3.41's `meta` 1.17 caps how new they can be.
-# sqlcipher_flutter_libs must stay on 0.6.x while drift uses sqlite3 2.x —
+# sqlcipher_flutter_libs must stay on 0.6.x while drift uses sqlite3 2.x â€”
 # 0.7.0+eol is an empty package and would leave the database unencrypted.
 dependencies:
   connectivity_plus: ^7.3.2
+  crypto: ^3.0.7
   drift: 2.31.0
   fl_chart: ^1.2.0
   flutter:
@@ -74,7 +75,7 @@ flutter:
     - assets/illustrations/
     - assets/textures/
 
-  # Bundled, never fetched at runtime (FE §2.4). Licenses: assets/fonts/LICENSES.
+  # Bundled, never fetched at runtime (FE Â§2.4). Licenses: assets/fonts/LICENSES.
   # Variable fonts are listed once per weight used so Android doesn't apply a
   # synthetic bold on top of the `wght` variation.
   fonts:
