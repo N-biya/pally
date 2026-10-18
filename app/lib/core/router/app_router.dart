@@ -7,6 +7,10 @@ import 'package:parchi/core/router/placeholder_screen.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
 import 'package:parchi/dev/dev_routes.dart';
+import 'package:parchi/features/auth/presentation/auth_callback_screen.dart';
+import 'package:parchi/features/auth/presentation/reset_password_screen.dart';
+import 'package:parchi/features/auth/presentation/sign_up_screen.dart';
+import 'package:parchi/features/auth/presentation/verify_email_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -35,9 +39,24 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       _route(Routes.splash),
       _route(Routes.signIn),
-      _route(Routes.signUp),
-      _route(Routes.verifyEmail),
-      _route(Routes.resetPassword),
+      GoRoute(
+        path: Routes.signUp,
+        builder: (_, _) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: Routes.verifyEmail,
+        builder: (_, state) => VerifyEmailScreen(
+          email: state.uri.queryParameters['email'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.resetPassword,
+        builder: (_, _) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: Routes.authCallback,
+        builder: (_, _) => const AuthCallbackScreen(),
+      ),
       _route(Routes.onboardingBusiness),
       _route(Routes.onboardingProducts),
       _route(Routes.onboardingLook),

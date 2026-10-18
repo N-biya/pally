@@ -10,6 +10,8 @@ import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/fake_auth.dart';
+
 void main() {
   late ProviderContainer container;
 
@@ -17,6 +19,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     container = ProviderContainer(
       overrides: [
+        ...authOverrides(fakeAuthRepository().repo),
         sharedPreferencesProvider.overrideWithValue(
           await SharedPreferences.getInstance(),
         ),

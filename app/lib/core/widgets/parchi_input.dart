@@ -22,6 +22,8 @@ class ParchiInput extends StatelessWidget {
     this.enabled = true,
     this.maxLines = 1,
     this.forceLtr = false,
+    this.obscureText = false,
+    this.autofillHints,
   });
 
   final String label;
@@ -42,6 +44,10 @@ class ParchiInput extends StatelessWidget {
   /// Phones, amounts and codes stay LTR inside Urdu screens (FE §6).
   final bool forceLtr;
 
+  /// Hides the text (passwords).
+  final bool obscureText;
+  final Iterable<String>? autofillHints;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -56,7 +62,9 @@ class ParchiInput extends StatelessWidget {
       textInputAction: textInputAction,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
-      maxLines: maxLines,
+      maxLines: obscureText ? 1 : maxLines,
+      obscureText: obscureText,
+      autofillHints: autofillHints,
       style: type.bodyL,
       textDirection: forceLtr ? TextDirection.ltr : null,
       decoration: InputDecoration(

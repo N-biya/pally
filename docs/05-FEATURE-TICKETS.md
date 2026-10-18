@@ -233,7 +233,7 @@ Create the repo layout (`app/`, `supabase/`, `tools/`, `docs/`, `.github/`). Flu
 **Size:** M · **Dep:** AUTH-01, BE-01 · **Refs:** SEC §2, FE §5.2
 **Acceptance criteria**
 - Sign up with email confirmation; verify-email screen with resend cooldown.
-- Sign in; password reset via deep link `parchi://auth/reset` → new password screen.
+- Sign in; password reset via deep link `parchi://app/auth/reset` → new password screen.
 - Password rules: min 8 chars, not in bundled common list.
 
 ### AUTH-04 · Sign-in screen UI and auth-aware routing

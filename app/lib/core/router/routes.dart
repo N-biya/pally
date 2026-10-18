@@ -8,6 +8,12 @@ abstract final class Routes {
   static const signIn = '/auth/sign-in';
   static const signUp = '/auth/sign-up';
   static const verifyEmail = '/auth/verify-email';
+  static String verifyEmailFor(String email) =>
+      Uri(path: verifyEmail, queryParameters: {'email': email}).toString();
+
+  /// Email-confirmation links land here (`parchi://app/auth/callback`);
+  /// supabase_flutter exchanges the code, then the start redirect moves on.
+  static const authCallback = '/auth/callback';
   static const resetPassword = '/auth/reset';
 
   static const onboardingBusiness = '/onboarding/business';

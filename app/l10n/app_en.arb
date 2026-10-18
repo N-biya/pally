@@ -127,5 +127,60 @@
       }
     }
   },
-  "pickDate": "Pick a date"
+  "pickDate": "Pick a date",
+  "authHeadline": "Your orders, all in one place.",
+  "authContinueGoogle": "Continue with Google",
+  "authOr": "or",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authSignIn": "Sign in",
+  "authCreateAccount": "Create account",
+  "authForgotPassword": "Forgot password?",
+  "authHaveAccount": "Already have an account? Sign in",
+  "authSignUpTitle": "Create your account",
+  "authSignUp": "Create account",
+  "authPasswordHelper": "At least 8 characters",
+  "authEmailInvalid": "Enter a valid email",
+  "authPasswordShort": "Use at least 8 characters",
+  "authPasswordCommon": "This password is too common. Try another.",
+  "authPasswordMismatch": "Passwords don't match",
+  "authConfirmPassword": "Confirm password",
+  "authVerifyTitle": "Check your email",
+  "authVerifyBody": "We sent a link to {email}. Tap it to finish creating your account.",
+  "@authVerifyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authOpenEmail": "Open email app",
+  "authResend": "Resend email",
+  "authResendIn": "Resend in {seconds}s",
+  "@authResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authEmailSent": "Email sent",
+  "authResetTitle": "Reset password",
+  "authResetBody": "Enter your email and we'll send you a link to set a new password.",
+  "authSendResetLink": "Send reset link",
+  "authNewPasswordTitle": "Set a new password",
+  "authSavePassword": "Save password",
+  "authPasswordSaved": "Password updated",
+  "authErrNetwork": "No internet. Check your connection and try again.",
+  "authErrInvalidCredentials": "Email or password is wrong.",
+  "authErrEmailNotConfirmed": "Please confirm your email first. Check your inbox.",
+  "authErrEmailInUse": "An account with this email already exists. Sign in instead?",
+  "authErrWeakPassword": "Choose a stronger password.",
+  "authErrRateLimited": "Too many tries. Wait a minute and try again.",
+  "authErrGoogleUnavailable": "Google sign-in isn't available on this phone. Use email instead.",
+  "authErrUnknown": "Something went wrong. Please try again.",
+  "retry": "Retry",
+  "authSignOut": "Sign out",
+  "authSignOutConfirmTitle": "Sign out?",
+  "authSignOutConfirmBody": "Your data stays saved in the cloud. Anything not yet synced on this phone will be lost."
 }

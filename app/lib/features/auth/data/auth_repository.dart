@@ -33,6 +33,39 @@ class AuthRepository {
     );
   }
 
+  /// Email sign-up; Supabase sends a confirmation link (AUTH-03).
+  Future<void> signUpWithEmail(String email, String password) => _guard(
+    () => _auth.signUp(
+      email: email.trim(),
+      password: password,
+      emailRedirectTo: AuthLinks.callback,
+    ),
+  );
+
+  Future<void> signInWithEmail(String email, String password) => _guard(
+    () => _auth.signInWithPassword(email: email.trim(), password: password),
+  );
+
+  Future<void> resendConfirmation(String email) => _guard(
+    () => _auth.resend(
+      type: OtpType.signup,
+      email: email.trim(),
+      emailRedirectTo: AuthLinks.callback,
+    ),
+  );
+
+  /// Emails a reset link that opens `parchi://app/auth/reset`.
+  Future<void> requestPasswordReset(String email) => _guard(
+    () => _auth.resetPasswordForEmail(
+      email.trim(),
+      redirectTo: AuthLinks.reset,
+    ),
+  );
+
+  /// Sets a new password while in the recovery session from the link.
+  Future<void> updatePassword(String password) =>
+      _guard(() => _auth.updateUser(UserAttributes(password: password)));
+
   /// Runs [action], translating every error into an [AuthFailure].
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
@@ -61,6 +94,14 @@ class AuthRepository {
       _ => AuthFailure.unknown,
     };
   }
+}
+
+/// Deep links Supabase emails point at (`parchi://app/<route>`; Android
+/// drops a custom scheme's host, so routes live in the path). Must match
+/// `additional_redirect_urls` in supabase/config.toml.
+abstract final class AuthLinks {
+  static const callback = 'parchi://app/auth/callback';
+  static const reset = 'parchi://app/auth/reset';
 }
 
 final googleIdTokenSourceProvider = Provider<GoogleIdTokenSource>(

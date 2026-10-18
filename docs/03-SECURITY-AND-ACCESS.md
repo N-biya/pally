@@ -35,7 +35,7 @@ Parchi stores **other people's personal data** (customer names, phone numbers, h
 1. **Google sign-in** — native `google_sign_in` obtains an ID token (with nonce) → `supabase.auth.signInWithIdToken(provider: google, idToken, nonce)`.
 2. **Email + password** — Supabase Auth with **email confirmation required**.
    - Password policy: min 8 characters, and must not be on a common-password list (enable leaked-password protection if available on the plan; otherwise enforce length + client-side check against a bundled top-10k list).
-   - Password reset via email link → deep link `parchi://auth/reset` handled by `go_router`.
+   - Password reset via email link → deep link `parchi://app/auth/reset` handled by `go_router` (Android drops a custom scheme's host, so all app links use `parchi://app/<route>`; confirmation links use `parchi://app/auth/callback`).
 3. **No phone OTP** (SMS costs money).
 
 ### Supabase Auth settings
@@ -44,7 +44,7 @@ Parchi stores **other people's personal data** (customer names, phone numbers, h
 | Confirm email | On |
 | Secure email change (confirm both addresses) | On |
 | JWT expiry | 3600 s (default); refresh token rotation On; reuse interval default |
-| Allowed redirect URLs | `parchi://auth/*` only |
+| Allowed redirect URLs | `parchi://app/auth/callback`, `parchi://app/auth/reset` only (set in `supabase/config.toml`, applied with `supabase config push`) |
 | Rate limits | Defaults (sign-in and email-send limits) |
 | Anonymous sign-ins | Off |
 | Sign-ups | On (anyone can create a business) |
