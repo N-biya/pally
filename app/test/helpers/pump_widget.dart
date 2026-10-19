@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -54,10 +56,17 @@ Future<GoRouter> pumpRouted(
   List<String> stubs = const [],
   Locale locale = const Locale('en'),
   List<Override> overrides = const [],
+  bool pushed = false,
 }) async {
+  // pushed: the screen sits on top of a home stub, so it can pop.
   final router = GoRouter(
     routes: [
-      GoRoute(path: '/', builder: (_, _) => screen),
+      GoRoute(
+        path: '/',
+        builder: (_, _) =>
+            pushed ? const Scaffold(body: Text('stub:home')) : screen,
+      ),
+      if (pushed) GoRoute(path: '/screen', builder: (_, _) => screen),
       for (final path in stubs)
         GoRoute(
           path: path,
@@ -83,5 +92,9 @@ Future<GoRouter> pumpRouted(
     ),
   );
   await tester.pumpAndSettle();
+  if (pushed) {
+    unawaited(router.push('/screen'));
+    await tester.pumpAndSettle();
+  }
   return router;
 }
