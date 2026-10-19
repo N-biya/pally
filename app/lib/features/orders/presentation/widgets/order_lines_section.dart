@@ -14,10 +14,18 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// The order's lines with steppers; tap a line to change it (ORD-02).
 class OrderLinesSection extends StatelessWidget {
-  const OrderLinesSection({required this.form, super.key, this.error});
+  const OrderLinesSection({
+    required this.form,
+    super.key,
+    this.error,
+    this.warnings = const [],
+  });
 
   final OrderForm form;
   final String? error;
+
+  /// Capacity warnings (ORD-08), shown under the lines.
+  final List<String> warnings;
 
   Future<void> _add(BuildContext context) async {
     final line = await ItemPickerSheet.show(context);
@@ -92,6 +100,27 @@ class OrderLinesSection extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+        for (final w in warnings)
+          Container(
+            margin: const EdgeInsetsDirectional.only(top: AppSpace.s8),
+            padding: const EdgeInsetsDirectional.all(AppSpace.s12),
+            decoration: BoxDecoration(
+              color: t.highlight,
+              borderRadius: BorderRadius.circular(AppRadius.input),
+            ),
+            child: Row(
+              children: [
+                Icon(PhosphorIconsRegular.warning, color: t.onHighlight),
+                const SizedBox(width: AppSpace.s8),
+                Expanded(
+                  child: Text(
+                    w,
+                    style: context.type.bodyM.copyWith(color: t.onHighlight),
+                  ),
+                ),
+              ],
             ),
           ),
         const SizedBox(height: AppSpace.s8),

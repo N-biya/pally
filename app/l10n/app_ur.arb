@@ -368,5 +368,7 @@
   "todayAddOrder": "آرڈر شامل کریں",
   "orderDuplicate": "دوبارہ بنائیں",
   "orderDuplicateDate": "نئے آرڈر کی تاریخ",
-  "orderDuplicated": "آرڈر #{number} بن گیا"
+  "orderDuplicated": "آرڈر #{number} بن گیا",
+  "capacityOver": "{name}: {day} کے لیے {total} بک، آپ کی حد {capacity} سے زیادہ۔",
+  "orderSaveAnyway": "پھر بھی محفوظ کریں"
 }

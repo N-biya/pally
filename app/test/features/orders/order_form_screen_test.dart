@@ -12,6 +12,7 @@ import 'package:parchi/features/customers/application/customer_detail.dart';
 import 'package:parchi/features/orders/application/order_form.dart';
 import 'package:parchi/features/orders/application/order_form_saver.dart';
 import 'package:parchi/features/orders/application/order_form_seed.dart';
+import 'package:parchi/features/orders/data/capacity_checker.dart';
 import 'package:parchi/features/orders/data/order_service.dart';
 import 'package:parchi/features/orders/presentation/order_form_screen.dart';
 import 'package:parchi/features/orders/presentation/widgets/item_picker_sheet.dart';
@@ -47,6 +48,19 @@ class _FakeSaver extends OrderFormSaver {
     saved = form;
     return minimalOrder().copyWith(id: 'o9', orderNumber: 1007);
   }
+}
+
+class _FakeCapacity extends CapacityChecker {
+  _FakeCapacity(this.warnings) : super(inMemoryDatabase(), businessId: bizId);
+
+  final List<CapacityWarning> warnings;
+
+  @override
+  Future<List<CapacityWarning>> check(
+    DateTime? day,
+    List<CapacityLine> lines, {
+    String? excludeOrderId,
+  }) async => warnings;
 }
 
 final ayesha = Customer(
@@ -92,6 +106,8 @@ void main() {
     OrderFormKey key = newKey,
     OrderFormSeed? seed,
     Locale locale = const Locale('en'),
+    List<CapacityWarning> capacity = const [],
+    bool pushed = false,
   }) async {
     tester.view.physicalSize = const Size(1080, 3200);
     tester.view.devicePixelRatio = 2.5;
@@ -111,6 +127,7 @@ void main() {
       ),
       orderableCatalogProvider.overrideWithValue([cake]),
       orderFormSaverProvider.overrideWithValue(saver),
+      capacityCheckerProvider.overrideWithValue(_FakeCapacity(capacity)),
       customerRepositoryProvider.overrideWithValue(_FakeCustomers()),
       customerAddressesProvider('c1').overrideWith(
         (ref) => Stream.value([
@@ -132,6 +149,7 @@ void main() {
       stubs: ['/orders/:id'],
       overrides: overrides,
       locale: locale,
+      pushed: pushed,
     );
   }
 
@@ -180,6 +198,51 @@ void main() {
     expect(f.address, 'House 12, DHA');
     expect(f.date, isNotNull);
     expect(find.text('stub:/orders/o9'), findsOneWidget);
+  });
+
+  testWidgets('over capacity warns once, then saves anyway', (tester) async {
+    const OrderFormKey key = (orderId: 'o2', customerId: null);
+    await pump(
+      tester,
+      key: key,
+      pushed: true,
+      capacity: [
+        (productId: 'p1', name: 'Chocolate cake', total: 11, capacity: 10),
+      ],
+      seed: (
+        order: minimalOrder().copyWith(
+          deliveryDate: DateTime.utc(2026, 10, 24),
+        ),
+        items: [
+          OrderItem(
+            id: 'i1',
+            businessId: bizId,
+            orderId: 'o2',
+            productId: 'p1',
+            itemName: 'Chocolate cake',
+            quantity: 3,
+            unitPricePaisa: 100,
+            lineTotalPaisa: 300,
+            createdAt: t0,
+            updatedAt: t0,
+          ),
+        ],
+        customer: ayesha,
+        business: null,
+        missing: false,
+      ),
+    );
+    await tester.tap(find.text('Save order'));
+    await tester.pumpAndSettle();
+    expect(saver.saved, isNull);
+    expect(
+      find.textContaining('booked for Sat 24 Oct, over your limit of'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Save anyway'));
+    await tester.pumpAndSettle();
+    expect(saver.saved, isNotNull);
+    expect(find.text('stub:home'), findsOneWidget); // edit pops back
   });
 
   testWidgets('custom item with its own price', (tester) async {

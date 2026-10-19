@@ -618,5 +618,23 @@
         "type": "int"
       }
     }
-  }
+  },
+  "capacityOver": "{name}: {total} booked for {day}, over your limit of {capacity}.",
+  "@capacityOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "capacity": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSaveAnyway": "Save anyway"
 }

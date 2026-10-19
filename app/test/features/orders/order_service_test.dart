@@ -183,7 +183,7 @@ void main() {
       [line('Cake', 2, 1000)],
     );
     await service.transition('a', OrderStatus.delivered);
-    final day = DateTime.utc(2026, 11, 1);
+    final day = DateTime.utc(2026, 11, 2);
     final copy = await service.duplicate(o.id, day);
     expect(copy.id, isNot(o.id));
     expect(copy.orderNumber, o.orderNumber + 1);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
@@ -13,7 +14,9 @@ import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:parchi/features/orders/application/order_form.dart';
 import 'package:parchi/features/orders/application/order_form_saver.dart';
 import 'package:parchi/features/orders/application/order_form_seed.dart';
+import 'package:parchi/features/orders/data/capacity_checker.dart';
 import 'package:parchi/features/orders/domain/time_windows.dart';
+import 'package:parchi/features/orders/presentation/slip_mapping.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_customer_section.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_delivery_section.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_lines_section.dart';
@@ -70,7 +73,14 @@ class _BodyState extends ConsumerState<_Body> {
   bool _tried = false;
   bool _saving = false;
 
-  void _changed() => _dirty = true;
+  /// Capacity warnings from the last save attempt; shown once, then the
+  /// seller may save anyway (ORD-08). Any edit clears them.
+  List<CapacityWarning>? _warnings;
+
+  void _changed() {
+    _dirty = true;
+    _warnings = null;
+  }
 
   @override
   void dispose() {
@@ -85,6 +95,17 @@ class _BodyState extends ConsumerState<_Body> {
     }
     setState(() => _saving = true);
     try {
+      if (_warnings == null) {
+        final w = await ref.read(capacityCheckerProvider).check(form.date, [
+          for (final l in form.lines)
+            (productId: l.productId, quantity: l.quantity),
+        ], excludeOrderId: form.existing?.id);
+        if (!mounted) return;
+        if (w.isNotEmpty) {
+          setState(() => _warnings = w);
+          return;
+        }
+      }
       final saved = await ref.read(orderFormSaverProvider).save(form);
       if (!mounted) return;
       _dirty = false;
@@ -134,6 +155,7 @@ class _BodyState extends ConsumerState<_Body> {
             bottomNavigationBar: _Footer(
               form: form,
               saving: _saving,
+              anyway: _warnings?.isNotEmpty ?? false,
               onSave: () => unawaited(_save()),
             ),
             body: ListView(
@@ -151,6 +173,15 @@ class _BodyState extends ConsumerState<_Body> {
                   error: problems.contains(OrderFormProblem.items)
                       ? l10n.orderNeedItems
                       : null,
+                  warnings: [
+                    for (final w in _warnings ?? const <CapacityWarning>[])
+                      l10n.capacityOver(
+                        w.name,
+                        ltrIsolate(formatQuantity(w.total)),
+                        formatDate(form.date!, l10n.localeName),
+                        ltrIsolate(formatQuantity(w.capacity)),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: AppSpace.s24),
                 OrderDeliverySection(
@@ -176,11 +207,15 @@ class _Footer extends StatelessWidget {
   const _Footer({
     required this.form,
     required this.saving,
+    required this.anyway,
     required this.onSave,
   });
 
   final OrderForm form;
   final bool saving;
+
+  /// Over capacity: the button confirms the override.
+  final bool anyway;
   final VoidCallback onSave;
 
   @override
@@ -209,7 +244,7 @@ class _Footer extends StatelessWidget {
                 ),
               ),
               ParchiButton(
-                label: l10n.orderSave,
+                label: anyway ? l10n.orderSaveAnyway : l10n.orderSave,
                 variant: ParchiButtonVariant.stamp,
                 icon: const Icon(PhosphorIconsRegular.check),
                 loading: saving,
