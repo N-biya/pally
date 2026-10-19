@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/models/order.dart';
@@ -64,6 +65,32 @@ abstract final class OrderActions {
         .transition(o.id, OrderStatus.cancelled, reason: reason);
     messenger.showSnackBar(SnackBar(content: Text(l10n.orderCancelled)));
     return true;
+  }
+
+  /// Repeat order (ORD-07): asks for the new date, then opens the copy.
+  static Future<void> duplicate(
+    BuildContext context,
+    WidgetRef ref,
+    Order o,
+  ) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final today = karachiDay(DateTime.now());
+    final picked = await showDatePicker(
+      context: context,
+      helpText: l10n.orderDuplicateDate,
+      initialDate: DateTime(today.year, today.month, today.day),
+      firstDate: DateTime(today.year - 1),
+      lastDate: DateTime(today.year + 2),
+    );
+    if (picked == null) return;
+    final copy = await ref
+        .read(orderServiceProvider)
+        .duplicate(o.id, DateTime.utc(picked.year, picked.month, picked.day));
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.orderDuplicated(copy.orderNumber))),
+    );
+    if (context.mounted) unawaited(context.push(Routes.order(copy.id)));
   }
 
   /// Long-press menu (FE §5.5): open, edit, advance, cancel.

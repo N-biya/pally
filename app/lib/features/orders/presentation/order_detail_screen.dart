@@ -55,7 +55,7 @@ class OrderDetailScreen extends ConsumerWidget {
   }
 }
 
-enum _Menu { edit, cancel, delete }
+enum _Menu { edit, duplicate, cancel, delete }
 
 class _Detail extends ConsumerWidget {
   const _Detail({required this.entry, required this.payments, this.now});
@@ -69,6 +69,8 @@ class _Detail extends ConsumerWidget {
     switch (m) {
       case _Menu.edit:
         unawaited(context.push(Routes.editOrder(o.id)));
+      case _Menu.duplicate:
+        await OrderActions.duplicate(context, ref, o);
       case _Menu.cancel:
         await OrderActions.cancel(context, ref, o);
       case _Menu.delete:
@@ -105,6 +107,10 @@ class _Detail extends ConsumerWidget {
             onSelected: (m) => unawaited(_menu(context, ref, m)),
             itemBuilder: (_) => [
               PopupMenuItem(value: _Menu.edit, child: Text(l10n.orderEdit)),
+              PopupMenuItem(
+                value: _Menu.duplicate,
+                child: Text(l10n.orderDuplicate),
+              ),
               if (open)
                 PopupMenuItem(
                   value: _Menu.cancel,

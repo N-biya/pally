@@ -32,6 +32,12 @@ class _FakeService extends OrderService {
 
   @override
   Future<void> delete(String orderId) async => calls.add('delete $orderId');
+
+  @override
+  Future<Order> duplicate(String orderId, DateTime date) async {
+    calls.add('duplicate $orderId');
+    return minimalOrder().copyWith(id: 'copy', orderNumber: 1099);
+  }
 }
 
 void main() {
@@ -91,7 +97,7 @@ void main() {
       tester,
       OrderDetailScreen(orderId: 'o1', now: now),
       locale: locale,
-      stubs: ['/orders', '/orders/:id/edit', '/payments/new'],
+      stubs: ['/orders', '/orders/:id', '/orders/:id/edit', '/payments/new'],
       overrides: [
         orderEntriesProvider.overrideWithValue(AsyncData(entries)),
         orderPaymentsProvider('o1').overrideWith(
@@ -174,6 +180,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.calls.last, 'delete o1');
     expect(find.text('stub:/orders'), findsOneWidget);
+  });
+
+  testWidgets('duplicate asks for a date and opens the copy', (tester) async {
+    await pump(tester, order: base());
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Duplicate'));
+    await tester.pumpAndSettle();
+    expect(find.text('Date for the new order'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(service.calls, ['duplicate o1']);
+    expect(find.text('stub:/orders/copy'), findsOneWidget);
   });
 
   testWidgets('a cancelled order shows its reason, no advance', (

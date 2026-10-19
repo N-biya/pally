@@ -365,5 +365,8 @@
   "todayEmptyBody": "چائے کا مزہ لیں۔",
   "dayEmptyTitle": "{date} کو کوئی آرڈر نہیں",
   "dayEmptyBody": "ایک شامل کریں، یا کوئی اور دن چنیں۔",
-  "todayAddOrder": "آرڈر شامل کریں"
+  "todayAddOrder": "آرڈر شامل کریں",
+  "orderDuplicate": "دوبارہ بنائیں",
+  "orderDuplicateDate": "نئے آرڈر کی تاریخ",
+  "orderDuplicated": "آرڈر #{number} بن گیا"
 }

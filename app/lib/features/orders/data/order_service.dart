@@ -140,6 +140,48 @@ class OrderService {
     );
   });
 
+  /// Repeat order (ORD-07): same customer, lines, delivery type, address
+  /// and window, on [date]; status New, a new number, no payments, notes
+  /// or original message.
+  Future<Order> duplicate(String orderId, DateTime date) =>
+      db.transaction(() async {
+        final o = await orders.getById(orderId);
+        if (o == null) throw StateError('Order not found');
+        final now = _now();
+        return save(
+          Order(
+            id: const Uuid().v7(),
+            businessId: businessId,
+            orderNumber: 0,
+            source: OrderSource.manual,
+            createdAt: now,
+            updatedAt: now,
+            customerId: o.customerId,
+            deliveryType: o.deliveryType,
+            deliveryDate: date,
+            windowStart: o.windowStart,
+            windowEnd: o.windowEnd,
+            addressText: o.addressText,
+            mapsUrl: o.mapsUrl,
+            deliveryChargePaisa: o.deliveryChargePaisa,
+            discountPaisa: o.discountPaisa,
+          ),
+          [
+            for (final i in await items.forOrder(orderId))
+              (
+                id: null,
+                productId: i.productId,
+                variantId: i.variantId,
+                itemName: i.itemName,
+                variantName: i.variantName,
+                quantity: i.quantity,
+                unitPricePaisa: i.unitPricePaisa,
+                customNote: i.customNote,
+              ),
+          ],
+        );
+      });
+
   /// Soft-deletes the order with its lines and payments.
   Future<void> delete(String orderId) => db.transaction(() async {
     for (final i in await items.forOrder(orderId)) {

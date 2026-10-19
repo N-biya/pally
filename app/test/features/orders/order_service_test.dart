@@ -170,6 +170,38 @@ void main() {
     expect(OrderStatusFlow.next(OrderStatus.delivered), isNull);
   });
 
+  test('duplicate copies the order to a new date as New', () async {
+    final o = await service.save(
+      draft('a').copyWith(
+        customerId: 'c1',
+        deliveryType: DeliveryType.pickup,
+        addressText: 'House 12',
+        windowStart: 600,
+        notes: 'old note',
+        rawMessage: 'raw',
+      ),
+      [line('Cake', 2, 1000)],
+    );
+    await service.transition('a', OrderStatus.delivered);
+    final day = DateTime.utc(2026, 11, 1);
+    final copy = await service.duplicate(o.id, day);
+    expect(copy.id, isNot(o.id));
+    expect(copy.orderNumber, o.orderNumber + 1);
+    expect(copy.status, OrderStatus.newOrder);
+    expect(copy.deliveryDate, day);
+    expect(copy.customerId, 'c1');
+    expect(copy.deliveryType, DeliveryType.pickup);
+    expect(copy.addressText, 'House 12');
+    expect(copy.windowStart, 600);
+    expect(copy.notes, isNull);
+    expect(copy.rawMessage, isNull);
+    expect(copy.deliveredAt, isNull);
+    expect(copy.totalPaisa, o.totalPaisa);
+    final lines = await service.items.forOrder(copy.id);
+    expect(lines.single.itemName, 'Cake');
+    expect(lines.single.quantity, 2);
+  });
+
   test('delete soft-deletes order and lines', () async {
     await service.save(draft('a'), [line('Cake', 1, 100)]);
     await service.delete('a');
