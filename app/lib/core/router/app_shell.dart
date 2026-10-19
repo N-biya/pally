@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/widgets/capture_sheet.dart';
+import 'package:parchi/features/capture/presentation/voice_pick.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 List<String> _labels(AppLocalizations l10n) => [
@@ -18,7 +20,7 @@ List<String> _labels(AppLocalizations l10n) => [
 ///
 /// Plain Material widgets for now; the notched stamp FAB and themed bar
 /// arrive with the design system (DS-06/DS-08).
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
@@ -36,12 +38,12 @@ class AppShell extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: navigationShell,
       floatingActionButton: FloatingActionButton(
         tooltip: context.l10n.newOrder,
-        onPressed: () => unawaited(_showCaptureSheet(context)),
+        onPressed: () => unawaited(_showCaptureSheet(context, ref)),
         child: const Icon(PhosphorIconsBold.plus),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
@@ -83,11 +85,11 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  Future<void> _showCaptureSheet(BuildContext context) => CaptureSheet.show(
-    context,
-    onPaste: () => unawaited(context.push(Routes.capturePaste)),
-    // TODO(CAP-01): open the audio file picker.
-    onVoice: () => unawaited(context.push(Routes.capturePaste)),
-    onManual: () => unawaited(context.push(Routes.newOrder)),
-  );
+  Future<void> _showCaptureSheet(BuildContext context, WidgetRef ref) =>
+      CaptureSheet.show(
+        context,
+        onPaste: () => unawaited(context.push(Routes.capturePaste)),
+        onVoice: () => unawaited(pickVoiceNote(context, ref)),
+        onManual: () => unawaited(context.push(Routes.newOrder)),
+      );
 }

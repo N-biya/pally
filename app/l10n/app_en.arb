@@ -710,5 +710,19 @@
       }
     }
   },
-  "reviewSendConfirmation": "Send confirmation"
+  "reviewSendConfirmation": "Send confirmation",
+  "pasteFromClipboard": "Paste from clipboard",
+  "pasteLabel": "Message",
+  "pasteCount": "{count} / 4,000",
+  "@pasteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pasteRead": "Read order",
+  "pasteContinue": "Continue",
+  "pasteEmpty": "Paste or type the customer's message first.",
+  "pasteClipboardEmpty": "Nothing to paste."
 }

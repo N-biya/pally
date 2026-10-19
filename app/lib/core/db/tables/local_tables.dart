@@ -47,6 +47,11 @@ class CaptureDrafts extends Table {
   TextColumn get error => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
+  /// How it came in (`orders.source` once saved): shared WhatsApp text or
+  /// voice, or pasted in the app. Null on v1 rows (treated as shared).
+  TextColumn get source =>
+      text().map(const DbEnumConverter(OrderSource.values)).nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

@@ -368,7 +368,7 @@ Mirrors the synced tables 1:1 with the same columns, plus:
 |---|---|
 | `outbox(id, table_name, row_id, op, payload_json, attempts, last_error, created_at)` | Pending pushes. |
 | `sync_state(table_name, last_pulled_at)` | Pull cursor per table. |
-| `capture_drafts(id, input_type, text, audio_path, image_path, status, parse_result_json, error, created_at)` | Shared items waiting for parse/review. Status: `queued`, `parsing`, `ready_for_review`, `failed`, `discarded`, `saved`. |
+| `capture_drafts(id, input_type, text, audio_path, image_path, status, parse_result_json, error, created_at, source)` | Shared items waiting for parse/review. Status: `queued`, `parsing`, `ready_for_review`, `failed`, `discarded`, `saved`. `source` (local schema v2) becomes `orders.source` on save: `whatsapp_text`, `whatsapp_voice` or `paste`. Phone-redaction tokens are not stored: they're recomputed from `text` (deterministic). |
 | `prep_checks(date, product_key, checked)` | Local prep-list tick boxes (not synced). |
 | `orders.payment_status` | Derived and cached locally for fast filtering; recomputed on payment/order change. Not synced. |
 

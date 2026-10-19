@@ -65,6 +65,10 @@ class ShareIntakeService {
       f.mime.startsWith('image/') &&
       f.bytes <= IntakeLimits.imageBytes;
 
+  /// A voice note picked in the app (CAP-05): same checks as a share.
+  Future<IntakeOutcome> handlePicked(SharedFile f) =>
+      handle((texts: const [], files: [f], rejected: 0));
+
   Future<IntakeOutcome> handle(SharedPayload p) async {
     var rejected = p.rejected;
     final ids = <String>[];

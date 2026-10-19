@@ -35,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   /// Synced tables in pull/dependency order (ARCH §5).
   static const syncedTables = [
@@ -53,7 +53,10 @@ class AppDatabase extends _$AppDatabase {
 
   /// Upgrade steps keyed by the version being upgraded *from*.
   static final Map<int, Future<void> Function(Migrator m, AppDatabase db)>
-  _steps = {};
+  _steps = {
+    // v2 (CAP-05): where a capture draft came from.
+    1: (m, db) => m.addColumn(db.captureDrafts, db.captureDrafts.source),
+  };
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

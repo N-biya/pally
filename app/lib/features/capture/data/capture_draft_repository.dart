@@ -23,11 +23,15 @@ class CaptureDraftRepository {
 
   /// A text draft holds the raw message; redaction happens at parse time
   /// (CAP-02) so the original stays for "Original message".
-  Future<CaptureDraftRow> addText(String text) => _insert(
+  Future<CaptureDraftRow> addText(
+    String text, {
+    OrderSource source = OrderSource.whatsappText,
+  }) => _insert(
     CaptureDraftsCompanion.insert(
       id: const Uuid().v7(),
       inputType: CaptureInputType.text,
       body: Value(text),
+      source: Value(source),
       createdAt: _clock().toUtc(),
     ),
   );
@@ -37,6 +41,7 @@ class CaptureDraftRepository {
       id: const Uuid().v7(),
       inputType: CaptureInputType.audio,
       audioPath: Value(path),
+      source: const Value(OrderSource.whatsappVoice),
       createdAt: _clock().toUtc(),
     ),
   );

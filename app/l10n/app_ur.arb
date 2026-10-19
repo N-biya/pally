@@ -409,5 +409,12 @@
   "missingTime": "ڈیلیوری کا وقت",
   "missingAddress": "پتہ",
   "reviewAdvance": "ایڈوانس کا ذکر ہے{method}۔ محفوظ کرنے کے بعد آرڈر میں درج کریں۔",
-  "reviewSendConfirmation": "تصدیق بھیجیں"
+  "reviewSendConfirmation": "تصدیق بھیجیں",
+  "pasteFromClipboard": "کلپ بورڈ سے پیسٹ کریں",
+  "pasteLabel": "پیغام",
+  "pasteCount": "{count} / 4,000",
+  "pasteRead": "آرڈر پڑھیں",
+  "pasteContinue": "آگے",
+  "pasteEmpty": "پہلے گاہک کا پیغام پیسٹ یا لکھیں۔",
+  "pasteClipboardEmpty": "پیسٹ کرنے کو کچھ نہیں۔"
 }

@@ -20,10 +20,33 @@ void main() {
           .map((r) => r.read<String>('name'))
           .toSet();
 
-  test('schema version 1', () async {
-    expect(db.schemaVersion, 1);
+  test('schema version 2', () async {
+    expect(db.schemaVersion, 2);
     final v = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(v.read<int>('user_version'), 1);
+    expect(v.read<int>('user_version'), 2);
+  });
+
+  test('v1 → v2 adds capture_drafts.source, keeping old drafts', () async {
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute(
+            'CREATE TABLE capture_drafts (id TEXT NOT NULL PRIMARY KEY, '
+            'input_type TEXT NOT NULL, text TEXT, audio_path TEXT, '
+            "image_path TEXT, status TEXT NOT NULL DEFAULT 'queued', "
+            'parse_result_json TEXT, error TEXT, created_at TEXT NOT NULL)',
+          )
+          ..execute(
+            'INSERT INTO capture_drafts (id, input_type, text, created_at) '
+            "VALUES ('d1', 'text', 'hi', '2026-10-19T00:00:00.000Z')",
+          )
+          ..execute('PRAGMA user_version = 1'),
+      ),
+    );
+    addTearDown(old.close);
+    final row = await old.select(old.captureDrafts).getSingle();
+    expect(row.body, 'hi');
+    expect(row.source, isNull);
   });
 
   test('every synced table plus local tables exist', () async {
@@ -78,17 +101,17 @@ void main() {
   });
 }
 
-/// A pretend v1 file opened by a v2 app with no v1→v2 step registered.
+/// A pretend v2 file opened by a v3 app with no v2→v3 step registered.
 class _FutureDatabase extends AppDatabase {
   _FutureDatabase()
     : super(
         NativeDatabase.memory(
           setup: (raw) {
-            raw.execute('PRAGMA user_version = 1');
+            raw.execute('PRAGMA user_version = 2');
           },
         ),
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 }
