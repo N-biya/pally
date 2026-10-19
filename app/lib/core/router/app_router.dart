@@ -24,6 +24,7 @@ import 'package:parchi/features/onboarding/presentation/ai_privacy_screen.dart';
 import 'package:parchi/features/onboarding/presentation/business_details_screen.dart';
 import 'package:parchi/features/onboarding/presentation/look_screen.dart';
 import 'package:parchi/features/onboarding/presentation/starter_products_screen.dart';
+import 'package:parchi/features/orders/presentation/order_detail_screen.dart';
 import 'package:parchi/features/orders/presentation/order_form_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_calendar_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_screen.dart';
@@ -116,9 +117,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                       customerId: state.uri.queryParameters['customerId'],
                     ),
                   ),
-                  _route(
-                    ':id',
-                    children: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => OrderDetailScreen(
+                      orderId: state.pathParameters['id']!,
+                    ),
+                    routes: [
                       GoRoute(
                         path: 'edit',
                         parentNavigatorKey: _rootKey,

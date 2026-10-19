@@ -482,5 +482,44 @@
   "orderCancelled": "Order cancelled",
   "calendarPrev": "Previous month",
   "calendarNext": "Next month",
-  "calendarDayEmpty": "No orders on this day."
+  "calendarDayEmpty": "No orders on this day.",
+  "orderDetailTitle": "Order #{number}",
+  "@orderDetailTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "orderMore": "More actions",
+  "orderDelete": "Delete order",
+  "orderDeleteTitle": "Delete this order?",
+  "orderDeleteBody": "Its payments go too. This can't be undone. Cancelling keeps a record instead.",
+  "orderDeleted": "Order deleted",
+  "orderCancelledBecause": "Cancelled: {reason}",
+  "@orderCancelledBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNoDate": "No date yet",
+  "orderAnyTime": "Any time",
+  "orderNoAddress": "No address yet",
+  "orderNoCustomer": "No customer",
+  "orderPaid": "Paid",
+  "orderDue": "Due",
+  "orderPayments": "Payments",
+  "orderNoPayments": "No payments yet.",
+  "orderRecordPayment": "Record payment",
+  "orderRefund": "Refund",
+  "orderMessages": "Messages",
+  "orderMessagesSoon": "Ready-made WhatsApp messages for this order will show here.",
+  "orderOriginal": "Original message",
+  "methodCash": "Cash",
+  "methodJazzCash": "JazzCash",
+  "methodEasypaisa": "Easypaisa",
+  "methodBank": "Bank transfer",
+  "methodOther": "Other"
 }

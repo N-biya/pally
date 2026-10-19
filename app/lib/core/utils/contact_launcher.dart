@@ -13,9 +13,12 @@ class ContactLauncher {
 
   /// Click-to-chat; [text] pre-fills the message (MSG tickets).
   Future<bool> whatsApp(String e164, {String? text}) => _open(
-    Uri.https('wa.me', '/${e164.replaceAll(RegExp(r'\D'), '')}', {
-      'text': ?text,
-    }),
+    // No trailing `?` when there is no text.
+    Uri.https(
+      'wa.me',
+      '/${e164.replaceAll(RegExp(r'\D'), '')}',
+      text == null ? null : {'text': text},
+    ),
   );
 
   Future<bool> openUrl(String url) {
