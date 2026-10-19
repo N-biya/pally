@@ -369,5 +369,66 @@
   "customerDelete": "Delete customer",
   "customerNotFound": "This customer no longer exists.",
   "pickFromContacts": "Pick from contacts",
-  "contactNoNumber": "That contact has no usable phone number."
+  "contactNoNumber": "That contact has no usable phone number.",
+  "orderFormNew": "New order",
+  "orderFormEdit": "Edit order",
+  "orderCustomer": "Customer",
+  "orderCustomerSearch": "Search, or type a new name",
+  "orderCustomerCreate": "New customer: {name}",
+  "@orderCustomerCreate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCustomerChange": "Change",
+  "orderNewCustomerPhone": "Phone (optional)",
+  "orderItems": "Items",
+  "orderAddItem": "Add item",
+  "orderItemsEmpty": "No items yet.",
+  "orderRemoveItem": "Remove item",
+  "orderDelivery": "Delivery",
+  "orderTypeDelivery": "Delivery",
+  "orderTypePickup": "Pickup",
+  "orderDate": "Date",
+  "orderTime": "Time",
+  "orderTimeAny": "Any time",
+  "orderTimeCustom": "Other time",
+  "orderAddress": "Address",
+  "orderAddressHint": "House, street, area",
+  "orderMoney": "Money",
+  "orderDeliveryCharge": "Delivery charge",
+  "orderDiscount": "Discount",
+  "orderNotes": "Notes",
+  "orderNotesHint": "Anything to remember",
+  "orderSubtotal": "Subtotal",
+  "orderTotal": "Total",
+  "orderSave": "Save order",
+  "orderSaved": "Order #{number} saved",
+  "@orderSaved": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "orderNeedCustomer": "Add a customer",
+  "orderNeedItems": "Add at least one item",
+  "orderNeedDate": "Pick a delivery date",
+  "orderDiscardTitle": "Discard this order?",
+  "orderDiscardBody": "What you've filled in will be lost.",
+  "orderDiscard": "Discard",
+  "orderNotFound": "This order no longer exists.",
+  "itemPickerSearch": "Search your menu",
+  "itemPickerEmpty": "Nothing matches. Add it as a custom item?",
+  "itemCustom": "Custom item",
+  "itemCustomName": "Item name",
+  "itemPrice": "Price (each)",
+  "itemQuantity": "Quantity",
+  "itemNote": "Note (optional)",
+  "itemNoteHint": "e.g. Happy Birthday Ali",
+  "itemVariant": "Size / option",
+  "itemAddToOrder": "Add to order",
+  "itemUpdate": "Update item"
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/core/data/current_business.dart';
 import 'package:parchi/core/db/app_database.dart';
 import 'package:parchi/core/db/db_providers.dart';
 import 'package:parchi/core/db/mappers/business_mappers.dart';
@@ -59,3 +60,11 @@ final businessRepositoryProvider = Provider<BusinessRepository>(
         .maybeSingle(),
   ),
 );
+
+/// The active business, live (default delivery charge, presets…).
+final currentBusinessProvider = StreamProvider<Business?>((ref) {
+  final id = ref.watch(currentBusinessIdProvider);
+  return id == null
+      ? Stream.value(null)
+      : ref.watch(businessRepositoryProvider).watch(id);
+});

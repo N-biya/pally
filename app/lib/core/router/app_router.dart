@@ -24,6 +24,7 @@ import 'package:parchi/features/onboarding/presentation/ai_privacy_screen.dart';
 import 'package:parchi/features/onboarding/presentation/business_details_screen.dart';
 import 'package:parchi/features/onboarding/presentation/look_screen.dart';
 import 'package:parchi/features/onboarding/presentation/starter_products_screen.dart';
+import 'package:parchi/features/orders/presentation/order_form_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -98,8 +99,24 @@ final routerProvider = Provider<GoRouter>((ref) {
           // `calendar` and `new` must precede `:id`.
           _branch(Routes.orders, [
             _route('calendar'),
-            _route('new', fullScreen: true),
-            _route(':id', children: [_route('edit', fullScreen: true)]),
+            GoRoute(
+              path: Routes.newId,
+              parentNavigatorKey: _rootKey,
+              builder: (_, state) => OrderFormScreen(
+                customerId: state.uri.queryParameters['customerId'],
+              ),
+            ),
+            _route(
+              ':id',
+              children: [
+                GoRoute(
+                  path: 'edit',
+                  parentNavigatorKey: _rootKey,
+                  builder: (_, state) =>
+                      OrderFormScreen(orderId: state.pathParameters['id']),
+                ),
+              ],
+            ),
           ]),
           StatefulShellBranch(
             routes: [
