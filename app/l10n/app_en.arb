@@ -661,5 +661,54 @@
   "draftErrAudioMissing": "The voice note is no longer on this phone.",
   "draftErrTooBig": "This is too long to read. Fill it in yourself.",
   "draftErrSignIn": "Please sign in again, then try again.",
-  "notifyChannelCapture": "Shared orders"
+  "notifyChannelCapture": "Shared orders",
+  "reviewTitle": "Review order",
+  "reviewReRead": "Read again",
+  "reviewFillManually": "Fill manually",
+  "reviewFillManuallyInstead": "Fill manually instead",
+  "reviewDiscard": "Discard",
+  "reviewDiscardTitle": "Discard this message?",
+  "reviewDiscardBody": "It leaves your queue. Voice notes are deleted from this phone.",
+  "reviewReading": "Reading the order…",
+  "reviewReadingItems": "Matching items to your menu…",
+  "reviewReadingDate": "Working out the date and time…",
+  "reviewQueuedTitle": "Saved",
+  "reviewQueuedBody": "We'll read it when you're back online.",
+  "reviewTryAgain": "Try again",
+  "reviewNotOrderTitle": "This looks like a question, not an order.",
+  "reviewCreateAnyway": "Create order anyway",
+  "reviewGone": "This message is no longer in your queue.",
+  "reviewTruncated": "This message was long, so only the first 4,000 characters were read.",
+  "reviewTranscript": "Voice note (transcript)",
+  "reviewNotInMenu": "\"{item}\" isn't in your menu",
+  "@reviewNotInMenu": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewPickItem": "Pick item",
+  "reviewAddCustom": "Add as custom",
+  "reviewMissing": "Missing info: {fields}",
+  "@reviewMissing": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewAskCustomer": "Ask customer on WhatsApp",
+  "missingDate": "delivery date",
+  "missingTime": "delivery time",
+  "missingAddress": "address",
+  "reviewAdvance": "Advance mentioned{method}. Record it from the order after saving.",
+  "@reviewAdvance": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSendConfirmation": "Send confirmation"
 }

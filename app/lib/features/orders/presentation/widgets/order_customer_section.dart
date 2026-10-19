@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/data/customer_repository.dart';
+import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/models/customer.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
@@ -17,10 +18,22 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 /// Customer search-or-create (ORD-02). Typing searches saved customers;
 /// whatever is typed becomes a new customer unless one is picked.
 class OrderCustomerSection extends ConsumerStatefulWidget {
-  const OrderCustomerSection({required this.form, super.key, this.error});
+  const OrderCustomerSection({
+    required this.form,
+    super.key,
+    this.error,
+    this.suggestions = const [],
+    this.wrap,
+  });
 
   final OrderForm form;
   final String? error;
+
+  /// "Did you mean" customers (AI review): one tap picks them.
+  final List<Customer> suggestions;
+
+  /// Decorates the name field (e.g. AI confidence).
+  final Widget Function(Widget child)? wrap;
 
   @override
   ConsumerState<OrderCustomerSection> createState() => _State();
@@ -83,13 +96,35 @@ class _State extends ConsumerState<OrderCustomerSection> {
             ),
           )
         else ...[
-          ParchiInput(
-            label: l10n.customerName,
-            hint: l10n.orderCustomerSearch,
-            controller: _name,
-            error: widget.error,
-            onChanged: (v) => unawaited(_search(v)),
+          (widget.wrap ?? (w) => w)(
+            ParchiInput(
+              label: l10n.customerName,
+              hint: l10n.orderCustomerSearch,
+              controller: _name,
+              error: widget.error,
+              onChanged: (v) => unawaited(_search(v)),
+            ),
           ),
+          if (_matches.isEmpty && widget.suggestions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: AppSpace.s8),
+              child: Wrap(
+                spacing: AppSpace.s8,
+                runSpacing: AppSpace.s8,
+                children: [
+                  for (final c in widget.suggestions)
+                    ActionChip(
+                      avatar: const Icon(PhosphorIconsRegular.user, size: 18),
+                      label: Text(
+                        c.phone == null
+                            ? c.name
+                            : '${c.name} (${ltrIsolate(Phone.display(c.phone!))})',
+                      ),
+                      onPressed: () => _pick(c),
+                    ),
+                ],
+              ),
+            ),
           for (final c in _matches)
             ListTile(
               contentPadding: EdgeInsetsDirectional.zero,

@@ -57,7 +57,19 @@ Future<GoRouter> pumpRouted(
   Locale locale = const Locale('en'),
   List<Override> overrides = const [],
   bool pushed = false,
+  bool settle = true,
 }) async {
+  Future<void> settleOrPump() async {
+    if (settle) {
+      await tester.pumpAndSettle();
+      return;
+    }
+    // A few short frames: streams emit and transitions finish.
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+  }
+
   // pushed: the screen sits on top of a home stub, so it can pop.
   final router = GoRouter(
     routes: [
@@ -91,10 +103,10 @@ Future<GoRouter> pumpRouted(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await settleOrPump();
   if (pushed) {
     unawaited(router.push('/screen'));
-    await tester.pumpAndSettle();
+    await settleOrPump();
   }
   return router;
 }

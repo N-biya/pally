@@ -24,9 +24,13 @@ class OrderFormSaver {
   final CustomerAddressRepository addresses;
   final DateTime Function() _clock;
 
+  /// [rawMessage] and [parseJobId] record where an AI-read order came
+  /// from (the shared text/transcript and its capture draft).
   Future<Order> save(
     OrderForm form, {
     OrderSource source = OrderSource.manual,
+    String? rawMessage,
+    String? parseJobId,
   }) {
     assert(form.problems.isEmpty, 'validate before saving');
     return service.db.transaction(() async {
@@ -60,6 +64,8 @@ class OrderFormSaver {
           deliveryChargePaisa: form.effectiveDeliveryChargePaisa,
           discountPaisa: form.discountPaisa,
           notes: notes.isEmpty ? null : notes,
+          rawMessage: rawMessage ?? base.rawMessage,
+          parseJobId: parseJobId ?? base.parseJobId,
         ),
         [for (final l in form.lines) l.toDraft()],
       );

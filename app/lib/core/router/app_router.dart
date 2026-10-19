@@ -14,6 +14,7 @@ import 'package:parchi/features/auth/presentation/sign_in_screen.dart';
 import 'package:parchi/features/auth/presentation/sign_up_screen.dart';
 import 'package:parchi/features/auth/presentation/splash_screen.dart';
 import 'package:parchi/features/auth/presentation/verify_email_screen.dart';
+import 'package:parchi/features/capture/presentation/review_screen.dart';
 import 'package:parchi/features/catalog/presentation/catalog_screen.dart';
 import 'package:parchi/features/catalog/presentation/product_editor_screen.dart';
 import 'package:parchi/features/customers/presentation/customer_detail_screen.dart';
@@ -179,7 +180,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       _route(Routes.capturePaste),
       _route(Routes.captureQueue),
-      _route('/capture/review/:draftId'),
+      GoRoute(
+        path: '/capture/review/:draftId',
+        builder: (_, state) =>
+            ReviewScreen(draftId: state.pathParameters['draftId']!),
+      ),
       _route(Routes.newPaymentPath),
       _route('/payments/:id'),
       GoRoute(

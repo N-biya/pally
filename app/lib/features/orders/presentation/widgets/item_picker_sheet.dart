@@ -39,34 +39,43 @@ final orderableCatalogProvider = Provider<List<CatalogEntry>>(
 /// quantity, note. Or a custom free-text item with its own price.
 /// [initial] edits an existing line.
 class ItemPickerSheet extends ConsumerStatefulWidget {
-  const ItemPickerSheet({super.key, this.initial});
+  const ItemPickerSheet({super.key, this.initial, this.prefill});
 
+  /// The line being edited.
   final OrderLine? initial;
 
-  static Future<OrderLine?> show(BuildContext context, {OrderLine? initial}) =>
-      showModalBottomSheet<OrderLine>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        builder: (_) => ItemPickerSheet(initial: initial),
-      );
+  /// Values to start a new line from (e.g. an AI item kept as custom).
+  final OrderLine? prefill;
+
+  static Future<OrderLine?> show(
+    BuildContext context, {
+    OrderLine? initial,
+    OrderLine? prefill,
+  }) => showModalBottomSheet<OrderLine>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => ItemPickerSheet(initial: initial, prefill: prefill),
+  );
 
   @override
   ConsumerState<ItemPickerSheet> createState() => _ItemPickerSheetState();
 }
 
 class _ItemPickerSheetState extends ConsumerState<ItemPickerSheet> {
+  OrderLine? get _start => widget.initial ?? widget.prefill;
+
   String _query = '';
   CatalogEntry? _entry;
   ProductVariant? _variant;
-  late bool _custom = widget.initial?.isCustom ?? false;
-  late double _qty = widget.initial?.quantity ?? 1;
-  late final _note = TextEditingController(text: widget.initial?.note);
-  late final _name = TextEditingController(text: widget.initial?.name);
+  late bool _custom = _start?.isCustom ?? false;
+  late double _qty = _start?.quantity ?? 1;
+  late final _note = TextEditingController(text: _start?.note);
+  late final _name = TextEditingController(text: _start?.name);
   late final _price = TextEditingController(
-    text: widget.initial == null
+    text: _start == null || _start!.unitPricePaisa == 0
         ? ''
-        : moneyInputText(widget.initial!.unitPricePaisa),
+        : moneyInputText(_start!.unitPricePaisa),
   );
   String? _nameError;
   String? _priceError;
@@ -83,7 +92,7 @@ class _ItemPickerSheetState extends ConsumerState<ItemPickerSheet> {
   void _resolveInitial(List<CatalogEntry> entries) {
     if (_resolvedInitial) return;
     _resolvedInitial = true;
-    final i = widget.initial;
+    final i = _start;
     if (i == null || i.isCustom) return;
     _entry = entries.where((e) => e.product.id == i.productId).firstOrNull;
     _variant = _entry?.variants.where((v) => v.id == i.variantId).firstOrNull;

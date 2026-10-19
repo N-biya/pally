@@ -19,7 +19,11 @@ class OrderLinesSection extends StatelessWidget {
     super.key,
     this.error,
     this.warnings = const [],
+    this.wrapLine,
   });
+
+  /// Decorates line `i` (e.g. AI confidence on review).
+  final Widget Function(int i, Widget row)? wrapLine;
 
   final OrderForm form;
   final String? error;
@@ -56,49 +60,52 @@ class OrderLinesSection extends StatelessWidget {
             ),
           ),
         for (final (i, l) in form.lines.indexed)
-          InkWell(
-            onTap: () => unawaited(_edit(context, i)),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                vertical: AppSpace.s8,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l.variantName == null
-                              ? l.name
-                              : '${l.name} (${l.variantName})',
-                          style: context.type.bodyL,
-                        ),
-                        if (l.note != null)
+          (wrapLine ?? (_, w) => w)(
+            i,
+            InkWell(
+              onTap: () => unawaited(_edit(context, i)),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  vertical: AppSpace.s8,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            l.note!,
-                            style: context.type.caption.copyWith(
-                              fontStyle: FontStyle.italic,
-                              color: t.inkMuted,
-                            ),
+                            l.variantName == null
+                                ? l.name
+                                : '${l.name} (${l.variantName})',
+                            style: context.type.bodyL,
                           ),
-                        MoneyText(l.totalPaisa),
-                      ],
+                          if (l.note != null)
+                            Text(
+                              l.note!,
+                              style: context.type.caption.copyWith(
+                                fontStyle: FontStyle.italic,
+                                color: t.inkMuted,
+                              ),
+                            ),
+                          MoneyText(l.totalPaisa),
+                        ],
+                      ),
                     ),
-                  ),
-                  QuantityStepper(
-                    value: l.quantity,
-                    step: l.step,
-                    min: l.step,
-                    decimals: l.step < 1 ? 1 : 0,
-                    onChanged: (q) => form.setQuantity(i, q),
-                  ),
-                  IconButton(
-                    tooltip: l10n.orderRemoveItem,
-                    icon: const Icon(PhosphorIconsRegular.x),
-                    onPressed: () => form.removeLine(i),
-                  ),
-                ],
+                    QuantityStepper(
+                      value: l.quantity,
+                      step: l.step,
+                      min: l.step,
+                      decimals: l.step < 1 ? 1 : 0,
+                      onChanged: (q) => form.setQuantity(i, q),
+                    ),
+                    IconButton(
+                      tooltip: l10n.orderRemoveItem,
+                      icon: const Icon(PhosphorIconsRegular.x),
+                      onPressed: () => form.removeLine(i),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

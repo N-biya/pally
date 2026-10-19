@@ -22,7 +22,11 @@ class OrderDeliverySection extends ConsumerStatefulWidget {
     required this.presets,
     super.key,
     this.dateError,
+    this.wrap,
   });
+
+  /// Decorates `type`, `date`, `time` and `address` (AI review).
+  final Widget Function(String field, Widget child)? wrap;
 
   final OrderForm form;
   final List<TimeWindow> presets;
@@ -107,38 +111,48 @@ class _State extends ConsumerState<OrderDeliverySection> {
     );
     final delivery = f.deliveryType == DeliveryType.delivery;
     const gap = SizedBox(height: AppSpace.s16);
+    Widget wrap(String field, Widget child) =>
+        widget.wrap == null ? child : widget.wrap!(field, child);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(l10n.orderDelivery),
-        SegmentedButton<DeliveryType>(
-          segments: [
-            ButtonSegment(
-              value: DeliveryType.delivery,
-              label: Text(l10n.orderTypeDelivery),
-              icon: const Icon(PhosphorIconsRegular.moped),
-            ),
-            ButtonSegment(
-              value: DeliveryType.pickup,
-              label: Text(l10n.orderTypePickup),
-              icon: const Icon(PhosphorIconsRegular.storefront),
-            ),
-          ],
-          selected: {f.deliveryType},
-          onSelectionChanged: (s) => f.setDeliveryType(s.first),
+        wrap(
+          'type',
+          SegmentedButton<DeliveryType>(
+            segments: [
+              ButtonSegment(
+                value: DeliveryType.delivery,
+                label: Text(l10n.orderTypeDelivery),
+                icon: const Icon(PhosphorIconsRegular.moped),
+              ),
+              ButtonSegment(
+                value: DeliveryType.pickup,
+                label: Text(l10n.orderTypePickup),
+                icon: const Icon(PhosphorIconsRegular.storefront),
+              ),
+            ],
+            selected: {f.deliveryType},
+            onSelectionChanged: (s) => f.setDeliveryType(s.first),
+          ),
         ),
         gap,
         Text(l10n.orderDate, style: context.type.label),
         const SizedBox(height: AppSpace.s8),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton.icon(
-            icon: const Icon(PhosphorIconsRegular.calendarBlank),
-            label: Text(
-              f.date == null ? l10n.pickDate : relativeDayLabel(f.date!, l10n),
+        wrap(
+          'date',
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              icon: const Icon(PhosphorIconsRegular.calendarBlank),
+              label: Text(
+                f.date == null
+                    ? l10n.pickDate
+                    : relativeDayLabel(f.date!, l10n),
+              ),
+              onPressed: () => unawaited(_pickDate()),
             ),
-            onPressed: () => unawaited(_pickDate()),
           ),
         ),
         if (widget.dateError != null)
@@ -149,31 +163,34 @@ class _State extends ConsumerState<OrderDeliverySection> {
         gap,
         Text(l10n.orderTime, style: context.type.label),
         const SizedBox(height: AppSpace.s8),
-        Wrap(
-          spacing: AppSpace.s8,
-          runSpacing: AppSpace.s8,
-          children: [
-            ChoiceChip(
-              label: Text(l10n.orderTimeAny),
-              selected: f.windowStart == null,
-              onSelected: (_) => f.setWindow(null, null),
-            ),
-            for (final w in widget.presets)
+        wrap(
+          'time',
+          Wrap(
+            spacing: AppSpace.s8,
+            runSpacing: AppSpace.s8,
+            children: [
               ChoiceChip(
-                label: Text(formatWindowMinutes(w.start, w.end, locale)),
-                selected: f.windowStart == w.start && f.windowEnd == w.end,
-                onSelected: (_) => f.setWindow(w.start, w.end),
+                label: Text(l10n.orderTimeAny),
+                selected: f.windowStart == null,
+                onSelected: (_) => f.setWindow(null, null),
               ),
-            ChoiceChip(
-              label: Text(
-                f.windowStart != null && !isPreset
-                    ? formatWindowMinutes(f.windowStart!, f.windowEnd, locale)
-                    : l10n.orderTimeCustom,
+              for (final w in widget.presets)
+                ChoiceChip(
+                  label: Text(formatWindowMinutes(w.start, w.end, locale)),
+                  selected: f.windowStart == w.start && f.windowEnd == w.end,
+                  onSelected: (_) => f.setWindow(w.start, w.end),
+                ),
+              ChoiceChip(
+                label: Text(
+                  f.windowStart != null && !isPreset
+                      ? formatWindowMinutes(f.windowStart!, f.windowEnd, locale)
+                      : l10n.orderTimeCustom,
+                ),
+                selected: f.windowStart != null && !isPreset,
+                onSelected: (_) => unawaited(_customWindow()),
               ),
-              selected: f.windowStart != null && !isPreset,
-              onSelected: (_) => unawaited(_customWindow()),
-            ),
-          ],
+            ],
+          ),
         ),
         if (delivery) ...[
           gap,
@@ -192,14 +209,17 @@ class _State extends ConsumerState<OrderDeliverySection> {
             ),
             const SizedBox(height: AppSpace.s8),
           ],
-          ParchiInput(
-            label: l10n.orderAddress,
-            hint: l10n.orderAddressHint,
-            controller: _address,
-            maxLines: 2,
-            onChanged: (v) => f
-              ..address = v
-              ..touch(),
+          wrap(
+            'address',
+            ParchiInput(
+              label: l10n.orderAddress,
+              hint: l10n.orderAddressHint,
+              controller: _address,
+              maxLines: 2,
+              onChanged: (v) => f
+                ..address = v
+                ..touch(),
+            ),
           ),
         ],
       ],

@@ -44,6 +44,8 @@ class _FakeSaver extends OrderFormSaver {
   Future<Order> save(
     OrderForm form, {
     OrderSource source = OrderSource.manual,
+    String? rawMessage,
+    String? parseJobId,
   }) async {
     saved = form;
     return minimalOrder().copyWith(id: 'o9', orderNumber: 1007);
