@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 import type { AuthLookups } from "./auth.ts";
+import { type CatalogStore, compactCatalog } from "./catalog.ts";
 import type { QuotaStore } from "./quota.ts";
 
 const url = () => Deno.env.get("SUPABASE_URL")!;
@@ -42,5 +43,38 @@ export const supabaseQuotaStore = (db: SupabaseClient): QuotaStore => ({
       .single<{ used: number; quota: number }>();
     if (error || !data) throw new Error("quota lookup failed");
     return data;
+  },
+});
+
+/**
+ * Real [CatalogStore] (service role, so filters are explicit): the
+ * business type plus active, undeleted products and variants.
+ */
+export const supabaseCatalogStore = (db: SupabaseClient): CatalogStore => ({
+  async load(businessId) {
+    const [biz, products, variants] = await Promise.all([
+      db.from("businesses").select("type").eq("id", businessId).single(),
+      db.from("products")
+        .select("id, name, name_ur, aliases, unit, sort_order")
+        .eq("business_id", businessId)
+        .eq("is_active", true)
+        .is("deleted_at", null),
+      db.from("product_variants")
+        .select("id, product_id, name, price, sort_order")
+        .eq("business_id", businessId)
+        .eq("is_active", true)
+        .is("deleted_at", null),
+    ]);
+    if (biz.error || products.error || variants.error) {
+      throw new Error("catalog lookup failed");
+    }
+    const live = new Set(products.data.map((p) => p.id));
+    return {
+      businessType: biz.data.type,
+      products: compactCatalog(
+        products.data,
+        variants.data.filter((v) => live.has(v.product_id)),
+      ),
+    };
   },
 });

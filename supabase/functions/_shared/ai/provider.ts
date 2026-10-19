@@ -1,3 +1,5 @@
+import { HttpError } from "../errors.ts";
+
 /**
  * Provider abstraction (ARCH §6.3). A parser gets the finished prompt and
  * returns the model's raw JSON; validation happens afterwards (AI-05), so
@@ -21,6 +23,20 @@ export interface OrderParser {
   parseText(input: ParseInput): Promise<unknown>;
   /** Transcribe + parse in one call. */
   parseAudio(input: ParseAudioInput): Promise<unknown>;
+}
+
+/**
+ * Stand-in when the provider can't be configured (e.g. no key yet): every
+ * call is `ai_failed`, so the app falls back to the manual form.
+ */
+export class UnavailableParser implements OrderParser {
+  readonly model = "unavailable";
+  parseText(): Promise<unknown> {
+    return Promise.reject(new HttpError("ai_failed"));
+  }
+  parseAudio(): Promise<unknown> {
+    return Promise.reject(new HttpError("ai_failed"));
+  }
 }
 
 /** Test double: returns whatever [respond] gives and records inputs. */
