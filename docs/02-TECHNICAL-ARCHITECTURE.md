@@ -395,7 +395,7 @@ Local representation notes (DB-02): money columns are `int` paisa; `numeric` qua
 - Money is `numeric(10,2)` on the server and stored as **integer paisa** (`int`) in Drift and Dart to avoid floating-point errors. Convert at the sync boundary.
 
 ### 4.5 Order numbers
-Per-business incrementing integer, assigned on the device as `max(order_number) + 1` from the local DB. Single-owner MVP makes collisions practically impossible. If a pulled order has a duplicate number, the UI shows `#1024·b` (suffix by id) — no data change. Team mode (v2) moves numbering to a server RPC.
+Per-business incrementing integer, assigned on the device as `max(order_number) + 1` from the local DB (the first order is #1001, so new sellers don't look brand-new to customers). Single-owner MVP makes collisions practically impossible. If a pulled order has a duplicate number, the UI shows `#1024·b` (suffix by id) — no data change. Team mode (v2) moves numbering to a server RPC.
 
 ## 5. Sync engine
 
