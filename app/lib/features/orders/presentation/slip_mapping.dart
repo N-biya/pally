@@ -22,12 +22,6 @@ SlipData slipFromOrder(
   final o = v.order;
   final start = _at(o.deliveryDate, o.windowStart);
   final end = _at(o.deliveryDate, o.windowEnd);
-  final deadline =
-      end ??
-      start ??
-      o.deliveryDate?.add(const Duration(days: 1, hours: -5)); // day end PKT
-  final open =
-      o.status != OrderStatus.delivered && o.status != OrderStatus.cancelled;
   return SlipData(
     orderNumber: o.orderNumber,
     customerName: customerName,
@@ -53,9 +47,21 @@ SlipData slipFromOrder(
     payment: o.paymentStatus,
     dueStart: start,
     dueEnd: end,
-    overdue:
-        open && deadline != null && (now ?? DateTime.now()).isAfter(deadline),
+    overdue: isOverdue(o, now ?? DateTime.now()),
   );
+}
+
+/// Past its window end (else start, else the end of its day) and not yet
+/// delivered or cancelled.
+bool isOverdue(Order o, DateTime now) {
+  if (o.status == OrderStatus.delivered || o.status == OrderStatus.cancelled) {
+    return false;
+  }
+  final deadline =
+      _at(o.deliveryDate, o.windowEnd) ??
+      _at(o.deliveryDate, o.windowStart) ??
+      o.deliveryDate?.add(const Duration(days: 1, hours: -5)); // day end PKT
+  return deadline != null && now.isAfter(deadline);
 }
 
 /// Delivery day (a UTC midnight for the Karachi date) + minutes → instant.

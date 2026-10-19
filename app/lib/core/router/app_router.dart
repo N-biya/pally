@@ -28,6 +28,7 @@ import 'package:parchi/features/orders/presentation/order_detail_screen.dart';
 import 'package:parchi/features/orders/presentation/order_form_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_calendar_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_screen.dart';
+import 'package:parchi/features/today/presentation/today_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -95,10 +96,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
         branches: [
-          _branch(Routes.today, [
-            _route('prep/:date'),
-            _route('delivery/:date'),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.today,
+                builder: (_, _) => const TodayScreen(),
+                routes: [_route('prep/:date'), _route('delivery/:date')],
+              ),
+            ],
+          ),
           // `calendar` and `new` must precede `:id`.
           StatefulShellBranch(
             routes: [
@@ -226,14 +232,6 @@ GoRoute _route(
   parentNavigatorKey: fullScreen ? _rootKey : null,
   builder: (context, state) => _placeholder(links),
   routes: children,
-);
-
-StatefulShellBranch _branch(
-  String path,
-  List<RouteBase> children, {
-  List<PlaceholderLink> links = const [],
-}) => StatefulShellBranch(
-  routes: [_route(path, children: children, links: links)],
 );
 
 Widget _placeholder(List<PlaceholderLink> links) =>

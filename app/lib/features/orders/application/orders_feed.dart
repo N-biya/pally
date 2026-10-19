@@ -206,3 +206,14 @@ List<DayGroup> groupByDay(List<OrderEntry> entries, {required bool upcoming}) {
   flush();
   return groups;
 }
+
+/// Orders per Karachi day (UTC midnights), cancelled excluded.
+Map<DateTime, List<OrderEntry>> entriesByDay(List<OrderEntry> all) {
+  final out = <DateTime, List<OrderEntry>>{};
+  for (final e in all) {
+    final d = e.order.deliveryDate;
+    if (d == null || e.order.status == OrderStatus.cancelled) continue;
+    (out[karachiDay(d)] ??= []).add(e);
+  }
+  return out;
+}

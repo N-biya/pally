@@ -129,15 +129,18 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   Widget _list(BuildContext context, List<OrderEntry> all, bool upcoming) {
     final l10n = context.l10n;
     if (all.isEmpty) {
+      // Scrolls so short (landscape) screens don't overflow.
       return Center(
-        child: EmptyState(
-          illustration: const AppIllustration(Illustration.emptyOrders),
-          headline: l10n.ordersEmptyTitle,
-          message: '${l10n.ordersEmptyBody}\n\n${l10n.captureTip}',
-          action: ParchiButton(
-            label: l10n.orderFormNew,
-            icon: const Icon(PhosphorIconsRegular.plus),
-            onPressed: () => unawaited(context.push(Routes.newOrder)),
+        child: SingleChildScrollView(
+          child: EmptyState(
+            illustration: const AppIllustration(Illustration.emptyOrders),
+            headline: l10n.ordersEmptyTitle,
+            message: '${l10n.ordersEmptyBody}\n\n${l10n.captureTip}',
+            action: ParchiButton(
+              label: l10n.orderFormNew,
+              icon: const Icon(PhosphorIconsRegular.plus),
+              onPressed: () => unawaited(context.push(Routes.newOrder)),
+            ),
           ),
         ),
       );
@@ -150,21 +153,24 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       upcoming: upcoming,
     );
     if (groups.isEmpty) {
+      // Scrolls so short (landscape) screens don't overflow.
       return Center(
-        child: EmptyState(
-          icon: PhosphorIconsDuotone.receipt,
-          headline: _filter.isEmpty
-              ? l10n.ordersUpcomingEmpty
-              : l10n.ordersNoMatches,
-          message: '',
-          action: _filter.isEmpty
-              ? null
-              : ParchiButton(
-                  label: l10n.ordersClearFilters,
-                  variant: ParchiButtonVariant.secondary,
-                  onPressed: () =>
-                      setState(() => _filter = const OrdersFilter()),
-                ),
+        child: SingleChildScrollView(
+          child: EmptyState(
+            icon: PhosphorIconsDuotone.receipt,
+            headline: _filter.isEmpty
+                ? l10n.ordersUpcomingEmpty
+                : l10n.ordersNoMatches,
+            message: '',
+            action: _filter.isEmpty
+                ? null
+                : ParchiButton(
+                    label: l10n.ordersClearFilters,
+                    variant: ParchiButtonVariant.secondary,
+                    onPressed: () =>
+                        setState(() => _filter = const OrdersFilter()),
+                  ),
+          ),
         ),
       );
     }

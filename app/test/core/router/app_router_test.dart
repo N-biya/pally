@@ -6,8 +6,6 @@ import 'package:parchi/app.dart';
 import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
-import 'package:parchi/features/catalog/application/catalog_list.dart';
-import 'package:parchi/features/customers/data/customer_summaries.dart';
 import 'package:parchi/features/more/presentation/more_screen.dart';
 
 import '../../helpers/app_overrides.dart';
@@ -20,8 +18,7 @@ void main() {
       overrides: [
         ...await appOverrides(),
         // Real screens get fixed data: no live DB on the fake clock.
-        catalogEntriesProvider.overrideWithValue(const AsyncData([])),
-        customerSummariesProvider.overrideWithValue(const AsyncData([])),
+        ...fixedDataOverrides(),
       ],
     );
     addTearDown(container.dispose);
@@ -44,7 +41,13 @@ void main() {
     final router = await pumpApp(tester);
     expect(location(router), Routes.today);
     for (final label in ['Today', 'Orders', 'Customers', 'More']) {
-      expect(find.text(label), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomAppBar),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
     }
   });
 

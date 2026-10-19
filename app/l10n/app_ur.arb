@@ -348,5 +348,22 @@
   "methodJazzCash": "جاز کیش",
   "methodEasypaisa": "ایزی پیسہ",
   "methodBank": "بینک ٹرانسفر",
-  "methodOther": "دیگر"
+  "methodOther": "دیگر",
+  "todayGreetMorning": "صبح بخیر، {name}",
+  "todayGreetAfternoon": "سہ پہر بخیر، {name}",
+  "todayGreetEvening": "شام بخیر، {name}",
+  "glanceDeliveries": "{count, plural, =0{کوئی ڈیلیوری نہیں} =1{1 ڈیلیوری} other{{count} ڈیلیوریاں}}",
+  "glanceFirstAt": "پہلی {time} بجے",
+  "glanceToCollect": "{amount} وصول کرنے ہیں",
+  "todayPrepList": "تیاری کی فہرست",
+  "todayDeliveryList": "ڈیلیوری کی فہرست",
+  "needsAttention": "توجہ طلب",
+  "attnDrafts": "{count, plural, =1{1 آرڈر جائزے کا منتظر} other{{count} آرڈر جائزے کے منتظر}}",
+  "attnOverdue": "{count, plural, =1{1 آرڈر لیٹ} other{{count} آرڈر لیٹ}}",
+  "attnTomorrow": "{count, plural, =1{کل کا 1 آرڈر کنفرم نہیں} other{کل کے {count} آرڈر کنفرم نہیں}}",
+  "todayEmptyTitle": "آج کوئی آرڈر نہیں",
+  "todayEmptyBody": "چائے کا مزہ لیں۔",
+  "dayEmptyTitle": "{date} کو کوئی آرڈر نہیں",
+  "dayEmptyBody": "ایک شامل کریں، یا کوئی اور دن چنیں۔",
+  "todayAddOrder": "آرڈر شامل کریں"
 }

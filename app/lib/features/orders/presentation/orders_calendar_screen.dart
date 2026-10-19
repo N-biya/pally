@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/l10n.dart';
-import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/widgets/directional_icon.dart';
@@ -14,17 +13,6 @@ import 'package:parchi/core/widgets/stamp_dots.dart';
 import 'package:parchi/features/orders/application/orders_feed.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_slip_tile.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
-
-/// Orders per Karachi day (UTC midnights), cancelled excluded.
-Map<DateTime, List<OrderEntry>> entriesByDay(List<OrderEntry> all) {
-  final out = <DateTime, List<OrderEntry>>{};
-  for (final e in all) {
-    final d = e.order.deliveryDate;
-    if (d == null || e.order.status == OrderStatus.cancelled) continue;
-    (out[karachiDay(d)] ??= []).add(e);
-  }
-  return out;
-}
 
 /// The cells of a month grid: leading blanks (null) so the 1st lands on
 /// its weekday given [firstDayOfWeek] (0 = Sunday), then each day.

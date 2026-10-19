@@ -521,5 +521,92 @@
   "methodJazzCash": "JazzCash",
   "methodEasypaisa": "Easypaisa",
   "methodBank": "Bank transfer",
-  "methodOther": "Other"
+  "methodOther": "Other",
+  "todayGreetMorning": "Good morning, {name}",
+  "@todayGreetMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayGreetAfternoon": "Good afternoon, {name}",
+  "@todayGreetAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayGreetEvening": "Good evening, {name}",
+  "@todayGreetEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "glanceDeliveries": "{count, plural, =0{no deliveries} =1{1 delivery} other{{count} deliveries}}",
+  "@glanceDeliveries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "glanceFirstAt": "first at {time}",
+  "@glanceFirstAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "glanceToCollect": "{amount} to collect",
+  "@glanceToCollect": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "todayPrepList": "Prep list",
+  "todayDeliveryList": "Delivery list",
+  "needsAttention": "Needs attention",
+  "attnDrafts": "{count, plural, =1{1 order waiting for review} other{{count} orders waiting for review}}",
+  "@attnDrafts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attnOverdue": "{count, plural, =1{1 order overdue} other{{count} orders overdue}}",
+  "@attnOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attnTomorrow": "{count, plural, =1{1 tomorrow not confirmed} other{{count} tomorrow not confirmed}}",
+  "@attnTomorrow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayEmptyTitle": "No orders for today",
+  "todayEmptyBody": "Enjoy the chai.",
+  "dayEmptyTitle": "No orders on {date}",
+  "@dayEmptyTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayEmptyBody": "Add one, or pick another day.",
+  "todayAddOrder": "Add order"
 }

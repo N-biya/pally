@@ -7,13 +7,22 @@ import 'package:parchi/core/router/app_shell.dart';
 
 import '../../helpers/app_overrides.dart';
 
+/// A bottom-bar label (the Today screen repeats some of them).
+Finder tab(String label) => find.descendant(
+  of: find.byType(BottomAppBar),
+  matching: find.text(label),
+);
+
 void main() {
   Future<ProviderContainer> pump(
     WidgetTester tester, [
     Map<String, Object> saved = const {},
   ]) async {
     final container = ProviderContainer(
-      overrides: await appOverrides(prefs: saved),
+      overrides: [
+        ...await appOverrides(prefs: saved),
+        ...fixedDataOverrides(),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -28,7 +37,7 @@ void main() {
 
   testWidgets('switching to Urdu rebuilds instantly in RTL', (tester) async {
     final container = await pump(tester);
-    expect(find.text('Today'), findsOneWidget);
+    expect(tab('Today'), findsOneWidget);
     expect(shellDirection(tester), TextDirection.ltr);
 
     await container
@@ -36,8 +45,8 @@ void main() {
         .set(AppLanguage.urdu);
     await tester.pumpAndSettle();
 
-    expect(find.text('آج'), findsOneWidget);
-    expect(find.text('Today'), findsNothing);
+    expect(tab('آج'), findsOneWidget);
+    expect(tab('Today'), findsNothing);
     expect(shellDirection(tester), TextDirection.rtl);
   });
 
@@ -52,6 +61,6 @@ void main() {
   ) async {
     final container = await pump(tester, {LocaleController.key: 'klingon'});
     expect(container.read(localeControllerProvider), AppLanguage.system);
-    expect(find.text('Today'), findsOneWidget);
+    expect(tab('Today'), findsOneWidget);
   });
 }
