@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 import type { AuthLookups } from "./auth.ts";
+import type { QuotaStore } from "./quota.ts";
 
 const url = () => Deno.env.get("SUPABASE_URL")!;
 
@@ -30,5 +31,16 @@ export const supabaseAuthLookups = (): AuthLookups => ({
       .limit(1)
       .maybeSingle();
     return data?.business_id ?? null;
+  },
+});
+
+/** Real [QuotaStore]: the atomic `use_ai_quota` RPC (service role). */
+export const supabaseQuotaStore = (db: SupabaseClient): QuotaStore => ({
+  async use(businessId, day) {
+    const { data, error } = await db
+      .rpc("use_ai_quota", { p_business: businessId, p_day: day })
+      .single<{ used: number; quota: number }>();
+    if (error || !data) throw new Error("quota lookup failed");
+    return data;
   },
 });

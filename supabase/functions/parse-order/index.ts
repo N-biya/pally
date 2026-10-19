@@ -1,16 +1,14 @@
 // parse-order edge function (JWT required; see supabase/config.toml).
-import { HttpError } from "../_shared/errors.ts";
 import { log } from "../_shared/log.ts";
-import { supabaseAuthLookups } from "../_shared/supabase.ts";
+import {
+  serviceClient,
+  supabaseAuthLookups,
+  supabaseQuotaStore,
+} from "../_shared/supabase.ts";
 import { handle } from "./handler.ts";
+import { makeParse } from "./pipeline.ts";
 
 const auth = supabaseAuthLookups();
+const parse = makeParse({ quota: supabaseQuotaStore(serviceClient()) });
 
-Deno.serve((req) =>
-  handle(req, {
-    auth,
-    log,
-    // AI-02…05 wire quota, catalog, the provider and validation here.
-    parse: () => Promise.reject(new HttpError("ai_failed")),
-  })
-);
+Deno.serve((req) => handle(req, { auth, log, parse }));

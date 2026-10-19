@@ -215,6 +215,8 @@ select rls_test.must_count($$with u as (update businesses set name = 'A Bakes 2'
   where id = (select biz_a from rls_test.ids) returning 1) select count(*) from u$$, 1, 'A renames own business');
 select rls_test.must_fail('select count(*) from ai_usage', 'A reads ai_usage');
 select rls_test.must_fail('select count(*) from ai_parse_log', 'A reads ai_parse_log');
+select rls_test.must_fail($$select * from public.use_ai_quota((select biz_a from rls_test.ids), current_date)$$,
+  'A bumps own AI quota counter');
 
 -- 7. Last-write-wins and pull cursor ----------------------------------------
 select rls_test.must_count($$with u as (update products set name = 'Stale', updated_at = now() - interval '1 day'
@@ -247,6 +249,19 @@ select rls_test.must_count($$select count(*) from storage.objects where bucket_i
 select rls_test.act_as(null);
 select rls_test.must_count($$select count(*) from storage.objects where bucket_id = 'payment-proofs'$$, 0,
   'anon lists proofs');
+
+-- 10. AI quota counter (AI-02): atomic, per business and day --------------
+select rls_test.as_admin();
+select rls_test.must_count($$select used from public.use_ai_quota((select biz_a from rls_test.ids), '2026-10-19')$$,
+  1, 'first AI call of the day counts 1');
+select rls_test.must_count($$select used from public.use_ai_quota((select biz_a from rls_test.ids), '2026-10-19')$$,
+  2, 'second AI call counts 2');
+select rls_test.must_count($$select used from public.use_ai_quota((select biz_a from rls_test.ids), '2026-10-20')$$,
+  1, 'a new day starts again');
+select rls_test.must_count($$select used from public.use_ai_quota((select biz_b from rls_test.ids), '2026-10-19')$$,
+  1, 'other business counts separately');
+select rls_test.must_count($$select quota from public.use_ai_quota((select biz_a from rls_test.ids), '2026-10-21')$$,
+  60, 'returns the business quota');
 
 select rls_test.as_admin();
 select 'ALL SECURITY TESTS PASSED' as result;
