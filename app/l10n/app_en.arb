@@ -430,5 +430,54 @@
   "itemNoteHint": "e.g. Happy Birthday Ali",
   "itemVariant": "Size / option",
   "itemAddToOrder": "Add to order",
-  "itemUpdate": "Update item"
+  "itemUpdate": "Update item",
+  "ordersTitle": "Orders",
+  "ordersUpcoming": "Upcoming",
+  "ordersAll": "All",
+  "ordersCalendar": "Calendar",
+  "ordersSearch": "Customer, item or #number",
+  "ordersSearchOpen": "Search orders",
+  "filterUnpaid": "Unpaid",
+  "ordersEmptyTitle": "No orders yet",
+  "ordersEmptyBody": "Share a WhatsApp message to Parchi to add your first one.",
+  "ordersUpcomingEmpty": "Nothing coming up. Everything's delivered.",
+  "ordersNoMatches": "No orders match.",
+  "ordersClearFilters": "Clear filters",
+  "ordersNoDate": "No date",
+  "orderMovedTo": "#{number} is now {status}",
+  "@orderMovedTo": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "orderOpen": "Open order",
+  "orderEdit": "Edit",
+  "orderMarkAs": "Mark {status}",
+  "@orderMarkAs": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancel": "Cancel order",
+  "orderCancelTitle": "Cancel order #{number}?",
+  "@orderCancelTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "orderCancelReason": "Reason",
+  "orderCancelReasonHint": "e.g. Customer changed plans",
+  "orderCancelReasonRequired": "Add a reason so you remember later",
+  "orderKeep": "Keep order",
+  "orderCancelled": "Order cancelled"
 }

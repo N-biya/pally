@@ -125,6 +125,21 @@ class OrderService {
         );
       });
 
+  /// Undo for a [transition]: puts back the status and its timestamps from
+  /// [before], keeping any other edits made since.
+  Future<Order> undoTransition(Order before) => db.transaction(() async {
+    final o = await orders.getById(before.id);
+    if (o == null) throw StateError('Order not found');
+    return orders.upsert(
+      o.copyWith(
+        status: before.status,
+        confirmedAt: before.confirmedAt,
+        deliveredAt: before.deliveredAt,
+        cancelledReason: before.cancelledReason,
+      ),
+    );
+  });
+
   /// Soft-deletes the order with its lines and payments.
   Future<void> delete(String orderId) => db.transaction(() async {
     for (final i in await items.forOrder(orderId)) {

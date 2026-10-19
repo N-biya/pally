@@ -122,6 +122,17 @@ void main() {
       );
     });
 
+    test('undo restores the status even across a pickup skip', () async {
+      final before = (await service.transition(
+        'a',
+        OrderStatus.ready,
+      )).copyWith();
+      await service.transition('a', OrderStatus.delivered);
+      final o = await service.undoTransition(before);
+      expect(o.status, OrderStatus.ready);
+      expect(o.deliveredAt, isNull);
+    });
+
     test('back to new clears confirmed_at', () async {
       await service.transition('a', OrderStatus.confirmed);
       final o = await service.transition('a', OrderStatus.newOrder);

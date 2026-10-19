@@ -25,6 +25,7 @@ import 'package:parchi/features/onboarding/presentation/business_details_screen.
 import 'package:parchi/features/onboarding/presentation/look_screen.dart';
 import 'package:parchi/features/onboarding/presentation/starter_products_screen.dart';
 import 'package:parchi/features/orders/presentation/order_form_screen.dart';
+import 'package:parchi/features/orders/presentation/orders_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -97,27 +98,36 @@ final routerProvider = Provider<GoRouter>((ref) {
             _route('delivery/:date'),
           ]),
           // `calendar` and `new` must precede `:id`.
-          _branch(Routes.orders, [
-            _route('calendar'),
-            GoRoute(
-              path: Routes.newId,
-              parentNavigatorKey: _rootKey,
-              builder: (_, state) => OrderFormScreen(
-                customerId: state.uri.queryParameters['customerId'],
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.orders,
+                builder: (_, _) => const OrdersScreen(),
+                routes: [
+                  _route('calendar'),
+                  GoRoute(
+                    path: Routes.newId,
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, state) => OrderFormScreen(
+                      customerId: state.uri.queryParameters['customerId'],
+                    ),
+                  ),
+                  _route(
+                    ':id',
+                    children: [
+                      GoRoute(
+                        path: 'edit',
+                        parentNavigatorKey: _rootKey,
+                        builder: (_, state) => OrderFormScreen(
+                          orderId: state.pathParameters['id'],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ),
-            _route(
-              ':id',
-              children: [
-                GoRoute(
-                  path: 'edit',
-                  parentNavigatorKey: _rootKey,
-                  builder: (_, state) =>
-                      OrderFormScreen(orderId: state.pathParameters['id']),
-                ),
-              ],
-            ),
-          ]),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
