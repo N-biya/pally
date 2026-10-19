@@ -246,5 +246,7 @@
   "customerDeleteTitle": "یہ گاہک ڈیلیٹ کریں؟",
   "customerDeleteBody": "ان کے آرڈرز رہیں گے، بغیر گاہک کے۔ یہ واپس نہیں ہو سکتا۔",
   "customerDelete": "گاہک ڈیلیٹ کریں",
-  "customerNotFound": "یہ گاہک اب موجود نہیں۔"
+  "customerNotFound": "یہ گاہک اب موجود نہیں۔",
+  "pickFromContacts": "کانٹیکٹس سے چنیں",
+  "contactNoNumber": "اس کانٹیکٹ میں کوئی درست فون نمبر نہیں۔"
 }

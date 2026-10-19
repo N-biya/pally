@@ -367,5 +367,7 @@
   "customerDeleteTitle": "Delete this customer?",
   "customerDeleteBody": "Their orders stay, without a customer. This can't be undone.",
   "customerDelete": "Delete customer",
-  "customerNotFound": "This customer no longer exists."
+  "customerNotFound": "This customer no longer exists.",
+  "pickFromContacts": "Pick from contacts",
+  "contactNoNumber": "That contact has no usable phone number."
 }

@@ -8,6 +8,7 @@ import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/models/customer.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
+import 'package:parchi/core/utils/contact_picker.dart';
 import 'package:parchi/core/utils/phone.dart';
 import 'package:parchi/core/widgets/confirm_destructive_sheet.dart';
 import 'package:parchi/core/widgets/parchi_button.dart';
@@ -136,6 +137,20 @@ class _FormState extends ConsumerState<_Form> {
     }
   }
 
+  Future<void> _pickContact() async {
+    final picked = await ref.read(contactPickerProvider)();
+    if (picked == null || !mounted) return;
+    setState(() {
+      if (picked.name.isNotEmpty) _name.text = picked.name;
+      if (picked.phone != null) {
+        _phone.text = Phone.localDigits(picked.phone!);
+        _phoneError = null;
+      } else {
+        _phoneError = context.l10n.contactNoNumber;
+      }
+    });
+  }
+
   Future<void> _delete() async {
     final l10n = context.l10n;
     final ok = await ConfirmDestructiveSheet.show(
@@ -178,6 +193,16 @@ class _FormState extends ConsumerState<_Form> {
       body: ListView(
         padding: const EdgeInsetsDirectional.all(AppSpace.screen),
         children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ParchiButton(
+              label: l10n.pickFromContacts,
+              variant: ParchiButtonVariant.secondary,
+              icon: const Icon(PhosphorIconsRegular.addressBook),
+              onPressed: () => unawaited(_pickContact()),
+            ),
+          ),
+          const SizedBox(height: AppSpace.s16),
           ParchiInput(
             label: l10n.customerName,
             controller: _name,
