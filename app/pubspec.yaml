@@ -1,4 +1,4 @@
-﻿name: parchi
+name: parchi
 description: "WhatsApp order manager for Pakistani home sellers."
 publish_to: 'none'
 version: 1.0.0+1
@@ -29,6 +29,7 @@ dependencies:
   go_router: ^17.5.0
   google_mlkit_text_recognition: ^0.16.0
   google_sign_in: ^7.2.0
+  http: ^1.6.0
   image_picker: ^1.2.4
   intl: ^0.20.2
   json_annotation: ^4.11.0

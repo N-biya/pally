@@ -644,5 +644,22 @@
         "type": "int"
       }
     }
-  }
+  },
+  "notifyDraftsReadyTitle": "Orders ready to check",
+  "notifyDraftsReadyBody": "{count, plural, =1{1 shared order has been read. Tap to review it.} other{{count} shared orders have been read. Tap to review them.}}",
+  "@notifyDraftsReadyBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "draftErrQuota": "Daily AI limit reached. Fill it in yourself, or try tomorrow.",
+  "draftErrBusy": "The AI is busy right now. Try again in a minute.",
+  "draftErrWaking": "The server is waking up. Try again in a moment.",
+  "draftErrRead": "Couldn't read this message. Fill it in yourself?",
+  "draftErrAudioMissing": "The voice note is no longer on this phone.",
+  "draftErrTooBig": "This is too long to read. Fill it in yourself.",
+  "draftErrSignIn": "Please sign in again, then try again.",
+  "notifyChannelCapture": "Shared orders"
 }

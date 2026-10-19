@@ -12,10 +12,12 @@ import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/db/database_opener.dart';
 import 'package:parchi/core/db/db_key_store.dart';
 import 'package:parchi/core/db/db_providers.dart';
+import 'package:parchi/features/capture/application/capture_worker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:workmanager/workmanager.dart';
 
 /// Starts the app: binding, error handlers, timezone, Supabase, encrypted
 /// DB, then
@@ -41,6 +43,9 @@ Future<void> bootstrap(Widget Function() builder) async {
       pkceAsyncStorage: SecurePkceStorage(),
     ),
   );
+
+  // Background reading of shared orders queued while offline (CAP-03).
+  await Workmanager().initialize(captureWorkerDispatcher);
 
   final keys = DbKeyStore();
   final db = await openEncryptedDatabase(keys: keys);

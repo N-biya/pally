@@ -371,5 +371,15 @@
   "orderDuplicated": "آرڈر #{number} بن گیا",
   "capacityOver": "{name}: {day} کے لیے {total} بک، آپ کی حد {capacity} سے زیادہ۔",
   "orderSaveAnyway": "پھر بھی محفوظ کریں",
-  "intakeRejected": "{count, plural, =1{1 فائل شامل نہیں ہو سکی} other{{count} فائلیں شامل نہیں ہو سکیں}}۔ پرچی 3 منٹ (5 MB) تک کے وائس نوٹ اور 15 MB تک کی تصویریں لیتی ہے۔"
+  "intakeRejected": "{count, plural, =1{1 فائل شامل نہیں ہو سکی} other{{count} فائلیں شامل نہیں ہو سکیں}}۔ پرچی 3 منٹ (5 MB) تک کے وائس نوٹ اور 15 MB تک کی تصویریں لیتی ہے۔",
+  "notifyDraftsReadyTitle": "آرڈر چیک کرنے کے لیے تیار",
+  "notifyDraftsReadyBody": "{count, plural, =1{1 شیئر کیا گیا آرڈر پڑھ لیا گیا۔ دیکھنے کے لیے ٹیپ کریں۔} other{{count} شیئر کیے گئے آرڈر پڑھ لیے گئے۔ دیکھنے کے لیے ٹیپ کریں۔}}",
+  "draftErrQuota": "آج کی AI حد پوری ہو گئی۔ خود بھر لیں، یا کل کوشش کریں۔",
+  "draftErrBusy": "AI ابھی مصروف ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔",
+  "draftErrWaking": "سرور شروع ہو رہا ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
+  "draftErrRead": "یہ پیغام پڑھا نہیں جا سکا۔ خود بھر لیں؟",
+  "draftErrAudioMissing": "وائس نوٹ اب اس فون پر موجود نہیں۔",
+  "draftErrTooBig": "یہ پڑھنے کے لیے بہت لمبا ہے۔ خود بھر لیں۔",
+  "draftErrSignIn": "دوبارہ سائن ان کریں، پھر کوشش کریں۔",
+  "notifyChannelCapture": "شیئر کیے گئے آرڈر"
 }

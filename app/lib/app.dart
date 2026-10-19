@@ -6,6 +6,7 @@ import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/root_messenger.dart';
 import 'package:parchi/core/theme/app_theme.dart';
 import 'package:parchi/core/theme/theme_controller.dart';
+import 'package:parchi/features/capture/application/draft_queue.dart';
 import 'package:parchi/features/capture/application/share_intake.dart';
 
 /// Root widget: theme, locale (EN/UR, RTL for Urdu) and router.
@@ -17,7 +18,10 @@ class ParchiApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(themeControllerProvider);
     // Shares (WhatsApp text, voice notes) start arriving from here.
-    ref.watch(shareIntakeProvider);
+    ref
+      ..watch(shareIntakeProvider)
+      // Reads queued shares while signed in (null otherwise).
+      ..watch(draftQueueProvider);
     return MaterialApp.router(
       scaffoldMessengerKey: rootMessengerKey,
       onGenerateTitle: (context) => context.l10n.appTitle,

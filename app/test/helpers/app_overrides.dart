@@ -6,6 +6,7 @@ import 'package:parchi/core/models/order.dart';
 import 'package:parchi/core/router/start_redirect.dart';
 import 'package:parchi/core/sync/sync_status.dart';
 import 'package:parchi/core/widgets/sync_dot.dart';
+import 'package:parchi/features/capture/application/draft_queue.dart';
 import 'package:parchi/features/catalog/application/catalog_list.dart';
 import 'package:parchi/features/customers/data/customer_summaries.dart';
 import 'package:parchi/features/orders/application/order_form_seed.dart';
@@ -37,6 +38,8 @@ Future<List<Override>> appOverrides({
       await SharedPreferences.getInstance(),
     ),
     appStartProvider.overrideWith(() => FixedAppStart(start)),
+    // No background parsing in widget tests (it needs the real DB).
+    draftQueueProvider.overrideWithValue(null),
     ...authOverrides(auth ?? fakeAuthRepository().repo),
   ];
 }

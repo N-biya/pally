@@ -60,6 +60,13 @@ class CaptureDraftRepository {
     db.captureDrafts,
   )..where((d) => d.id.equals(id))).watchSingleOrNull();
 
+  /// Drafts waiting to be read, oldest first.
+  Future<List<CaptureDraftRow>> queued() =>
+      (db.select(db.captureDrafts)
+            ..where((d) => d.status.equalsValue(CaptureDraftStatus.queued))
+            ..orderBy([(d) => OrderingTerm.asc(d.createdAt)]))
+          .get();
+
   /// Drafts still in play (not saved or discarded), newest first.
   Stream<List<CaptureDraftRow>> watchOpen() =>
       (db.select(db.captureDrafts)
