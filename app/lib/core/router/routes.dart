@@ -54,8 +54,10 @@ abstract final class Routes {
   static const catalog = '/catalog';
   static String product(String productId) => '$catalog/$productId';
 
-  /// `/catalog/new` opens the editor for a new product.
-  static const newProductId = 'new';
+  /// Id segment meaning "create a new one" (`/catalog/new`,
+  /// `/customers/new/edit`).
+  static const newId = 'new';
+  static const String newProductId = newId;
   static const insights = '/insights';
   static const templates = '/templates';
   static String template(String id) => '$templates/$id';

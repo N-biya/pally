@@ -7,6 +7,7 @@ import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
 import 'package:parchi/features/catalog/application/catalog_list.dart';
+import 'package:parchi/features/customers/data/customer_summaries.dart';
 import 'package:parchi/features/more/presentation/more_screen.dart';
 
 import '../../helpers/app_overrides.dart';
@@ -20,6 +21,7 @@ void main() {
         ...await appOverrides(),
         // Real screens get fixed data: no live DB on the fake clock.
         catalogEntriesProvider.overrideWithValue(const AsyncData([])),
+        customerSummariesProvider.overrideWithValue(const AsyncData([])),
       ],
     );
     addTearDown(container.dispose);

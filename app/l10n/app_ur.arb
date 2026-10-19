@@ -202,5 +202,15 @@
   "errNameTooLong": "80 حروف سے کم رکھیں",
   "errUnitLabel": "اکائی کا نام لکھیں",
   "errVariantName": "ہر ورائٹی کا نام لکھیں",
-  "errNumber": "نمبر لکھیں، جیسے 4 یا 2.5"
+  "errNumber": "نمبر لکھیں، جیسے 4 یا 2.5",
+  "customersTitle": "گاہک",
+  "customersSearch": "نام یا فون سے تلاش کریں",
+  "sortRecent": "حالیہ",
+  "sortName": "نام",
+  "sortDue": "سب سے زیادہ باقی",
+  "customersEmptyTitle": "ابھی کوئی گاہک نہیں",
+  "customersEmptyBody": "آرڈر محفوظ کرنے پر گاہک شامل ہو جاتے ہیں۔ آپ ابھی بھی شامل کر سکتے ہیں۔",
+  "addCustomer": "گاہک شامل کریں",
+  "customersNoMatches": "کوئی گاہک نہیں ملا۔",
+  "outstanding": "باقی"
 }

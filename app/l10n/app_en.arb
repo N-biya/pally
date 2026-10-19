@@ -302,5 +302,15 @@
   "errNameTooLong": "Keep it under 80 characters",
   "errUnitLabel": "Enter the unit name",
   "errVariantName": "Name each variant",
-  "errNumber": "Enter a number like 4 or 2.5"
+  "errNumber": "Enter a number like 4 or 2.5",
+  "customersTitle": "Customers",
+  "customersSearch": "Search by name or phone",
+  "sortRecent": "Recent",
+  "sortName": "Name",
+  "sortDue": "Most due",
+  "customersEmptyTitle": "No customers yet",
+  "customersEmptyBody": "Customers are added when you save orders. You can also add one now.",
+  "addCustomer": "Add customer",
+  "customersNoMatches": "No customers match your search.",
+  "outstanding": "Due"
 }
