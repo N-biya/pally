@@ -150,5 +150,16 @@
   "onbReadyTitle": "سب تیار ہے",
   "onbGoToday": "آج کی طرف جائیں",
   "onbAdd": "شامل کریں",
-  "moneyInvalid": "رقم ایسے لکھیں: 3200"
+  "moneyInvalid": "رقم ایسے لکھیں: 3200",
+  "catalogTitle": "مینو",
+  "catalogSearch": "پروڈکٹ تلاش کریں",
+  "catalogShowArchived": "آرکائیو بھی دکھائیں",
+  "catalogEmptyTitle": "آپ کا مینو خالی ہے",
+  "catalogEmptyBody": "جو آپ بیچتے ہیں وہ شامل کریں تاکہ پرچی آرڈر صحیح پڑھ سکے۔",
+  "catalogNoMatches": "کوئی پروڈکٹ نہیں ملی۔",
+  "catalogAddProduct": "پروڈکٹ شامل کریں",
+  "catalogArchived": "آرکائیو",
+  "variantsCount": "{count, plural, =0{کوئی ورائٹی نہیں} =1{1 ورائٹی} other{{count} ورائٹیز}}",
+  "capacityPerDay": "{count} روزانہ",
+  "reorderHandle": "ترتیب بدلنے کے لیے کھینچیں"
 }

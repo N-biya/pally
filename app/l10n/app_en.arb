@@ -236,5 +236,30 @@
   "onbReadyTitle": "You're all set",
   "onbGoToday": "Go to Today",
   "onbAdd": "Add",
-  "moneyInvalid": "Enter an amount like 3200"
+  "moneyInvalid": "Enter an amount like 3200",
+  "catalogTitle": "Catalog",
+  "catalogSearch": "Search products",
+  "catalogShowArchived": "Show archived",
+  "catalogEmptyTitle": "Your menu is empty",
+  "catalogEmptyBody": "Add what you sell so Parchi can read orders correctly.",
+  "catalogNoMatches": "No products match your search.",
+  "catalogAddProduct": "Add product",
+  "catalogArchived": "Archived",
+  "variantsCount": "{count, plural, =0{No variants} =1{1 variant} other{{count} variants}}",
+  "@variantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "capacityPerDay": "{count}/day",
+  "@capacityPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderHandle": "Drag to reorder"
 }

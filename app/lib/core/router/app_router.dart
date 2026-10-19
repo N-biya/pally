@@ -14,6 +14,7 @@ import 'package:parchi/features/auth/presentation/sign_in_screen.dart';
 import 'package:parchi/features/auth/presentation/sign_up_screen.dart';
 import 'package:parchi/features/auth/presentation/splash_screen.dart';
 import 'package:parchi/features/auth/presentation/verify_email_screen.dart';
+import 'package:parchi/features/catalog/presentation/catalog_screen.dart';
 import 'package:parchi/features/more/presentation/more_screen.dart';
 import 'package:parchi/features/onboarding/presentation/ai_privacy_screen.dart';
 import 'package:parchi/features/onboarding/presentation/business_details_screen.dart';
@@ -114,7 +115,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       _route('/capture/review/:draftId'),
       _route(Routes.newPaymentPath),
       _route('/payments/:id'),
-      _route(Routes.catalog, children: [_route(':productId')]),
+      GoRoute(
+        path: Routes.catalog,
+        builder: (_, _) => const CatalogScreen(),
+        routes: [_route(':productId')],
+      ),
       _route(Routes.insights),
       _route(Routes.templates, children: [_route(':id')]),
       _route(

@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parchi/app.dart';
 import 'package:parchi/core/router/app_router.dart';
-import 'package:parchi/core/router/placeholder_screen.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
+import 'package:parchi/features/catalog/application/catalog_list.dart';
 import 'package:parchi/features/more/presentation/more_screen.dart';
 
 import '../../helpers/app_overrides.dart';
@@ -15,7 +15,13 @@ void main() {
   late ProviderContainer container;
 
   Future<GoRouter> pumpApp(WidgetTester tester) async {
-    container = ProviderContainer(overrides: await appOverrides());
+    container = ProviderContainer(
+      overrides: [
+        ...await appOverrides(),
+        // Real screens get fixed data: no live DB on the fake clock.
+        catalogEntriesProvider.overrideWithValue(const AsyncData([])),
+      ],
+    );
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -106,7 +112,7 @@ void main() {
       router.go(path);
       await tester.pumpAndSettle();
       expect(location(router), path, reason: path);
-      expect(find.byType(PlaceholderScreen), findsWidgets, reason: path);
+      expect(tester.takeException(), isNull, reason: path);
     }
 
     container.read(appStartProvider.notifier).set(AppStart.signedOut);
