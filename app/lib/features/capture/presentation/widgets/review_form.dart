@@ -56,13 +56,22 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
                 ?.defaultDeliveryChargePaisa ??
             0,
       );
-  late final List<OrderLine> _initialLines = List.of(form.lines);
+
+  /// The AI's own lines, captured before the seller adds any; their
+  /// hints are index-aligned with [ReviewHints.lines].
+  late final List<OrderLine> _initialLines;
   late final List<UnmatchedItem> _unmatched = List.of(
     widget.seed?.hints.unmatched ?? const <UnmatchedItem>[],
   );
 
   ReviewHints? get hints => widget.seed?.hints;
   bool get _audio => widget.draft.inputType == CaptureInputType.audio;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialLines = List.of(form.lines);
+  }
 
   @override
   void dispose() {
@@ -104,8 +113,9 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
 
   Widget _wrapLine(int i, Widget row) {
     final j = _initialLines.indexWhere((l) => identical(l, form.lines[i]));
-    if (j < 0) return row;
-    final h = hints!.lines[j];
+    final lineHints = hints?.lines ?? const [];
+    if (j < 0 || j >= lineHints.length) return row;
+    final h = lineHints[j];
     return AiField(
       confidence: h.confidence,
       sourceSnippet: h.source,

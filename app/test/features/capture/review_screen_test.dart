@@ -246,6 +246,43 @@ void main() {
     expect(find.text('stub:/orders/o9'), findsOneWidget);
   });
 
+  testWidgets('no item matched: adding one keeps the screen working', (
+    tester,
+  ) async {
+    final seed = await tester.runAsync(
+      () => seedFor(
+        result(
+          items: [
+            {
+              'rawText': '1 small item',
+              'productId': null,
+              'variantId': null,
+              'name': 'Small item',
+              'quantity': 1,
+              'confidence': 'low',
+            },
+          ],
+        ),
+      ),
+    );
+    await pump(tester, row(CaptureDraftStatus.readyForReview), seed: seed);
+    await tester.tap(find.text('Add as custom'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(ItemPickerSheet),
+            matching: find.byType(TextField),
+          )
+          .at(1),
+      '500',
+    );
+    await tester.tap(find.textContaining('Add to order'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Small item'), findsOneWidget);
+  });
+
   testWidgets('missing info is flagged until filled', (tester) async {
     final seed = await tester.runAsync(
       () => seedFor(
