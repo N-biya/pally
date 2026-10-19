@@ -25,6 +25,7 @@ import 'package:parchi/features/onboarding/presentation/business_details_screen.
 import 'package:parchi/features/onboarding/presentation/look_screen.dart';
 import 'package:parchi/features/onboarding/presentation/starter_products_screen.dart';
 import 'package:parchi/features/orders/presentation/order_form_screen.dart';
+import 'package:parchi/features/orders/presentation/orders_calendar_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -104,7 +105,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: Routes.orders,
                 builder: (_, _) => const OrdersScreen(),
                 routes: [
-                  _route('calendar'),
+                  GoRoute(
+                    path: 'calendar',
+                    builder: (_, _) => const OrdersCalendarScreen(),
+                  ),
                   GoRoute(
                     path: Routes.newId,
                     parentNavigatorKey: _rootKey,

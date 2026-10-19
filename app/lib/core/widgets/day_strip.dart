@@ -7,6 +7,7 @@ import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/widgets/ltr.dart';
+import 'package:parchi/core/widgets/stamp_dots.dart';
 
 /// Horizontal strip of the next [days] days (FE §3.5): weekday (or
 /// Today/Tomorrow), date number, and order-count dots. The selected day is
@@ -33,7 +34,7 @@ class DayStrip extends StatelessWidget {
   final DateTime? today;
   final int days;
 
-  static const int maxDots = 4;
+  static const int maxDots = StampDots.max;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +160,10 @@ class _DayCell extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpace.s4),
-                  _Dots(count: count, color: selected ? t.onBrand : t.stamp),
+                  StampDots(
+                    count: count,
+                    color: selected ? t.onBrand : t.stamp,
+                  ),
                 ],
               ),
             ),
@@ -168,28 +172,4 @@ class _DayCell extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Dots extends StatelessWidget {
-  const _Dots({required this.count, required this.color});
-
-  final int count;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 6,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < count.clamp(0, DayStrip.maxDots); i++)
-          Container(
-            width: 5,
-            height: 5,
-            margin: const EdgeInsetsDirectional.symmetric(horizontal: 1),
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-      ],
-    ),
-  );
 }

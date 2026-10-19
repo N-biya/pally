@@ -479,5 +479,8 @@
   "orderCancelReasonHint": "e.g. Customer changed plans",
   "orderCancelReasonRequired": "Add a reason so you remember later",
   "orderKeep": "Keep order",
-  "orderCancelled": "Order cancelled"
+  "orderCancelled": "Order cancelled",
+  "calendarPrev": "Previous month",
+  "calendarNext": "Next month",
+  "calendarDayEmpty": "No orders on this day."
 }

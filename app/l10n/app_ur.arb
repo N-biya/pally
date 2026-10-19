@@ -320,5 +320,8 @@
   "orderCancelReasonHint": "مثلاً گاہک نے ارادہ بدل لیا",
   "orderCancelReasonRequired": "وجہ لکھیں تاکہ بعد میں یاد رہے",
   "orderKeep": "آرڈر رہنے دیں",
-  "orderCancelled": "آرڈر منسوخ ہو گیا"
+  "orderCancelled": "آرڈر منسوخ ہو گیا",
+  "calendarPrev": "پچھلا مہینہ",
+  "calendarNext": "اگلا مہینہ",
+  "calendarDayEmpty": "اس دن کوئی آرڈر نہیں۔"
 }
