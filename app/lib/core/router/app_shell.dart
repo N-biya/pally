@@ -89,7 +89,7 @@ class AppShell extends ConsumerWidget {
       CaptureSheet.show(
         context,
         onPaste: () => unawaited(context.push(Routes.capturePaste)),
-        onVoice: () => unawaited(pickVoiceNote(context, ref)),
+        onVoice: () => unawaited(recordVoiceNote(context, ref)),
         onManual: () => unawaited(context.push(Routes.newOrder)),
       );
 }

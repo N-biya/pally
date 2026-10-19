@@ -22,8 +22,11 @@ typedef SharedPayload = ({
   int rejected,
 });
 
+/// How starting a recording went.
+enum RecordStart { started, denied, failed }
+
 /// The `parchi/intake` platform channel (CAP-01): shares that started or
-/// reached the app, and the system audio picker (CAP-05).
+/// reached the app, the system audio picker and in-app recording (CAP-05).
 abstract interface class IntakeChannel {
   /// The share that cold-started the app, once; then null.
   Future<SharedPayload?> initialShare();
@@ -34,6 +37,18 @@ abstract interface class IntakeChannel {
   /// Opens the system picker; null when the user backs out or the file
   /// isn't an allowed audio.
   Future<SharedFile?> pickAudio();
+
+  /// Starts recording a voice note (asks for the microphone first).
+  Future<RecordStart> startRecording();
+
+  /// Current loudness, 0–1, for the level meter.
+  Future<double> recordingLevel();
+
+  /// Finishes the recording; null if it failed or was under a second.
+  Future<SharedFile?> stopRecording();
+
+  /// Stops and deletes an unfinished recording.
+  Future<void> cancelRecording();
 }
 
 class MethodChannelIntake implements IntakeChannel {
@@ -65,6 +80,25 @@ class MethodChannelIntake implements IntakeChannel {
   @override
   Future<SharedFile?> pickAudio() async =>
       parseFile(await _channel.invokeMethod<Object?>('pickAudio'));
+
+  @override
+  Future<RecordStart> startRecording() async =>
+      switch (await _channel.invokeMethod<String>('recordStart')) {
+        'started' => RecordStart.started,
+        'denied' => RecordStart.denied,
+        _ => RecordStart.failed,
+      };
+
+  @override
+  Future<double> recordingLevel() async =>
+      ((await _channel.invokeMethod<int>('recordLevel')) ?? 0) / 32767;
+
+  @override
+  Future<SharedFile?> stopRecording() async =>
+      parseFile(await _channel.invokeMethod<Object?>('recordStop'));
+
+  @override
+  Future<void> cancelRecording() => _channel.invokeMethod<void>('recordCancel');
 }
 
 /// Defensive decoding of the platform map; anything malformed is dropped.

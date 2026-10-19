@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Supabase sync and AI reading; debug/profile add it too, release needs it here. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Recording a voice order in the app (CAP-05); asked for on first use. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="parchi"
         android:name="${applicationName}"

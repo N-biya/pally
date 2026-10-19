@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -10,17 +9,10 @@ import 'package:parchi/features/capture/application/share_intake.dart';
 import 'package:parchi/features/capture/data/capture_draft_repository.dart';
 import 'package:parchi/features/capture/data/intake_channel.dart';
 
-class _FakeChannel implements IntakeChannel {
-  _FakeChannel(this.initial);
-  final SharedPayload? initial;
-  final controller = StreamController<SharedPayload>.broadcast();
+import '../../helpers/fake_intake.dart';
 
-  @override
-  Future<SharedPayload?> initialShare() async => initial;
-  @override
-  Stream<SharedPayload> get shares => controller.stream;
-  @override
-  Future<SharedFile?> pickAudio() async => null;
+class _FakeChannel extends FakeIntake {
+  _FakeChannel(SharedPayload? initial) : super(initial: initial);
 }
 
 void main() {

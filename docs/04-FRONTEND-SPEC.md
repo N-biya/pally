@@ -187,7 +187,7 @@ Horizontal scroll of the next 14 days: weekday (caption), date number (numM), an
 ### 3.6 `CaptureSheet`
 Opened by the FAB. Three large options, each a horizontal row with a line illustration:
 1. **Paste message** — opens paste screen; auto-pastes from clipboard if it contains text (with Android 13 clipboard toast awareness).
-2. **Voice note file** — file picker for audio.
+2. **Record voice order** — records in the app (mic permission asked on first use; timer, level meter, Done / Cancel, stops at 3 min; Opus/OGG on Android 10+, AAC before), then review like a shared voice note. "Choose a voice note file instead" opens the audio file picker.
 3. **Write it myself** — manual order form.
 Plus a tip at the bottom: "Fastest: in WhatsApp, long-press the message → Share → Parchi" with a 3-frame mini illustration.
 

@@ -138,6 +138,7 @@ String audioMimeFor(String path) => switch (path.split('.').last) {
   'mp3' => 'audio/mpeg',
   'm4a' => 'audio/mp4',
   'wav' => 'audio/wav',
+  'aac' => 'audio/aac',
   _ => 'audio/ogg',
 };
 

@@ -14,6 +14,7 @@ import 'package:parchi/features/capture/presentation/paste_screen.dart';
 import 'package:parchi/features/capture/presentation/voice_pick.dart';
 
 import '../../helpers/app_overrides.dart';
+import '../../helpers/fake_intake.dart';
 import '../../helpers/pump_widget.dart';
 import '../../helpers/sample_models.dart';
 
@@ -45,17 +46,6 @@ class _FakeDrafts extends CaptureDraftRepository {
     status: CaptureDraftStatus.queued,
     createdAt: t0,
   );
-}
-
-class _Channel implements IntakeChannel {
-  _Channel(this.file);
-  final SharedFile? file;
-  @override
-  Future<SharedPayload?> initialShare() async => null;
-  @override
-  Stream<SharedPayload> get shares => const Stream.empty();
-  @override
-  Future<SharedFile?> pickAudio() async => file;
 }
 
 void main() {
@@ -129,13 +119,15 @@ void main() {
         ...await appOverrides(),
         captureDraftRepositoryProvider.overrideWithValue(drafts),
         intakeChannelProvider.overrideWithValue(
-          _Channel((
-            path: '/cache/capture/x.ogg',
-            mime: 'audio/ogg',
-            kind: 'audio',
-            bytes: 9000,
-            durationMs: 20000,
-          )),
+          FakeIntake(
+            picked: (
+              path: '/cache/capture/x.ogg',
+              mime: 'audio/ogg',
+              kind: 'audio',
+              bytes: 9000,
+              durationMs: 20000,
+            ),
+          ),
         ),
       ],
     );

@@ -1,6 +1,8 @@
 package com.parchi.app
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
@@ -12,7 +14,8 @@ import java.io.File
 import java.util.UUID
 
 /**
- * Share intake and audio picking (CAP-01, SEC §7) on `parchi/intake`.
+ * Share intake, audio picking and voice recording (CAP-01/05, SEC §7) on
+ * `parchi/intake`.
  *
  * Shared text is passed through; shared files are checked (MIME
  * allow-list, size, audio duration) and copied into the app-private
@@ -23,6 +26,8 @@ class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var pendingShare: Map<String, Any?>? = null
     private var pickResult: MethodChannel.Result? = null
+    private var micResult: MethodChannel.Result? = null
+    private val voice by lazy { VoiceRecorder(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +45,13 @@ class MainActivity : FlutterActivity() {
                         pendingShare = null
                     }
                     "pickAudio" -> pickAudio(result)
+                    "recordStart" -> recordStart(result)
+                    "recordLevel" -> result.success(voice.level())
+                    "recordStop" -> result.success(voice.stop())
+                    "recordCancel" -> {
+                        voice.cancel()
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -52,6 +64,46 @@ class MainActivity : FlutterActivity() {
         val share = readShare(intent) ?: return
         val ch = channel
         if (ch == null) pendingShare = share else ch.invokeMethod("share", share)
+    }
+
+    /** "started" | "denied" | "failed"; asks for the microphone once. */
+    private fun recordStart(result: MethodChannel.Result) {
+        if (micResult != null) {
+            result.error("busy", null, null)
+            return
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            result.success(if (voice.start()) "started" else "failed")
+            return
+        }
+        micResult = result
+        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_MIC) return
+        val result = micResult ?: return
+        micResult = null
+        val granted = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        result.success(
+            when {
+                !granted -> "denied"
+                voice.start() -> "started"
+                else -> "failed"
+            },
+        )
+    }
+
+    override fun onDestroy() {
+        voice.cancel()
+        super.onDestroy()
     }
 
     private fun pickAudio(result: MethodChannel.Result) {
@@ -213,6 +265,7 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val CHANNEL = "parchi/intake"
         private const val PICK_AUDIO = 4201
+        private const val REQ_MIC = 4202
         private const val MAX_AUDIO_BYTES = 5L * 1024 * 1024
         private const val MAX_IMAGE_BYTES = 15L * 1024 * 1024
         private const val MAX_AUDIO_MS = 3L * 60 * 1000

@@ -114,8 +114,8 @@
   "aiShowSource": "Show where this came from",
   "capturePaste": "Paste message",
   "capturePasteHint": "Copy the WhatsApp message, then tap here",
-  "captureVoice": "Voice note file",
-  "captureVoiceHint": "Pick a voice note you saved",
+  "captureVoice": "Record voice order",
+  "captureVoiceHint": "Speak the order: Urdu, English or both",
   "captureManual": "Write it myself",
   "captureManualHint": "Fill in the order form",
   "captureTip": "Fastest: in WhatsApp, long-press the message → Share → Parchi",
@@ -736,5 +736,16 @@
   "queuePicture": "Payment picture",
   "queueDiscarded": "Removed from the queue",
   "voicePlay": "Play voice note",
-  "voicePause": "Pause"
+  "voicePause": "Pause",
+  "recordTitle": "Record the order",
+  "recordHint": "Speak in Urdu, English or both: the items, how many, which day and time, and the address.",
+  "recordListening": "Listening…",
+  "recordDone": "Done, read order",
+  "recordCancel": "Cancel",
+  "recordClose": "Close",
+  "recordPickFile": "Choose a voice note file instead",
+  "recordDenied": "Parchi needs the microphone to record. Allow it in your phone's Settings → Apps → Parchi → Permissions.",
+  "recordFailed": "Couldn't start recording. Try again.",
+  "recordTooShort": "That was too short. Speak for a few seconds.",
+  "recordAgain": "Record again"
 }

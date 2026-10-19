@@ -9,6 +9,7 @@ import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/models/order.dart';
 import 'package:parchi/core/settings/ai_settings.dart';
 import 'package:parchi/core/utils/contact_launcher.dart';
+import 'package:parchi/core/widgets/parchi_input.dart';
 import 'package:parchi/features/capture/application/review_seed.dart';
 import 'package:parchi/features/capture/data/capture_draft_repository.dart';
 import 'package:parchi/features/capture/presentation/review_screen.dart';
@@ -265,6 +266,67 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Missing'), findsWidgets);
+  });
+
+  testWidgets('filling every missing field on a phone screen, then save', (
+    tester,
+  ) async {
+    final seed = await tester.runAsync(
+      () => seedFor(
+        result(
+          delivery: {
+            'type': 'delivery',
+            'date': null,
+            'windowStart': null,
+            'windowEnd': null,
+            'addressText': null,
+          },
+        ),
+      ),
+    );
+    await pump(tester, row(CaptureDraftStatus.readyForReview), seed: seed);
+    tester.view.physicalSize = const Size(720, 1650);
+    tester.view.devicePixelRatio = 2;
+    await tester.pumpAndSettle();
+
+    Future<void> reveal(Finder f) async {
+      await tester.dragUntilVisible(
+        f,
+        find.byType(ListView).first,
+        const Offset(0, -150),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await reveal(find.text('Pick a date'));
+    await tester.tap(find.text('Pick a date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await reveal(find.text('Other time'));
+    await tester.tap(find.text('Other time'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await reveal(find.text('Address'));
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(ParchiInput).last,
+        matching: find.byType(TextField),
+      ),
+      'House 12, DHA',
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Save order'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('stub:/orders/o9'), findsOneWidget);
   });
 
   testWidgets('AI reading off: straight to the manual form', (tester) async {

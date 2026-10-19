@@ -195,11 +195,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Paste message'), findsOneWidget);
-      expect(find.text('Voice note file'), findsOneWidget);
+      expect(find.text('Record voice order'), findsOneWidget);
       expect(find.text('Write it myself'), findsOneWidget);
       expect(find.textContaining('long-press the message'), findsOneWidget);
 
-      await tester.tap(find.text('Voice note file'));
+      await tester.tap(find.text('Record voice order'));
       await tester.pumpAndSettle();
       expect(calls, ['voice']);
       expect(find.text('Paste message'), findsNothing);
