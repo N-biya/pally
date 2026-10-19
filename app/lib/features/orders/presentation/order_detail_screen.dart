@@ -15,6 +15,8 @@ import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:parchi/core/widgets/parchi_slip.dart';
 import 'package:parchi/core/widgets/status_stamp.dart';
 import 'package:parchi/core/widgets/whatsapp_button.dart';
+import 'package:parchi/features/capture/application/review_seed.dart';
+import 'package:parchi/features/capture/presentation/widgets/voice_note_player.dart';
 import 'package:parchi/features/orders/application/order_detail.dart';
 import 'package:parchi/features/orders/application/orders_feed.dart';
 import 'package:parchi/features/orders/data/order_service.dart';
@@ -164,6 +166,12 @@ class _Detail extends ConsumerWidget {
             title: l10n.orderMessages,
             child: Text(l10n.orderMessagesSoon, style: context.type.bodyM),
           ),
+          if (o.source == OrderSource.whatsappVoice && o.parseJobId != null)
+            if (ref.watch(draftAudioPathProvider(o.parseJobId!)).value
+                case final path?) ...[
+              gap,
+              VoiceNotePlayer(path: path),
+            ],
           if ((o.rawMessage ?? '').isNotEmpty) ...[
             gap,
             OriginalMessagePanel(text: o.rawMessage!),

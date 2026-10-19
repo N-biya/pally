@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
@@ -267,3 +268,13 @@ final StreamProviderFamily<CaptureDraftRow?, String> captureDraftProvider =
     StreamProvider.autoDispose.family<CaptureDraftRow?, String>(
       (ref, id) => ref.watch(captureDraftRepositoryProvider).watch(id),
     );
+
+/// A saved order's voice note, if its draft's local copy still exists
+/// (usually not: it's deleted on save, SEC §9).
+final FutureProviderFamily<String?, String> draftAudioPathProvider =
+    FutureProvider.autoDispose.family<String?, String>((ref, draftId) async {
+      final path =
+          (await ref.watch(captureDraftRepositoryProvider).get(draftId))
+              ?.audioPath;
+      return path != null && File(path).existsSync() ? path : null;
+    });

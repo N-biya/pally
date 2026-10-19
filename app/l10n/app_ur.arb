@@ -426,5 +426,7 @@
   "queueFailed": "پڑھا نہیں جا سکا",
   "queueVoice": "وائس نوٹ",
   "queuePicture": "ادائیگی کی تصویر",
-  "queueDiscarded": "فہرست سے ہٹا دیا گیا"
+  "queueDiscarded": "فہرست سے ہٹا دیا گیا",
+  "voicePlay": "وائس نوٹ چلائیں",
+  "voicePause": "روکیں"
 }

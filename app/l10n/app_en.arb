@@ -734,5 +734,7 @@
   "queueFailed": "Couldn't read",
   "queueVoice": "Voice note",
   "queuePicture": "Payment picture",
-  "queueDiscarded": "Removed from the queue"
+  "queueDiscarded": "Removed from the queue",
+  "voicePlay": "Play voice note",
+  "voicePause": "Pause"
 }

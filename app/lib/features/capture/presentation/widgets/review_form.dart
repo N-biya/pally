@@ -14,6 +14,7 @@ import 'package:parchi/core/widgets/ai_field.dart';
 import 'package:parchi/features/capture/application/review_seed.dart';
 import 'package:parchi/features/capture/data/capture_draft_repository.dart';
 import 'package:parchi/features/capture/presentation/widgets/review_panels.dart';
+import 'package:parchi/features/capture/presentation/widgets/voice_note_player.dart';
 import 'package:parchi/features/orders/application/order_form.dart';
 import 'package:parchi/features/orders/application/order_form_saver.dart';
 import 'package:parchi/features/orders/domain/time_windows.dart';
@@ -124,6 +125,8 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
       actions: [widget.menu],
       decor: EditorDecor(
         header: [
+          if (_audio && widget.draft.audioPath != null)
+            VoiceNotePlayer(path: widget.draft.audioPath!),
           if (raw.isNotEmpty)
             OriginalMessageCard(
               text: raw,
