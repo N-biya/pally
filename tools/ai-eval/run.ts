@@ -13,7 +13,7 @@
 import { parseArgs } from "jsr:@std/cli@1/parse-args";
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { dirname, fromFileUrl, join } from "jsr:@std/path@1";
-import { parserFromEnv } from "../../supabase/functions/_shared/ai/gemini.ts";
+import { parserFromEnv } from "../../supabase/functions/_shared/ai/factory.ts";
 import {
   buildUserPrompt,
   type CompactProduct,

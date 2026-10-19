@@ -383,7 +383,7 @@ Create the repo layout (`app/`, `supabase/`, `tools/`, `docs/`, `.github/`). Flu
 **Size:** M · **Dep:** AI-01 · **Refs:** ARCH §6.3
 **Acceptance criteria**
 - `OrderParser` interface; `GeminiParser` using structured JSON output (response schema), text and inline audio.
-- `AI_PROVIDER`, `AI_MODEL`, `GEMINI_API_KEY` from secrets. Timeout 25 s, one retry on 5xx; provider 429 → `503 ai_busy` with `retryAfter`.
+- `GEMINI_API_KEY`, `AI_MODEL` (comma list) and optional `GROQ_API_KEY` from secrets; free-tier fallback chain per ARCH §6.3. Timeout 25 s, one retry on 5xx; provider 429 → `503 ai_busy` with `retryAfter`.
 - Mock provider for tests.
 
 ### AI-04 · Prompt and catalog injection

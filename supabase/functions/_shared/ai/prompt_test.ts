@@ -46,8 +46,20 @@ Deno.test("catalog is compacted in display order with live variants", () => {
       },
     ],
     [
-      { id: "v2", product_id: "a", name: "2 lb", price: "3200.00", sort_order: 2 },
-      { id: "v1", product_id: "a", name: "1 lb", price: "1800.00", sort_order: 1 },
+      {
+        id: "v2",
+        product_id: "a",
+        name: "2 lb",
+        price: "3200.00",
+        sort_order: 2,
+      },
+      {
+        id: "v1",
+        product_id: "a",
+        name: "1 lb",
+        price: "1800.00",
+        sort_order: 1,
+      },
     ],
   );
   assertEquals(c.map((p) => p.id), ["a", "b"]);

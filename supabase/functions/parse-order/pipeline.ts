@@ -1,8 +1,5 @@
 import type { OrderParser } from "../_shared/ai/provider.ts";
-import {
-  buildUserPrompt,
-  SYSTEM_INSTRUCTION,
-} from "../_shared/ai/prompt.ts";
+import { buildUserPrompt, SYSTEM_INSTRUCTION } from "../_shared/ai/prompt.ts";
 import { sanitizeResult } from "../_shared/ai/validate.ts";
 import type { Caller } from "../_shared/auth.ts";
 import type { CatalogStore } from "../_shared/catalog.ts";

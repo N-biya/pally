@@ -242,6 +242,7 @@ The Gemini API free tier allows Google to use submitted content to improve its p
 | Supabase URL + anon key | `--dart-define-from-file` (git-ignored `env/*.json`). The anon key is public by design; security comes from RLS. | — |
 | Supabase service-role key | Edge function environment only (auto-provided), GitHub Actions secret for backups | In the app, repo, logs |
 | Gemini API key | `supabase secrets set GEMINI_API_KEY=...` | In the app, repo, logs |
+| Groq API key | `supabase secrets set GROQ_API_KEY=...` | In the app, repo, logs |
 | Google OAuth client IDs | App config (public); web client secret only in Supabase Auth settings | In repo |
 | Android keystore + passwords | Local machine + encrypted GitHub secret | In repo |
 | Backup encryption | `age` public key in workflow; **private key offline** with BN | In GitHub |

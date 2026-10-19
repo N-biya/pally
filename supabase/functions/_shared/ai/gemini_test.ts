@@ -5,7 +5,7 @@ import {
   assertThrows,
 } from "jsr:@std/assert@1";
 import { HttpError } from "../errors.ts";
-import { extractJson, GeminiParser, parserFromEnv } from "./gemini.ts";
+import { extractJson, GeminiParser } from "./gemini.ts";
 
 const input = { system: "SYS", user: "USER" };
 const ok = (obj: unknown) =>
@@ -31,7 +31,10 @@ Deno.test("text: structured-output request, key in header", async () => {
   const { url, init } = requests[0];
   assertStringIncludes(url, "/models/gemini-x:generateContent");
   assertEquals(url.includes("KEY"), false); // never in the URL (logs)
-  assertEquals((init.headers as Record<string, string>)["x-goog-api-key"], "KEY");
+  assertEquals(
+    (init.headers as Record<string, string>)["x-goog-api-key"],
+    "KEY",
+  );
   const body = JSON.parse(init.body as string);
   assertEquals(body.systemInstruction.parts[0].text, "SYS");
   assertEquals(body.generationConfig.responseMimeType, "application/json");
@@ -104,18 +107,30 @@ Deno.test("4xx and unreadable output are ai_failed", async () => {
   );
   assertThrows(() => extractJson({ candidates: [] }), HttpError);
   assertThrows(
-    () => extractJson({ candidates: [{ content: { parts: [{ text: "{" }] } }] }),
+    () =>
+      extractJson({ candidates: [{ content: { parts: [{ text: "{" }] } }] }),
     HttpError,
   );
 });
 
-Deno.test("env selects the provider and model; no key fails closed", () => {
-  const env = (vars: Record<string, string>) => ({ get: (k: string) => vars[k] });
-  assertEquals(
-    parserFromEnv(env({ GEMINI_API_KEY: "k", AI_MODEL: "gemini-y" })).model,
-    "gemini-y",
+Deno.test("daily quota: retryAfter from Google's retryDelay", async () => {
+  const { fn } = fakeFetch([
+    new Response('{"error":{"details":[{"retryDelay": "62470.2s"}]}}', {
+      status: 429,
+    }),
+  ]);
+  const e = await assertRejects(
+    () => new GeminiParser("K", "m", fn).parseText(input),
+    HttpError,
   );
-  assertEquals(parserFromEnv(env({ GEMINI_API_KEY: "k" })).model, "gemini-flash-latest");
-  assertThrows(() => parserFromEnv(env({})));
-  assertThrows(() => parserFromEnv(env({ GEMINI_API_KEY: "k", AI_PROVIDER: "x" })));
+  assertEquals(e.extra, { retryAfter: 62471 });
+});
+
+Deno.test("missing model is ai_failed marked unavailable", async () => {
+  const { fn } = fakeFetch([new Response("gone", { status: 404 })]);
+  const e = await assertRejects(
+    () => new GeminiParser("K", "m", fn).parseText(input),
+    HttpError,
+  );
+  assertEquals([e.code, e.extra], ["ai_failed", { unavailable: 1 }]);
 });

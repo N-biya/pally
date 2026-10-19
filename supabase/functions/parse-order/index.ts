@@ -1,5 +1,5 @@
 // parse-order edge function (JWT required; see supabase/config.toml).
-import { parserFromEnv } from "../_shared/ai/gemini.ts";
+import { parserFromEnv } from "../_shared/ai/factory.ts";
 import { type OrderParser, UnavailableParser } from "../_shared/ai/provider.ts";
 import { log } from "../_shared/log.ts";
 import {
@@ -21,7 +21,7 @@ const parse = makeParse({
   parseLog: supabaseParseLog(db),
 });
 
-/** Fails closed (ai_failed) until the Gemini secret is set. */
+/** Fails closed (ai_failed) until an AI provider secret is set. */
 function configuredParser(): OrderParser {
   try {
     return parserFromEnv(Deno.env);

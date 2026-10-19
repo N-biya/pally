@@ -118,7 +118,11 @@ Deno.test("dates outside today-1..today+365 are dropped and flagged", () => {
 
 Deno.test("bad times and window order are cleaned", () => {
   const r = run({
-    delivery: { ...result().delivery, windowStart: "18:00", windowEnd: "16:00" },
+    delivery: {
+      ...result().delivery,
+      windowStart: "18:00",
+      windowEnd: "16:00",
+    },
   });
   assertEquals(r.delivery.windowEnd, null);
   const bad = run({

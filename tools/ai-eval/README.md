@@ -36,7 +36,8 @@ GEMINI_API_KEY=... deno run --allow-read --allow-write --allow-env --allow-net \
 ```
 
 Options: `--only b0` (ids starting with `b0`), `--delay 6500` (ms between calls;
-the free tier allows about 10 a minute), `AI_MODEL=...` to try another model.
+the free tier allows about 10 a minute), `AI_MODEL=...` to try one model (the default runs the whole fallback chain;
+set only `GROQ_API_KEY` to test Groq alone).
 
 Target: ≥ 85% field accuracy now (AI-06), ≥ 90% before beta (ARCH §6.8). Run
 before changing the prompt (`PROMPT_VERSION` in

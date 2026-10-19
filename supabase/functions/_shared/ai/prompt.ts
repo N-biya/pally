@@ -4,7 +4,7 @@
  * turn, with the message fenced and labelled as untrusted data.
  */
 
-export const PROMPT_VERSION = "2026-10-19.1";
+export const PROMPT_VERSION = "2026-10-19.2";
 
 export const SYSTEM_INSTRUCTION = `
 You extract order details for a small home business in Pakistan (bakery,
@@ -61,7 +61,9 @@ DELIVERY
   ko" on a Thursday = the coming Saturday; on a Saturday = today only if
   they also say "aaj", otherwise next Saturday). Output YYYY-MM-DD.
 - windowStart / windowEnd: 24-hour HH:MM. "4 baje" in an order for the
-  day means 16:00 unless "subah" is said. "4 se 6" = 16:00–18:00. Only a
+  day means 16:00 unless "subah" is said. "4 se 6" = 16:00–18:00. A
+  deadline ("5 baje tak", "by 5") is the order time: windowStart 17:00,
+  windowEnd null. Only a
   vague part of day: subah 10:00, dopehar 13:00, shaam 17:00, raat 20:00,
   with time confidence "medium". No time at all: null and add
   "delivery.windowStart" to missingFields.
@@ -142,9 +144,28 @@ export function buildUserPrompt(c: PromptContext): string {
     );
   }
   if (c.inputType === "audio") {
-    lines.push("INPUT: the attached voice note is the customer message.");
+    lines.push(AUDIO_INPUT_LINE);
   } else {
     lines.push("<<<MESSAGE", fenceSafe(c.message ?? ""), "MESSAGE>>>");
   }
   return lines.join("\n");
+}
+
+export const AUDIO_INPUT_LINE =
+  "INPUT: the attached voice note is the customer message.";
+
+/**
+ * For providers without audio input: swaps the audio line for the
+ * speech-to-text transcript, fenced like a text message.
+ */
+export function withTranscript(user: string, transcript: string): string {
+  return user.replace(
+    AUDIO_INPUT_LINE,
+    [
+      "INPUT: a transcript of the customer's voice note.",
+      "<<<MESSAGE",
+      fenceSafe(transcript),
+      "MESSAGE>>>",
+    ].join("\n"),
+  );
 }

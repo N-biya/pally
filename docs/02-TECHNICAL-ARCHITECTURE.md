@@ -471,7 +471,7 @@ interface OrderParser {
   parseAudio(input: ParseAudioInput): Promise<ParseResult>;   // transcribe + parse in one call
 }
 ```
-Implementations: `GeminiParser` (MVP). Selected by env `AI_PROVIDER=gemini`, model by `AI_MODEL` (e.g. current Gemini Flash or Flash-Lite). Swapping providers must not change the response contract.
+Implementations: `GeminiParser` and `GroqParser` (OpenAI-compatible; voice notes go through Groq speech-to-text, then the transcript is parsed as text and returned as `transcript`). Free tiers cap each Gemini model at ~20 requests/day, so `parserFromEnv` builds a `FallbackParser` chain: the Gemini models in `AI_MODEL` (comma list; default a quality-ordered list of free Flash models), then Groq (`GROQ_MODEL`, `GROQ_TRANSCRIBE_MODEL`) when `GROQ_API_KEY` is set. A provider 429 rests that model for its `retryAfter` (Google's `retryDelay`), a 401/403/404 for an hour; any other failure is final. When every model is resting → `ai_busy` with the shortest wait (max 1 h). The log records the model that served the call. No key at all fails closed (`ai_failed`). Swapping providers must not change the response contract. All providers must be usable without a payment card.
 
 **Audio:** sent inline to Gemini (multimodal) with an instruction to first transcribe verbatim (Urdu script or Roman Urdu as spoken) and then extract. The transcript is returned in `transcript` and saved to the order's `raw_message`.
 
@@ -593,7 +593,7 @@ App config through `--dart-define-from-file=env/prod.json`:
 ```json
 { "SUPABASE_URL": "...", "SUPABASE_ANON_KEY": "...", "GOOGLE_WEB_CLIENT_ID": "...", "ENV": "prod" }
 ```
-`env/*.json` is git-ignored; `env/example.json` committed. Edge function secrets (`GEMINI_API_KEY`, `AI_PROVIDER`, `AI_MODEL`) set with `supabase secrets set`, never in the repo.
+`env/*.json` is git-ignored; `env/example.json` committed. Edge function secrets (`GEMINI_API_KEY`, `AI_MODEL`, `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_TRANSCRIBE_MODEL`) set with `supabase secrets set`, never in the repo.
 
 ## 12. CI/CD (free)
 - **GitHub Actions `ci.yml`** on PR: `flutter analyze`, `dart format --set-exit-if-changed`, `flutter test`, `deno lint` + `deno test` for functions, SQL migration lint (`supabase db lint` against local; added to CI with BE-02, runs on the GitHub runner only), gitleaks secret scan. Generated code is git-ignored, so CI runs `build_runner` before analyze.
