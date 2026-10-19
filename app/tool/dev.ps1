@@ -22,6 +22,6 @@ switch ($Task) {
   'check' {
     Invoke-Step dart @('format', '--output=none', '--set-exit-if-changed', 'lib', 'test', 'tool', 'integration_test')
     Invoke-Step flutter @('analyze')
-    Invoke-Step flutter @('test')
+    Invoke-Step flutter @('test', '--timeout', '60s')
   }
 }

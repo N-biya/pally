@@ -148,5 +148,7 @@
   "onbAiToggle": "آرڈر پڑھنے کے لیے AI استعمال کریں",
   "onbGotIt": "سمجھ گیا",
   "onbReadyTitle": "سب تیار ہے",
-  "onbGoToday": "آج کی طرف جائیں"
+  "onbGoToday": "آج کی طرف جائیں",
+  "onbAdd": "شامل کریں",
+  "moneyInvalid": "رقم ایسے لکھیں: 3200"
 }

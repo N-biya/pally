@@ -234,5 +234,7 @@
   "onbAiToggle": "Use AI to read orders",
   "onbGotIt": "Got it",
   "onbReadyTitle": "You're all set",
-  "onbGoToday": "Go to Today"
+  "onbGoToday": "Go to Today",
+  "onbAdd": "Add",
+  "moneyInvalid": "Enter an amount like 3200"
 }
