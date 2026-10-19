@@ -29,6 +29,20 @@ abstract final class Phone {
     }
   }
 
+  /// For showing to people: Pakistani numbers in the familiar local form
+  /// (`0300 1234567`, `042 35761234`), others as `+971 50 123 4567`.
+  /// Unparseable input is returned unchanged.
+  static String display(String e164) {
+    try {
+      final p = PhoneNumber.parse(e164);
+      return p.isoCode == IsoCode.PK
+          ? '0${p.formatNsn()}'
+          : '+${p.countryCode} ${p.formatNsn()}';
+    } on Object {
+      return e164;
+    }
+  }
+
   /// `+923001234567` → `300 1234567` for display after a fixed `+92`.
   static String localDigits(String e164) {
     if (!e164.startsWith('+92')) return e164;
