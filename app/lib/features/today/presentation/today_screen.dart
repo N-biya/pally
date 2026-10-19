@@ -162,8 +162,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final l10n = context.l10n;
     if (g.pickup) return l10n.orderTypePickup;
     final w = g.window;
-    return w == null
-        ? l10n.orderTimeAny
-        : formatWindowMinutes(w.start, w.end, l10n.localeName);
+    if (w == null) return l10n.orderTimeAny;
+    final range = formatWindowMinutes(w.start, w.end, l10n.localeName);
+    return w.label == null ? range : '${w.label} (${ltrIsolate(range)})';
   }
 }

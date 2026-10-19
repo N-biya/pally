@@ -70,13 +70,20 @@ void main() {
         timeWindowPresets(
           b({
             'timeWindows': [
-              {'start': 600, 'end': 660},
-              {'start': 700, 'end': 650},
+              {'label': 'Morning', 'start': '10:00', 'end': '11:00'},
+              {'start': '9:30', 'end': '12:00'},
+              {'start': '13:00', 'end': '12:00'}, // backwards
+              {'start': 600, 'end': 660}, // not HH:MM
             ],
           }),
         ),
-        [(start: 600, end: 660)],
+        [
+          (start: 600, end: 660, label: 'Morning'),
+          (start: 570, end: 720, label: null),
+        ],
       );
+      expect(parseHhMm('23:59'), 1439);
+      expect(parseHhMm('24:00'), isNull);
     });
   });
 
