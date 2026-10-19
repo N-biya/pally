@@ -53,17 +53,11 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      # Functions land in AI-01+; skip cleanly until there is TypeScript to check.
-      - name: Detect sources
-        id: src
-        run: |
-          if find . -name '*.ts' | grep -q .; then
-            echo "has_ts=true" >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.src.outputs.has_ts == 'true'
-        run: deno lint
-      - if: steps.src.outputs.has_ts == 'true'
-        run: deno test --allow-env --allow-net=127.0.0.1,localhost
+      - run: deno fmt --check
+      - run: deno lint
+      # Entry points aren't imported by tests, so type-check them directly.
+      - run: deno check */index.ts
+      - run: deno test --allow-env --allow-net=127.0.0.1,localhost
 
   database:
     name: Database security (RLS)

@@ -1,5 +1,5 @@
 /** Pings the database so the free-tier project never pauses (BE-07). */
-export type Ping = () => Promise<{ error: unknown }>;
+export type Ping = () => PromiseLike<{ error: unknown }>;
 
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), {

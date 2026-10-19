@@ -417,5 +417,8 @@ enabled = true
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
 
 # BE-07: called by a GitHub cron without a user session.
+[functions.parse-order]
+verify_jwt = true
+
 [functions.keep-alive]
 verify_jwt = false
