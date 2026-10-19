@@ -1,0 +1,60 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:parchi/core/data/customer_repository.dart';
+import 'package:parchi/core/data/order_repositories.dart';
+import 'package:parchi/core/domain/pricing.dart';
+import 'package:parchi/core/models/customer.dart';
+import 'package:parchi/features/customers/data/customer_summaries.dart';
+import 'package:parchi/features/orders/presentation/slip_mapping.dart';
+
+final StreamProviderFamily<Customer?, String> customerProvider =
+    StreamProvider.family<Customer?, String>(
+      (ref, id) => ref.watch(customerRepositoryProvider).watchById(id),
+    );
+
+final StreamProviderFamily<List<CustomerAddress>, String>
+customerAddressesProvider = StreamProvider.family(
+  (ref, id) =>
+      ref.watch(customerAddressRepositoryProvider).watchForCustomer(id),
+);
+
+/// The customer's orders with items and net paid, newest first.
+final StreamProviderFamily<List<OrderView>, String> customerOrdersProvider =
+    StreamProvider.family((ref, id) {
+      final items = ref.watch(orderItemRepositoryProvider);
+      final payments = ref.watch(paymentRepositoryProvider);
+      return ref
+          .watch(orderRepositoryProvider)
+          .watchForCustomer(id)
+          .asyncMap(
+            (orders) => Future.wait([
+              for (final o in orders)
+                () async {
+                  final pays =
+                      await (payments.live()
+                            ..where((p) => p.orderId.equals(o.id)))
+                          .get();
+                  return (
+                    order: o,
+                    items: await items.forOrder(o.id),
+                    paidPaisa: paidAmount(pays.map(payments.toDomain)),
+                  );
+                }(),
+            ]),
+          );
+    });
+
+/// Khata panel figures (FE §5.14).
+typedef Khata = ({int outstandingPaisa, int lifetimePaidPaisa, int orderCount});
+
+Khata khataFrom(CustomerSummary? s, List<OrderView> orders) => (
+  outstandingPaisa: s?.outstandingPaisa ?? 0,
+  lifetimePaidPaisa: orders.fold(0, (sum, v) => sum + v.paidPaisa),
+  orderCount: s?.orderCount ?? 0,
+);
+
+final ProviderFamily<CustomerSummary?, String> customerSummaryProvider =
+    Provider.family((ref, id) {
+      final all = ref.watch(customerSummariesProvider).value ?? const [];
+      return all.where((s) => s.customer.id == id).firstOrNull;
+    });

@@ -16,6 +16,8 @@ import 'package:parchi/features/auth/presentation/splash_screen.dart';
 import 'package:parchi/features/auth/presentation/verify_email_screen.dart';
 import 'package:parchi/features/catalog/presentation/catalog_screen.dart';
 import 'package:parchi/features/catalog/presentation/product_editor_screen.dart';
+import 'package:parchi/features/customers/presentation/customer_detail_screen.dart';
+import 'package:parchi/features/customers/presentation/customer_edit_screen.dart';
 import 'package:parchi/features/customers/presentation/customers_screen.dart';
 import 'package:parchi/features/more/presentation/more_screen.dart';
 import 'package:parchi/features/onboarding/presentation/ai_privacy_screen.dart';
@@ -105,7 +107,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: Routes.customers,
                 builder: (_, _) => const CustomersScreen(),
                 routes: [
-                  _route(':id', children: [_route('edit', fullScreen: true)]),
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => CustomerDetailScreen(
+                      customerId: state.pathParameters['id']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        parentNavigatorKey: _rootKey,
+                        builder: (_, state) => CustomerEditScreen(
+                          customerId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ],

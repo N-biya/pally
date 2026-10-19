@@ -312,5 +312,60 @@
   "customersEmptyBody": "Customers are added when you save orders. You can also add one now.",
   "addCustomer": "Add customer",
   "customersNoMatches": "No customers match your search.",
-  "outstanding": "Due"
+  "outstanding": "Due",
+  "customerNew": "New customer",
+  "customerEdit": "Edit customer",
+  "customerName": "Name",
+  "customerPhone": "Phone",
+  "customerNotes": "Notes",
+  "customerNotesHint": "e.g. Gate 2, call before coming",
+  "customerCall": "Call",
+  "customerWhatsApp": "WhatsApp",
+  "khataOutstanding": "Outstanding",
+  "khataLifetime": "Lifetime paid",
+  "khataOrders": "Orders",
+  "customerAddresses": "Addresses",
+  "addAddress": "Add address",
+  "editAddress": "Edit address",
+  "addressLabel": "Label",
+  "addressLabelHint": "Home, Office…",
+  "addressText": "Address",
+  "addressArea": "Area",
+  "addressAreaHint": "e.g. DHA Phase 5",
+  "addressMapsUrl": "Google Maps link (optional)",
+  "addressDefault": "Default address",
+  "addressRequired": "Enter the address",
+  "openInMaps": "Open in Maps",
+  "deleteAddress": "Delete address",
+  "customerOrderHistory": "Orders",
+  "customerNoOrders": "No orders yet.",
+  "newOrderFor": "New order for {name}",
+  "@newOrderFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneTakenTitle": "This number belongs to {name}",
+  "@phoneTakenTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneTakenBody": "Each phone number can only be used for one customer. Open that customer instead?",
+  "openExisting": "Open {name}",
+  "@openExisting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDeleteTitle": "Delete this customer?",
+  "customerDeleteBody": "Their orders stay, without a customer. This can't be undone.",
+  "customerDelete": "Delete customer",
+  "customerNotFound": "This customer no longer exists."
 }

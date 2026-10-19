@@ -62,6 +62,14 @@ class OrderRepository extends SyncedRepository<Orders, OrderRow, Order> {
   /// Totals or status changed: payment status may have too.
   @override
   Future<void> afterWrite(Order model) => _status.recompute(model.id);
+
+  /// A customer's live orders, newest first (CUS-04 history).
+  Stream<List<Order>> watchForCustomer(String customerId) =>
+      (live()
+            ..where((o) => o.customerId.equals(customerId))
+            ..orderBy([(o) => OrderingTerm.desc(o.createdAt)]))
+          .watch()
+          .map((rows) => rows.map(toDomain).toList());
 }
 
 /// Order lines. Any change recomputes the order's subtotal/total

@@ -28,6 +28,10 @@ abstract final class Routes {
   static const orders = '/orders';
   static const ordersCalendar = '$orders/calendar';
   static const newOrder = '$orders/new';
+  static String newOrderFor({required String customerId}) => Uri(
+    path: newOrder,
+    queryParameters: {'customerId': customerId},
+  ).toString();
   static String order(String id) => '$orders/$id';
   static String editOrder(String id) => '$orders/$id/edit';
 
