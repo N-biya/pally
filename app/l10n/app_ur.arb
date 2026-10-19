@@ -416,5 +416,15 @@
   "pasteRead": "آرڈر پڑھیں",
   "pasteContinue": "آگے",
   "pasteEmpty": "پہلے گاہک کا پیغام پیسٹ یا لکھیں۔",
-  "pasteClipboardEmpty": "پیسٹ کرنے کو کچھ نہیں۔"
+  "pasteClipboardEmpty": "پیسٹ کرنے کو کچھ نہیں۔",
+  "queueTitle": "شیئر کیے گئے آرڈر",
+  "queueEmptyTitle": "کچھ باقی نہیں",
+  "queueEmptyBody": "واٹس ایپ سے شیئر کیے گئے آرڈر یہاں رہتے ہیں جب تک آپ انہیں چیک نہ کر لیں۔",
+  "queueQueued": "انٹرنیٹ کا انتظار",
+  "queueParsing": "پڑھا جا رہا ہے…",
+  "queueReady": "جائزے کے لیے تیار",
+  "queueFailed": "پڑھا نہیں جا سکا",
+  "queueVoice": "وائس نوٹ",
+  "queuePicture": "ادائیگی کی تصویر",
+  "queueDiscarded": "فہرست سے ہٹا دیا گیا"
 }

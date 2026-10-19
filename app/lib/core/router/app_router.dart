@@ -14,6 +14,7 @@ import 'package:parchi/features/auth/presentation/sign_in_screen.dart';
 import 'package:parchi/features/auth/presentation/sign_up_screen.dart';
 import 'package:parchi/features/auth/presentation/splash_screen.dart';
 import 'package:parchi/features/auth/presentation/verify_email_screen.dart';
+import 'package:parchi/features/capture/presentation/capture_queue_screen.dart';
 import 'package:parchi/features/capture/presentation/paste_screen.dart';
 import 'package:parchi/features/capture/presentation/review_screen.dart';
 import 'package:parchi/features/catalog/presentation/catalog_screen.dart';
@@ -183,7 +184,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.capturePaste,
         builder: (_, _) => const PasteScreen(),
       ),
-      _route(Routes.captureQueue),
+      GoRoute(
+        path: Routes.captureQueue,
+        builder: (_, _) => const CaptureQueueScreen(),
+      ),
       GoRoute(
         path: '/capture/review/:draftId',
         builder: (_, state) =>

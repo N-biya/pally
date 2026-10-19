@@ -724,5 +724,15 @@
   "pasteRead": "Read order",
   "pasteContinue": "Continue",
   "pasteEmpty": "Paste or type the customer's message first.",
-  "pasteClipboardEmpty": "Nothing to paste."
+  "pasteClipboardEmpty": "Nothing to paste.",
+  "queueTitle": "Shared orders",
+  "queueEmptyTitle": "Nothing waiting",
+  "queueEmptyBody": "Orders you share from WhatsApp wait here until you've checked them.",
+  "queueQueued": "Waiting for internet",
+  "queueParsing": "Reading…",
+  "queueReady": "Ready to review",
+  "queueFailed": "Couldn't read",
+  "queueVoice": "Voice note",
+  "queuePicture": "Payment picture",
+  "queueDiscarded": "Removed from the queue"
 }
