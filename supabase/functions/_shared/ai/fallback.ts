@@ -3,17 +3,21 @@ import type { OrderParser, ParseAudioInput, ParseInput } from "./provider.ts";
 
 /** Longest wait the app is told to hold off for. */
 export const MAX_RETRY_AFTER_S = 3600;
-/** How long a missing model / rejected key is skipped. */
-const UNAVAILABLE_S = 3600;
+/**
+ * No new provider is tried after this long, so the answer (worst case
+ * this + one provider timeout) lands inside the app's 40 s wait.
+ */
+export const CHAIN_BUDGET_MS = 20_000;
 
 type Rest = { until: number; busy: boolean };
 
 /**
- * Tries free-tier parsers in order (ARCH §6.3): a busy one (quota spent)
- * is skipped for its `retryAfter`, an unavailable one for an hour, so a
- * spent quota costs one round trip per isolate, not one per request. Any
- * other failure is final — the next parser would not fix a bad message.
- * When every parser is resting: `ai_busy` with the shortest wait.
+ * Tries free-tier parsers in order (ARCH §6.3) and moves on after any
+ * provider failure. A busy one (quota spent) rests for its `retryAfter`,
+ * an overloaded / missing one for its `restFor`, so a spent quota costs
+ * one round trip per isolate, not one per request. When nothing answers:
+ * `ai_busy` with the shortest wait if any parser is only busy, else
+ * `ai_failed`.
  */
 export class FallbackParser implements OrderParser {
   private readonly rest = new Map<number, Rest>();
@@ -22,6 +26,7 @@ export class FallbackParser implements OrderParser {
   constructor(
     private readonly parsers: OrderParser[],
     private readonly now: () => number = Date.now,
+    private readonly budgetMs = CHAIN_BUDGET_MS,
   ) {
     if (parsers.length === 0) throw new Error("no parsers");
     this.last = parsers[0].model;
@@ -41,8 +46,10 @@ export class FallbackParser implements OrderParser {
   }
 
   private async run(call: (p: OrderParser) => Promise<unknown>) {
+    const started = this.now();
     for (const [i, p] of this.parsers.entries()) {
       if ((this.rest.get(i)?.until ?? 0) > this.now()) continue;
+      if (this.now() - started > this.budgetMs) break;
       this.last = p.model;
       try {
         return await call(p);
@@ -51,13 +58,11 @@ export class FallbackParser implements OrderParser {
         if (e.code === "ai_busy") {
           const s = Number(e.extra.retryAfter) || 30;
           this.rest.set(i, { until: this.now() + s * 1000, busy: true });
-        } else if (e.extra.unavailable) {
+        } else if (Number(e.extra.restFor) > 0) {
           this.rest.set(i, {
-            until: this.now() + UNAVAILABLE_S * 1000,
+            until: this.now() + Number(e.extra.restFor) * 1000,
             busy: false,
           });
-        } else {
-          throw new HttpError(e.code);
         }
       }
     }

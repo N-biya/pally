@@ -54,36 +54,21 @@ Deno.test("audio is sent inline", async () => {
   });
 });
 
-Deno.test("one retry on 5xx, then success", async () => {
-  const { fn, requests } = fakeFetch([
-    new Response("oops", { status: 503 }),
-    ok({ isOrder: false }),
-  ]);
-  assertEquals(await new GeminiParser("K", "m", fn).parseText(input), {
-    isOrder: false,
-  });
-  assertEquals(requests.length, 2);
-});
-
-Deno.test("two 5xx in a row is ai_failed", async () => {
-  const { fn } = fakeFetch([
-    new Response("", { status: 500 }),
-    new Response("", { status: 502 }),
-  ]);
-  const e = await assertRejects(
-    () => new GeminiParser("K", "m", fn).parseText(input),
-    HttpError,
-  );
-  assertEquals(e.code, "ai_failed");
-});
-
-Deno.test("timeouts retry once", async () => {
-  const { fn, requests } = fakeFetch([
-    new DOMException("timed out", "TimeoutError"),
-    ok({ isOrder: true }),
-  ]);
-  await new GeminiParser("K", "m", fn).parseText(input);
-  assertEquals(requests.length, 2);
+Deno.test("5xx and timeouts: no retry, rest for a minute", async () => {
+  for (
+    const r of [
+      new Response("busy", { status: 503 }),
+      new DOMException("t", "TimeoutError"),
+    ]
+  ) {
+    const { fn, requests } = fakeFetch([r]);
+    const e = await assertRejects(
+      () => new GeminiParser("K", "m", fn).parseText(input),
+      HttpError,
+    );
+    assertEquals([e.code, e.extra], ["ai_failed", { restFor: 60 }]);
+    assertEquals(requests.length, 1);
+  }
 });
 
 Deno.test("provider 429 is ai_busy with retryAfter, no retry", async () => {
@@ -126,11 +111,11 @@ Deno.test("daily quota: retryAfter from Google's retryDelay", async () => {
   assertEquals(e.extra, { retryAfter: 62471 });
 });
 
-Deno.test("missing model is ai_failed marked unavailable", async () => {
+Deno.test("missing model rests for an hour", async () => {
   const { fn } = fakeFetch([new Response("gone", { status: 404 })]);
   const e = await assertRejects(
     () => new GeminiParser("K", "m", fn).parseText(input),
     HttpError,
   );
-  assertEquals([e.code, e.extra], ["ai_failed", { unavailable: 1 }]);
+  assertEquals([e.code, e.extra], ["ai_failed", { restFor: 3600 }]);
 });

@@ -5,7 +5,7 @@ import { parseJsonText, providerFetch } from "./http.ts";
 import { withTranscript } from "./prompt.ts";
 import type { OrderParser, ParseAudioInput, ParseInput } from "./provider.ts";
 
-export const GROQ_TIMEOUT_MS = 20_000;
+export const GROQ_TIMEOUT_MS = 15_000;
 const BASE = "https://api.groq.com/openai/v1";
 
 type Fetch = typeof fetch;

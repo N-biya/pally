@@ -2,7 +2,7 @@ import { geminiResponseSchema } from "./gemini_schema.ts";
 import { parseJsonText, providerFetch } from "./http.ts";
 import type { OrderParser, ParseAudioInput, ParseInput } from "./provider.ts";
 
-export const GEMINI_TIMEOUT_MS = 25_000;
+export const GEMINI_TIMEOUT_MS = 15_000;
 
 type Fetch = typeof fetch;
 

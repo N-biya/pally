@@ -40,17 +40,34 @@ Deno.test("moves on when busy and rests the spent one", async () => {
   assertEquals(chain.model, "a");
 });
 
-Deno.test("unavailable is skipped; other failures are final", async () => {
-  const gone = scripted("gone", [
-    new HttpError("ai_failed", { unavailable: 1 }),
+Deno.test("any provider failure moves on; overloaded rests", async () => {
+  const now = 0;
+  const flaky = scripted("flaky", [
+    new HttpError("ai_failed", { restFor: 60 }),
   ]);
-  const bad = scripted("bad", [new HttpError("ai_failed")]);
+  const bad = scripted("bad", [new HttpError("ai_failed"), "bad-ok"]);
+  const last = scripted("last", ["last-1"]);
+  const chain = new FallbackParser([flaky, bad, last], () => now);
+  assertEquals(await chain.parseText(input), "last-1");
+  assertEquals(await chain.parseText(input), "bad-ok"); // flaky resting
+  assertEquals(flaky.calls, 1);
+});
+
+Deno.test("no new provider after the time budget", async () => {
+  let now = 0;
+  const slow = {
+    ...scripted("slow", []),
+    parseText() {
+      now += 21_000;
+      return Promise.reject(new HttpError("ai_failed"));
+    },
+  };
   const never = scripted("never", ["x"]);
   const e = await assertRejects(
-    () => new FallbackParser([gone, bad, never]).parseText(input),
+    () => new FallbackParser([slow, never], () => now).parseText(input),
     HttpError,
   );
-  assertEquals([e.code, e.extra], ["ai_failed", {}]);
+  assertEquals(e.code, "ai_failed");
   assertEquals(never.calls, 0);
 });
 
@@ -68,11 +85,11 @@ Deno.test("all busy: ai_busy with the shortest wait, capped", async () => {
   assertEquals(capped.extra, { retryAfter: 3600 });
 });
 
-Deno.test("all unavailable is ai_failed", async () => {
+Deno.test("all failed (none busy) is ai_failed", async () => {
   const e = await assertRejects(
     () =>
       new FallbackParser([
-        scripted("a", [new HttpError("ai_failed", { unavailable: 1 })]),
+        scripted("a", [new HttpError("ai_failed", { restFor: 3600 })]),
       ]).parseText(input),
     HttpError,
   );
