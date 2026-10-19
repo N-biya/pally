@@ -636,5 +636,13 @@
       }
     }
   },
-  "orderSaveAnyway": "Save anyway"
+  "orderSaveAnyway": "Save anyway",
+  "intakeRejected": "{count, plural, =1{1 file couldn't be added} other{{count} files couldn't be added}}. Parchi takes voice notes up to 3 minutes (5 MB) and pictures up to 15 MB.",
+  "@intakeRejected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

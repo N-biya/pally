@@ -26,6 +26,22 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Share intake (CAP-01): WhatsApp text, voice notes, payment
+                 screenshots. MainActivity validates and copies them. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+                <data android:mimeType="audio/*"/>
+                <data android:mimeType="image/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+                <data android:mimeType="audio/*"/>
+                <data android:mimeType="image/*"/>
+            </intent-filter>
             <!-- Deep links: parchi://app/<route>, e.g. parchi://app/orders/123.
                  Flutter passes the path to go_router; the "app" host is fixed
                  because custom-scheme hosts are not part of the route. -->

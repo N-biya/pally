@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/l10n/locale_controller.dart';
 import 'package:parchi/core/router/app_router.dart';
+import 'package:parchi/core/router/root_messenger.dart';
 import 'package:parchi/core/theme/app_theme.dart';
 import 'package:parchi/core/theme/theme_controller.dart';
+import 'package:parchi/features/capture/application/share_intake.dart';
 
 /// Root widget: theme, locale (EN/UR, RTL for Urdu) and router.
 /// Typography follows the resolved locale via [localizeTheme].
@@ -14,7 +16,10 @@ class ParchiApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(themeControllerProvider);
+    // Shares (WhatsApp text, voice notes) start arriving from here.
+    ref.watch(shareIntakeProvider);
     return MaterialApp.router(
+      scaffoldMessengerKey: rootMessengerKey,
       onGenerateTitle: (context) => context.l10n.appTitle,
       locale: ref.watch(localeControllerProvider).locale,
       supportedLocales: AppLocalizations.supportedLocales,

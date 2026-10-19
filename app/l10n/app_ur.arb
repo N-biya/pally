@@ -370,5 +370,6 @@
   "orderDuplicateDate": "نئے آرڈر کی تاریخ",
   "orderDuplicated": "آرڈر #{number} بن گیا",
   "capacityOver": "{name}: {day} کے لیے {total} بک، آپ کی حد {capacity} سے زیادہ۔",
-  "orderSaveAnyway": "پھر بھی محفوظ کریں"
+  "orderSaveAnyway": "پھر بھی محفوظ کریں",
+  "intakeRejected": "{count, plural, =1{1 فائل شامل نہیں ہو سکی} other{{count} فائلیں شامل نہیں ہو سکیں}}۔ پرچی 3 منٹ (5 MB) تک کے وائس نوٹ اور 15 MB تک کی تصویریں لیتی ہے۔"
 }

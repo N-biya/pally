@@ -48,6 +48,12 @@ abstract final class Routes {
           'draftImage': ?draftImage,
         },
       ).toString();
+
+  /// A shared payment screenshot not yet tied to an order (CAP-01 → PAY).
+  static String newPaymentFromImage(String draftImage) => Uri(
+    path: newPaymentPath,
+    queryParameters: {'draftImage': draftImage},
+  ).toString();
   static String payment(String id) => '/payments/$id';
 
   static const customers = '/customers';
