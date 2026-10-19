@@ -2,6 +2,7 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 import type { AuthLookups } from "./auth.ts";
 import { type CatalogStore, compactCatalog } from "./catalog.ts";
 import type { QuotaStore } from "./quota.ts";
+import type { ParseLogStore } from "./parse_log.ts";
 
 const url = () => Deno.env.get("SUPABASE_URL")!;
 
@@ -76,5 +77,20 @@ export const supabaseCatalogStore = (db: SupabaseClient): CatalogStore => ({
         variants.data.filter((v) => live.has(v.product_id)),
       ),
     };
+  },
+});
+
+/** Real [ParseLogStore]: one metadata row per provider call. */
+export const supabaseParseLog = (db: SupabaseClient): ParseLogStore => ({
+  async record(e) {
+    const { error } = await db.from("ai_parse_log").insert({
+      business_id: e.businessId,
+      input_type: e.inputType,
+      model: e.model,
+      latency_ms: e.latencyMs,
+      status: e.status,
+      error_code: e.errorCode ?? null,
+    });
+    if (error) throw new Error("ai_parse_log insert failed");
   },
 });

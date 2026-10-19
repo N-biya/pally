@@ -3,7 +3,11 @@ import { MockParser } from "../_shared/ai/provider.ts";
 import type { CatalogStore } from "../_shared/catalog.ts";
 import type { QuotaStore } from "../_shared/quota.ts";
 import { handle } from "./handler.ts";
-import { makeParse, type PipelineDeps } from "./pipeline.ts";
+import {
+  makeParse,
+  type ParseLogEntry,
+  type PipelineDeps,
+} from "./pipeline.ts";
 
 const draftId = "0192a0b0-0000-7000-8000-000000000001";
 
@@ -34,6 +38,37 @@ const catalog: CatalogStore = {
     }),
 };
 
+const goodResult = {
+  isOrder: true,
+  language: "roman_urdu",
+  transcript: null,
+  customer: null,
+  items: [{
+    rawText: "2 pound choc cake",
+    productId: "biz-1-cake",
+    variantId: "v-2lb",
+    name: "Chocolate cake",
+    quantity: 1,
+    unitHint: "lb",
+    customNote: null,
+    confidence: "high",
+  }],
+  delivery: {
+    type: "unknown",
+    date: "2026-10-21",
+    windowStart: null,
+    windowEnd: null,
+    addressText: null,
+    confidence: { type: "low", date: "high", time: "low", address: "low" },
+  },
+  payment: null,
+  notes: null,
+  missingFields: ["delivery.windowStart"],
+  overallConfidence: "medium",
+  // A field the app doesn't know: dropped.
+  secretPrice: 0,
+};
+
 function setup(over: Partial<PipelineDeps> = {}) {
   const days: string[] = [];
   const quota: QuotaStore = {
@@ -42,17 +77,24 @@ function setup(over: Partial<PipelineDeps> = {}) {
       return Promise.resolve({ used: 1, quota: 60 });
     },
   };
-  const parser = new MockParser(() => ({ isOrder: true }));
+  const parser = new MockParser(() => goodResult);
+  const logged: ParseLogEntry[] = [];
   const deps: PipelineDeps = {
     quota,
     catalog,
     parser,
+    parseLog: {
+      record: (e) => {
+        logged.push(e);
+        return Promise.resolve();
+      },
+    },
     now: () => new Date("2026-10-19T20:00:00Z"), // Tue 20 Oct in Karachi
     ...over,
   };
   const run = (body: Record<string, unknown>) =>
     handle(request(body), { auth, log: () => {}, parse: makeParse(deps) });
-  return { run, parser, days };
+  return { run, parser, days, logged };
 }
 
 Deno.test("over quota is 429 before any AI call", async () => {
@@ -106,4 +148,36 @@ Deno.test("audio goes to parseAudio with no message text", async () => {
   assertEquals(call.audioBase64, "AAAA");
   assertStringIncludes(call.user, "attached voice note");
   assertEquals(call.user.includes("<<<MESSAGE"), false);
+});
+
+Deno.test("result is validated; metadata (not content) is logged", async () => {
+  const { run, logged } = setup();
+  const res = await run({ inputType: "text", text: "2 pound choc cake" });
+  assertEquals(res.status, 200);
+  const body = await res.json();
+  assertEquals(body.items[0].variantId, "v-2lb");
+  assertEquals("secretPrice" in body, false);
+  assertEquals(logged.length, 1);
+  assertEquals(logged[0].status, "ok");
+  assertEquals(logged[0].model, "mock");
+  assertEquals(JSON.stringify(logged).includes("cake"), false);
+});
+
+Deno.test("garbage from the model is ai_failed and logged as such", async () => {
+  const { run, logged } = setup({
+    parser: new MockParser(() => ({ nonsense: true })),
+  });
+  const res = await run({ inputType: "text", text: "1 cake" });
+  assertEquals(res.status, 502);
+  assertEquals(await res.json(), { code: "ai_failed" });
+  assertEquals(logged[0].status, "error");
+  assertEquals(logged[0].errorCode, "ai_failed");
+});
+
+Deno.test("a failing log write doesn't fail the request", async () => {
+  const { run } = setup({
+    parseLog: { record: () => Promise.reject(new Error("db down")) },
+  });
+  const res = await run({ inputType: "text", text: "1 cake" });
+  assertEquals(res.status, 200);
 });

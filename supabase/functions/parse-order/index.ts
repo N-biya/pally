@@ -6,6 +6,7 @@ import {
   serviceClient,
   supabaseAuthLookups,
   supabaseCatalogStore,
+  supabaseParseLog,
   supabaseQuotaStore,
 } from "../_shared/supabase.ts";
 import { handle } from "./handler.ts";
@@ -17,6 +18,7 @@ const parse = makeParse({
   quota: supabaseQuotaStore(db),
   catalog: supabaseCatalogStore(db),
   parser: configuredParser(),
+  parseLog: supabaseParseLog(db),
 });
 
 /** Fails closed (ai_failed) until the Gemini secret is set. */
