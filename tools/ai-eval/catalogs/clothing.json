@@ -1,0 +1,98 @@
+{
+  "businessType": "clothing",
+  "products": [
+    {
+      "id": "lawn",
+      "name": "Lawn 3-piece",
+      "name_ur": "لان تھری پیس",
+      "aliases": [
+        "lawn suit",
+        "3 piece",
+        "three piece"
+      ],
+      "unit": "suit",
+      "variants": [
+        {
+          "id": "lawn-s",
+          "name": "Small",
+          "price": 4500
+        },
+        {
+          "id": "lawn-m",
+          "name": "Medium",
+          "price": 4500
+        },
+        {
+          "id": "lawn-l",
+          "name": "Large",
+          "price": 4800
+        }
+      ]
+    },
+    {
+      "id": "kurti",
+      "name": "Kurti",
+      "name_ur": "کرتی",
+      "aliases": [],
+      "unit": "piece",
+      "variants": [
+        {
+          "id": "kurti-s",
+          "name": "Small",
+          "price": 2200
+        },
+        {
+          "id": "kurti-m",
+          "name": "Medium",
+          "price": 2200
+        },
+        {
+          "id": "kurti-l",
+          "name": "Large",
+          "price": 2400
+        }
+      ]
+    },
+    {
+      "id": "dupatta",
+      "name": "Chiffon Dupatta",
+      "name_ur": "دوپٹہ",
+      "aliases": [
+        "dupatta"
+      ],
+      "unit": "piece",
+      "variants": []
+    },
+    {
+      "id": "frock",
+      "name": "Kids Frock",
+      "name_ur": "فراک",
+      "aliases": [
+        "frock"
+      ],
+      "unit": "piece",
+      "variants": [
+        {
+          "id": "frock-2-3",
+          "name": "2-3 years",
+          "price": 1800
+        },
+        {
+          "id": "frock-4-5",
+          "name": "4-5 years",
+          "price": 2000
+        }
+      ]
+    },
+    {
+      "id": "shawl",
+      "name": "Pashmina Shawl",
+      "name_ur": "شال",
+      "aliases": [
+        "shawl"
+      ],
+      "unit": "piece",
+      "variants": []
+    }
+  ]
+}

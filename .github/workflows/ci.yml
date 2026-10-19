@@ -58,6 +58,9 @@ jobs:
       # Entry points aren't imported by tests, so type-check them directly.
       - run: deno check */index.ts
       - run: deno test --allow-env --allow-net=127.0.0.1,localhost
+      # AI eval harness: scorer tests + oracle run (must be 100%, no key).
+      - run: deno test ../../tools/ai-eval
+      - run: deno run --allow-read ../../tools/ai-eval/run.ts --mock
 
   database:
     name: Database security (RLS)

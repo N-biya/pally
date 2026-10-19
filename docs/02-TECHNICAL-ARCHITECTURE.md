@@ -539,7 +539,7 @@ Note the quantity/variant ambiguity in examples like "2 pound chocolate cake": t
 
 ### 6.8 AI evaluation harness (`tools/ai-eval`)
 - `cases.jsonl`: ≥ 100 anonymized real messages (text + a few audio) with expected JSON, plus a fixture catalog per business type.
-- `run.ts` calls the deployed (or local) function and computes per-field accuracy (items product/variant/quantity, date, window, address, type) and `isOrder` precision/recall.
+- `run.ts` runs the function's own prompt, provider and validation code in process against fixture catalogs (no database or deployment needed; `--mock` is a keyless oracle run used in CI) and computes per-field accuracy (items product/variant/quantity, date, window, address, type) and `isOrder` precision/recall.
 - Output a Markdown report; target ≥ 90% field accuracy. Run before changing prompt or model. The report doubles as portfolio evidence.
 
 ## 7. Payment screenshot OCR (on device)

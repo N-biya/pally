@@ -1,0 +1,90 @@
+{
+  "businessType": "food",
+  "products": [
+    {
+      "id": "biryani",
+      "name": "Chicken Biryani",
+      "name_ur": "چکن بریانی",
+      "aliases": [
+        "biryani",
+        "biriyani"
+      ],
+      "unit": "kg",
+      "variants": []
+    },
+    {
+      "id": "qorma",
+      "name": "Chicken Qorma",
+      "name_ur": "چکن قورمہ",
+      "aliases": [
+        "korma",
+        "qorma"
+      ],
+      "unit": "kg",
+      "variants": []
+    },
+    {
+      "id": "haleem",
+      "name": "Haleem",
+      "name_ur": "حلیم",
+      "aliases": [
+        "daleem"
+      ],
+      "unit": "kg",
+      "variants": []
+    },
+    {
+      "id": "shami",
+      "name": "Shami Kebab",
+      "name_ur": "شامی کباب",
+      "aliases": [
+        "shami",
+        "kabab",
+        "kebab"
+      ],
+      "unit": "dozen",
+      "variants": []
+    },
+    {
+      "id": "roti",
+      "name": "Roti",
+      "name_ur": "روٹی",
+      "aliases": [
+        "chapati",
+        "phulka"
+      ],
+      "unit": "piece",
+      "variants": []
+    },
+    {
+      "id": "kheer",
+      "name": "Kheer",
+      "name_ur": "کھیر",
+      "aliases": [],
+      "unit": "piece",
+      "variants": [
+        {
+          "id": "kheer-half",
+          "name": "Half kg",
+          "price": 600
+        },
+        {
+          "id": "kheer-1kg",
+          "name": "1 kg",
+          "price": 1100
+        }
+      ]
+    },
+    {
+      "id": "samosa",
+      "name": "Samosa",
+      "name_ur": "سموسہ",
+      "aliases": [
+        "samose",
+        "samosay"
+      ],
+      "unit": "dozen",
+      "variants": []
+    }
+  ]
+}
