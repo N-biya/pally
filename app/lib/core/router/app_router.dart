@@ -27,6 +27,7 @@ import 'package:parchi/features/customers/presentation/customer_edit_screen.dart
 import 'package:parchi/features/customers/presentation/customers_screen.dart';
 import 'package:parchi/features/delivery/presentation/delivered_sheet.dart';
 import 'package:parchi/features/delivery/presentation/delivery_list_screen.dart';
+import 'package:parchi/features/delivery/presentation/rider_share_bar.dart';
 import 'package:parchi/features/more/presentation/more_screen.dart';
 import 'package:parchi/features/onboarding/presentation/ai_privacy_screen.dart';
 import 'package:parchi/features/onboarding/presentation/business_details_screen.dart';
@@ -131,6 +132,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                       day: _dayParam(state.pathParameters['date']),
                       onDelivered: (context, ref, order) =>
                           unawaited(markDelivered(context, ref, order)),
+                      footer: (day, sections) =>
+                          RiderShareBar(day: day, sections: sections),
                     ),
                   ),
                 ],

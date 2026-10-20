@@ -1,10 +1,8 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/features/orders/domain/time_windows.dart';
 import 'package:parchi/features/orders/presentation/slip_mapping.dart';
 import 'package:parchi/features/prep/domain/prep_aggregation.dart';
-import 'package:share_plus/share_plus.dart';
 
 /// The prep list as plain text for a helper (PRP-03, PRP-5):
 ///
@@ -49,16 +47,3 @@ String prepListText(
   }
   return out.toString();
 }
-
-/// Opens the system share sheet with [text] or image [files].
-typedef Sharer = Future<void> Function({String? text, List<String> files});
-
-Future<void> shareWithSystem({String? text, List<String> files = const []}) =>
-    SharePlus.instance.share(
-      ShareParams(
-        text: text,
-        files: [for (final f in files) XFile(f, mimeType: 'image/png')],
-      ),
-    );
-
-final sharerProvider = Provider<Sharer>((ref) => shareWithSystem);

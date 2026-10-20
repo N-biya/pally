@@ -534,5 +534,9 @@
   "dlvNotCollected": "وصول نہیں ہوئے",
   "dlvAmountCollected": "وصول شدہ رقم",
   "dlvConfirm": "ڈیلیور کریں",
-  "dlvDone": "آرڈر #{number} ڈیلیور ہو گیا"
+  "dlvDone": "آرڈر #{number} ڈیلیور ہو گیا",
+  "dlvSendRider": "رائیڈر کو فہرست بھیجیں",
+  "dlvRiderTitle": "ڈیلیوریاں · {date}",
+  "dlvRiderCollect": "وصول کریں {amount}",
+  "dlvRiderPaid": "ادا شدہ"
 }

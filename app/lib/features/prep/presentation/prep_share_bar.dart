@@ -8,6 +8,7 @@ import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/utils/offscreen_render.dart';
+import 'package:parchi/core/utils/share.dart';
 import 'package:parchi/core/widgets/ltr.dart';
 import 'package:parchi/features/orders/domain/time_windows.dart';
 import 'package:parchi/features/orders/presentation/slip_mapping.dart';

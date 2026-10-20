@@ -979,5 +979,23 @@
         "type": "int"
       }
     }
-  }
+  },
+  "dlvSendRider": "Send list to rider",
+  "dlvRiderTitle": "Deliveries · {date}",
+  "@dlvRiderTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dlvRiderCollect": "Collect {amount}",
+  "@dlvRiderCollect": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dlvRiderPaid": "Paid"
 }
