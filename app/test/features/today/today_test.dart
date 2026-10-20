@@ -90,9 +90,7 @@ void main() {
           (ref) => Stream.value(fullBusiness().copyWith(deletedAt: null)),
         ),
         waitingDraftsProvider.overrideWith((ref) => Stream.value(drafts)),
-        syncStateProvider.overrideWith(
-          (ref) => Stream.value(const SyncPending(3)),
-        ),
+        syncStateProvider.overrideWithValue(const SyncPending(3)),
       ],
     );
   }

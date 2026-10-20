@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/router/routes.dart';
+import 'package:parchi/core/sync/sync_controller.dart';
 import 'package:parchi/core/widgets/capture_sheet.dart';
+import 'package:parchi/core/widgets/offline_banner.dart';
 import 'package:parchi/features/capture/presentation/voice_pick.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
@@ -39,8 +41,23 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final offline = ref.watch(onlineProvider).value == false;
     return Scaffold(
-      body: navigationShell,
+      // Offline: a calm banner on top; the tab's own app bar sits below it.
+      body: offline
+          ? Column(
+              children: [
+                const SafeArea(bottom: false, child: OfflineBanner()),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: navigationShell,
+                  ),
+                ),
+              ],
+            )
+          : navigationShell,
       floatingActionButton: FloatingActionButton(
         tooltip: context.l10n.newOrder,
         onPressed: () => unawaited(_showCaptureSheet(context, ref)),

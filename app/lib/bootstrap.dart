@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/background.dart';
 import 'package:parchi/core/auth/secure_auth_storage.dart';
 import 'package:parchi/core/config/constants.dart';
 import 'package:parchi/core/config/env.dart';
@@ -12,7 +13,6 @@ import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/db/database_opener.dart';
 import 'package:parchi/core/db/db_key_store.dart';
 import 'package:parchi/core/db/db_providers.dart';
-import 'package:parchi/features/capture/application/capture_worker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -44,8 +44,8 @@ Future<void> bootstrap(Widget Function() builder) async {
     ),
   );
 
-  // Background reading of shared orders queued while offline (CAP-03).
-  await Workmanager().initialize(captureWorkerDispatcher);
+  // Background jobs: queued shares (CAP-03) and periodic sync (SYNC-03).
+  await Workmanager().initialize(backgroundDispatcher);
 
   final keys = DbKeyStore();
   final db = await openEncryptedDatabase(keys: keys);

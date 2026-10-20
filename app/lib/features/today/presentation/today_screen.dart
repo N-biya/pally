@@ -68,7 +68,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               pinned: true,
               title: Text(l10n.appTitle),
               actions: [
-                SyncDot(ref.watch(syncStateProvider).value ?? const Synced()),
+                InkResponse(
+                  onTap: () => unawaited(context.push(Routes.settingsSync)),
+                  radius: 24,
+                  child: SyncDot(ref.watch(syncStateProvider)),
+                ),
                 IconButton(
                   tooltip: l10n.ordersSearchOpen,
                   icon: const Icon(PhosphorIconsRegular.magnifyingGlass),

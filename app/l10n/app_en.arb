@@ -747,5 +747,48 @@
   "recordDenied": "Parchi needs the microphone to record. Allow it in your phone's Settings → Apps → Parchi → Permissions.",
   "recordFailed": "Couldn't start recording. Try again.",
   "recordTooShort": "That was too short. Speak for a few seconds.",
-  "recordAgain": "Record again"
+  "recordAgain": "Record again",
+  "syncTitle": "Sync",
+  "syncLastSynced": "Last synced {when}",
+  "@syncLastSynced": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNever": "Not synced yet",
+  "syncAllBackedUp": "Everything is backed up",
+  "syncNow": "Sync now",
+  "syncRunning": "Syncing…",
+  "syncLastFailed": "Couldn't reach the server. Parchi keeps working offline and will try again.",
+  "syncFailedTitle": "{count, plural, =1{1 change couldn't sync} other{{count} changes couldn't sync}}",
+  "@syncFailedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailedBody": "The server didn't accept these. They're still saved on this phone. Try again; if it keeps failing, contact support.",
+  "syncErrorCode": "Error {code}",
+  "@syncErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRetry": "Retry",
+  "syncRetryAll": "Retry all",
+  "syncTableBusiness": "Business settings",
+  "syncTableProduct": "Menu item",
+  "syncTableVariant": "Menu item size",
+  "syncTableCustomer": "Customer",
+  "syncTableAddress": "Customer address",
+  "syncTableOrder": "Order",
+  "syncTableOrderItem": "Order item",
+  "syncTablePayment": "Payment",
+  "syncTableTemplate": "Message template",
+  "syncTableMessage": "Message history"
 }

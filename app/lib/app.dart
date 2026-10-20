@@ -4,6 +4,7 @@ import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/l10n/locale_controller.dart';
 import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/root_messenger.dart';
+import 'package:parchi/core/sync/sync_scheduler.dart';
 import 'package:parchi/core/theme/app_theme.dart';
 import 'package:parchi/core/theme/theme_controller.dart';
 import 'package:parchi/features/capture/application/draft_queue.dart';
@@ -21,7 +22,9 @@ class ParchiApp extends ConsumerWidget {
     ref
       ..watch(shareIntakeProvider)
       // Reads queued shares while signed in (null otherwise).
-      ..watch(draftQueueProvider);
+      ..watch(draftQueueProvider)
+      // Syncs while signed in (SYNC-03).
+      ..watch(syncSchedulerProvider);
     return MaterialApp.router(
       scaffoldMessengerKey: rootMessengerKey,
       onGenerateTitle: (context) => context.l10n.appTitle,

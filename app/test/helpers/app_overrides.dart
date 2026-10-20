@@ -4,6 +4,8 @@ import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/data/business_repository.dart';
 import 'package:parchi/core/models/order.dart';
 import 'package:parchi/core/router/start_redirect.dart';
+import 'package:parchi/core/sync/sync_controller.dart';
+import 'package:parchi/core/sync/sync_scheduler.dart';
 import 'package:parchi/core/sync/sync_status.dart';
 import 'package:parchi/core/widgets/sync_dot.dart';
 import 'package:parchi/features/capture/application/draft_queue.dart';
@@ -40,6 +42,9 @@ Future<List<Override>> appOverrides({
     appStartProvider.overrideWith(() => FixedAppStart(start)),
     // No background parsing in widget tests (it needs the real DB).
     draftQueueProvider.overrideWithValue(null),
+    // No syncing or connectivity plugin in widget tests.
+    syncSchedulerProvider.overrideWithValue(null),
+    onlineProvider.overrideWith((ref) => Stream.value(true)),
     ...authOverrides(auth ?? fakeAuthRepository().repo),
   ];
 }
@@ -52,7 +57,7 @@ List<Override> fixedDataOverrides() => [
   orderEntriesProvider.overrideWithValue(const AsyncData([])),
   currentBusinessProvider.overrideWith((ref) => Stream.value(null)),
   waitingDraftsProvider.overrideWith((ref) => Stream.value(0)),
-  syncStateProvider.overrideWith((ref) => Stream.value(const Synced())),
+  syncStateProvider.overrideWithValue(const Synced()),
   orderFormSeedProvider.overrideWith(
     (ref, key) async => (
       order: null,

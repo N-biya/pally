@@ -31,6 +31,7 @@ import 'package:parchi/features/orders/presentation/order_detail_screen.dart';
 import 'package:parchi/features/orders/presentation/order_form_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_calendar_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_screen.dart';
+import 'package:parchi/features/settings/presentation/sync_settings_screen.dart';
 import 'package:parchi/features/today/presentation/today_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -214,6 +215,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         children: [
           for (final path in _settingsPages)
             _route(path.substring(Routes.settings.length + 1)),
+          GoRoute(
+            path: Routes.settingsSync.substring(Routes.settings.length + 1),
+            builder: (_, _) => const SyncSettingsScreen(),
+          ),
         ],
       ),
       ...DevRoutes.routes(),
@@ -230,7 +235,6 @@ const List<String> _settingsPages = [
   Routes.settingsWhatsapp,
   Routes.settingsPrivacy,
   Routes.settingsSecurity,
-  Routes.settingsSync,
   Routes.settingsExport,
   Routes.settingsAccount,
 ];

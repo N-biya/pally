@@ -415,6 +415,7 @@ Per-business incrementing integer, assigned on the device as `max(order_number) 
 ### Triggers
 - App start (after auth), connectivity regained, app resumed, after any write (debounced 3 s), and `workmanager` periodic task (every 15 min when connected).
 - Push always runs before pull.
+- One WorkManager dispatcher (`lib/background.dart`, Android allows one) runs both background jobs: `parchi.capture.queue` (CAP-03) and the periodic `parchi.sync`. The last successful sync time is kept in shared preferences for Settings → Sync.
 
 ### Deletes
 Soft delete only (`deleted_at`). UI queries filter `deleted_at is null`. A server cron (pg_cron is available on Supabase; otherwise skip in MVP) can purge tombstones older than 90 days.

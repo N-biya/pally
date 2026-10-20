@@ -1,0 +1,56 @@
+import 'package:flutter/widgets.dart';
+import 'package:parchi/core/auth/secure_auth_storage.dart';
+import 'package:parchi/core/config/env.dart';
+import 'package:parchi/core/db/database_opener.dart';
+import 'package:parchi/core/db/db_key_store.dart';
+import 'package:parchi/core/sync/sync_controller.dart';
+import 'package:parchi/core/sync/sync_remote.dart';
+import 'package:parchi/core/sync/sync_scheduler.dart';
+import 'package:parchi/features/capture/application/capture_worker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:workmanager/workmanager.dart';
+
+/// WorkManager entry point (registered in bootstrap; Android allows one).
+/// Runs in its own isolate: sets up Supabase and the encrypted DB, then
+/// the task that fired — reading queued shares (CAP-03) or the periodic
+/// sync (SYNC-03). Signed out: nothing to do.
+@pragma('vm:entry-point')
+void backgroundDispatcher() {
+  Workmanager().executeTask((task, _) async {
+    if (task != captureTask && task != syncTask) return true;
+    WidgetsFlutterBinding.ensureInitialized();
+    tz_data.initializeTimeZones();
+    final env = Env.fromDefines();
+    await Supabase.initialize(
+      url: env.supabaseUrl,
+      publishableKey: env.supabaseAnonKey,
+      debug: false,
+      authOptions: const FlutterAuthClientOptions(
+        localStorage: SecureSessionStorage(),
+        pkceAsyncStorage: SecurePkceStorage(),
+      ),
+    );
+    if (Supabase.instance.client.auth.currentSession == null) return true;
+
+    final prefs = await SharedPreferences.getInstance();
+    final db = await openEncryptedDatabase(keys: DbKeyStore());
+    try {
+      if (task == captureTask) return await runCaptureQueue(db, prefs);
+      final ok = await runSync(
+        db,
+        SupabaseSyncRemote(Supabase.instance.client),
+      );
+      if (ok) {
+        await prefs.setString(
+          SyncController.lastSyncedKey,
+          DateTime.now().toUtc().toIso8601String(),
+        );
+      }
+      return true; // periodic: the next run comes anyway
+    } finally {
+      await db.close();
+    }
+  });
+}
