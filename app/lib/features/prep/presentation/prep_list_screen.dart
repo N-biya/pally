@@ -18,6 +18,9 @@ import 'package:parchi/features/prep/application/prep_list.dart';
 import 'package:parchi/features/prep/data/prep_checks_repository.dart';
 import 'package:parchi/features/prep/domain/prep_aggregation.dart';
 
+/// The day, groups and grouping on screen (for sharing exactly that).
+typedef PrepShown = ({DateTime day, List<PrepGroup> groups, bool byWindow});
+
 /// `/today/prep/:date` (PRP-02, FE §5.12): what to make for a day, with
 /// tick-off, NEW stamps, notes, and grouping/new-order toggles.
 class PrepListScreen extends ConsumerStatefulWidget {
@@ -26,8 +29,8 @@ class PrepListScreen extends ConsumerStatefulWidget {
   /// Karachi day as UTC midnight.
   final DateTime day;
 
-  /// Bottom bar (PRP-03 share), given the shown groups.
-  final Widget Function(DateTime day, List<PrepGroup> groups)? footer;
+  /// Bottom bar (PRP-03 share), given what is shown.
+  final Widget Function(PrepShown shown)? footer;
 
   @override
   ConsumerState<PrepListScreen> createState() => _PrepListScreenState();
@@ -115,7 +118,7 @@ class _PrepListScreenState extends ConsumerState<PrepListScreen> {
       ),
       bottomNavigationBar: footer == null || groups.isEmpty
           ? null
-          : footer(_day, groups),
+          : footer((day: _day, groups: groups, byWindow: _byWindow)),
     );
   }
 }

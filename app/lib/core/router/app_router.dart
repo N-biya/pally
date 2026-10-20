@@ -34,6 +34,7 @@ import 'package:parchi/features/orders/presentation/orders_calendar_screen.dart'
 import 'package:parchi/features/orders/presentation/orders_screen.dart';
 import 'package:parchi/features/payments/presentation/record_payment_screen.dart';
 import 'package:parchi/features/prep/presentation/prep_list_screen.dart';
+import 'package:parchi/features/prep/presentation/prep_share_bar.dart';
 import 'package:parchi/features/settings/presentation/sync_settings_screen.dart';
 import 'package:parchi/features/today/presentation/today_screen.dart';
 
@@ -113,6 +114,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'prep/:date',
                     builder: (_, state) => PrepListScreen(
                       day: _dayParam(state.pathParameters['date']),
+                      footer: (shown) => PrepShareBar(
+                        day: shown.day,
+                        groups: shown.groups,
+                        byWindow: shown.byWindow,
+                      ),
                     ),
                   ),
                   _route('delivery/:date'),

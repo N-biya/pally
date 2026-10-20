@@ -929,5 +929,16 @@
       }
     }
   },
-  "prepEmptyBody": "Confirmed orders for this day add up here."
+  "prepEmptyBody": "Confirmed orders for this day add up here.",
+  "prepShareImage": "Share as picture",
+  "prepShareText": "Share as text",
+  "prepNewTag": "NEW",
+  "prepTextTitle": "Prep list · {date}",
+  "@prepTextTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

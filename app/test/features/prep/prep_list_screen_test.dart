@@ -96,10 +96,12 @@ void main() {
     expect(find.byType(StatusStamp), findsOneWidget);
     expect(find.text('#1024  “Happy Birthday Ali”'), findsOneWidget);
     final struck = tester.widget<AnimatedDefaultTextStyle>(
-      find.ancestor(
-        of: find.text('Cupcakes'),
-        matching: find.byType(AnimatedDefaultTextStyle),
-      ).first,
+      find
+          .ancestor(
+            of: find.text('Cupcakes'),
+            matching: find.byType(AnimatedDefaultTextStyle),
+          )
+          .first,
     );
     expect(struck.style.decoration, TextDecoration.lineThrough);
     await tester.tap(find.text('Chocolate cake — 2 lb'));

@@ -512,5 +512,9 @@
   "prepAnyTime": "کسی بھی وقت",
   "prepShare": "فہرست بھیجیں",
   "prepTick": "{item} تیار ہو گیا",
-  "prepEmptyBody": "اس دن کے کنفرم آرڈر یہاں جمع ہوں گے۔"
+  "prepEmptyBody": "اس دن کے کنفرم آرڈر یہاں جمع ہوں گے۔",
+  "prepShareImage": "تصویر بھیجیں",
+  "prepShareText": "متن بھیجیں",
+  "prepNewTag": "نیا",
+  "prepTextTitle": "تیاری کی فہرست · {date}"
 }
