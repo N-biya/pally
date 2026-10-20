@@ -150,6 +150,46 @@ class PaymentRepository
 
   @override
   Future<void> afterWrite(Payment model) => _status.recompute(model.orderId);
+
+  /// Saves [model]; if it moved to another order, that order's payment
+  /// status is recomputed too.
+  @override
+  Future<Payment> upsert(Payment model) => db.transaction(() async {
+    final before = await getById(model.id);
+    final saved = await super.upsert(model);
+    if (before != null && before.orderId != saved.orderId) {
+      await _status.recompute(before.orderId);
+    }
+    return saved;
+  });
+
+  /// One order's live payments, oldest first (PAY-4).
+  Stream<List<Payment>> watchForOrder(String orderId) =>
+      (live()
+            ..where((p) => p.orderId.equals(orderId))
+            ..orderBy([(p) => OrderingTerm.asc(p.paidAt)]))
+          .watch()
+          .map((rows) => [for (final r in rows) r.toDomain()]);
+
+  /// A customer's live payments, newest first (khata, PAY-4).
+  Stream<List<Payment>> watchForCustomer(String customerId) =>
+      (live()
+            ..where((p) => p.customerId.equals(customerId))
+            ..orderBy([(p) => OrderingTerm.desc(p.paidAt)]))
+          .watch()
+          .map((rows) => [for (final r in rows) r.toDomain()]);
+
+  /// Another live payment with the same transaction reference (PAY-3),
+  /// ignoring case and surrounding spaces; null if none or [ref] is blank.
+  Future<Payment?> findByTransactionRef(String ref, {String? excludeId}) async {
+    final key = ref.trim().toLowerCase();
+    if (key.isEmpty) return null;
+    final q = live()
+      ..where((p) => p.transactionRef.trim().lower().equals(key))
+      ..limit(1);
+    if (excludeId != null) q.where((p) => p.id.equals(excludeId).not());
+    return (await q.getSingleOrNull())?.toDomain();
+  }
 }
 
 final orderRepositoryProvider = Provider<OrderRepository>(
