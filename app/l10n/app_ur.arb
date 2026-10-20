@@ -526,5 +526,13 @@
   "dlvMap": "نقشہ",
   "dlvCall": "کال",
   "dlvWhatsApp": "واٹس ایپ",
-  "dlvDelivered": "ڈیلیور ہو گیا"
+  "dlvDelivered": "ڈیلیور ہو گیا",
+  "dlvSheetTitle": "آرڈر #{number} ڈیلیور ہو گیا",
+  "dlvCollectedQ": "{amount} نقد وصول ہوئے؟",
+  "dlvYesFull": "ہاں، پورے",
+  "dlvDifferent": "مختلف رقم",
+  "dlvNotCollected": "وصول نہیں ہوئے",
+  "dlvAmountCollected": "وصول شدہ رقم",
+  "dlvConfirm": "ڈیلیور کریں",
+  "dlvDone": "آرڈر #{number} ڈیلیور ہو گیا"
 }

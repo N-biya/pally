@@ -36,7 +36,8 @@ class DeliveryListScreen extends ConsumerStatefulWidget {
   final DateTime day;
 
   /// "✓ Delivered" for an order (DLV-02); hidden when null.
-  final void Function(BuildContext context, OrderEntry order)? onDelivered;
+  final void Function(BuildContext context, WidgetRef ref, OrderEntry order)?
+  onDelivered;
 
   /// Bottom bar (DLV-03 send to rider), given the day's sections.
   final Widget Function(DateTime day, List<DeliverySection> sections)? footer;
@@ -101,7 +102,7 @@ class _State extends ConsumerState<DeliveryListScreen> {
                       entry: e,
                       onDelivered: widget.onDelivered == null
                           ? null
-                          : () => widget.onDelivered!(context, e),
+                          : () => widget.onDelivered!(context, ref, e),
                     ),
                 ],
               ],

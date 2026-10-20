@@ -950,5 +950,34 @@
   "dlvMap": "Map",
   "dlvCall": "Call",
   "dlvWhatsApp": "WhatsApp",
-  "dlvDelivered": "Delivered"
+  "dlvDelivered": "Delivered",
+  "dlvSheetTitle": "Order #{number} delivered",
+  "@dlvSheetTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "dlvCollectedQ": "Collected {amount} cash?",
+  "@dlvCollectedQ": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dlvYesFull": "Yes, full",
+  "dlvDifferent": "Different amount",
+  "dlvNotCollected": "Not collected",
+  "dlvAmountCollected": "Amount collected",
+  "dlvConfirm": "Mark delivered",
+  "dlvDone": "Order #{number} delivered",
+  "@dlvDone": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }

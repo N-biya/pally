@@ -7,6 +7,7 @@ import 'package:parchi/core/db/db_providers.dart';
 import 'package:parchi/core/domain/pricing.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/models/order.dart';
+import 'package:parchi/core/models/payment.dart';
 import 'package:parchi/features/orders/domain/order_status_flow.dart';
 import 'package:uuid/uuid.dart';
 
@@ -123,6 +124,32 @@ class OrderService {
         return orders.upsert(
           OrderStatusFlow.apply(o, to, now: _now(), reason: reason),
         );
+      });
+
+  /// Delivered from the delivery list (DLV-02): the order becomes
+  /// Delivered and, if [cashPaisa] > 0, a cash payment (final) is recorded,
+  /// both in one transaction.
+  Future<Order> deliver(String orderId, {int cashPaisa = 0}) =>
+      db.transaction(() async {
+        final delivered = await transition(orderId, OrderStatus.delivered);
+        if (cashPaisa > 0) {
+          final now = _now();
+          await payments.upsert(
+            Payment(
+              id: const Uuid().v7(),
+              businessId: businessId,
+              orderId: orderId,
+              customerId: delivered.customerId,
+              amountPaisa: cashPaisa,
+              method: PaymentMethod.cash,
+              kind: PaymentKind.finalPayment,
+              paidAt: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+        }
+        return delivered;
       });
 
   /// Undo for a [transition]: puts back the status and its timestamps from

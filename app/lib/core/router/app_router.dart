@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +25,7 @@ import 'package:parchi/features/catalog/presentation/product_editor_screen.dart'
 import 'package:parchi/features/customers/presentation/customer_detail_screen.dart';
 import 'package:parchi/features/customers/presentation/customer_edit_screen.dart';
 import 'package:parchi/features/customers/presentation/customers_screen.dart';
+import 'package:parchi/features/delivery/presentation/delivered_sheet.dart';
 import 'package:parchi/features/delivery/presentation/delivery_list_screen.dart';
 import 'package:parchi/features/more/presentation/more_screen.dart';
 import 'package:parchi/features/onboarding/presentation/ai_privacy_screen.dart';
@@ -126,6 +129,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'delivery/:date',
                     builder: (_, state) => DeliveryListScreen(
                       day: _dayParam(state.pathParameters['date']),
+                      onDelivered: (context, ref, order) =>
+                          unawaited(markDelivered(context, ref, order)),
                     ),
                   ),
                 ],
