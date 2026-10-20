@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/router/app_shell.dart';
 import 'package:parchi/core/router/placeholder_screen.dart';
 import 'package:parchi/core/router/routes.dart';
@@ -32,6 +33,7 @@ import 'package:parchi/features/orders/presentation/order_form_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_calendar_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_screen.dart';
 import 'package:parchi/features/payments/presentation/record_payment_screen.dart';
+import 'package:parchi/features/prep/presentation/prep_list_screen.dart';
 import 'package:parchi/features/settings/presentation/sync_settings_screen.dart';
 import 'package:parchi/features/today/presentation/today_screen.dart';
 
@@ -106,7 +108,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: Routes.today,
                 builder: (_, _) => const TodayScreen(),
-                routes: [_route('prep/:date'), _route('delivery/:date')],
+                routes: [
+                  GoRoute(
+                    path: 'prep/:date',
+                    builder: (_, state) => PrepListScreen(
+                      day: _dayParam(state.pathParameters['date']),
+                    ),
+                  ),
+                  _route('delivery/:date'),
+                ],
               ),
             ],
           ),
@@ -264,3 +274,12 @@ GoRoute _route(
 
 Widget _placeholder(List<PlaceholderLink> links) =>
     PlaceholderScreen(links: links);
+
+/// `YYYY-MM-DD` route parameter → Karachi day as UTC midnight; today if bad.
+DateTime _dayParam(String? raw) {
+  final p = raw?.split('-').map(int.tryParse).toList();
+  if (p != null && p.length == 3 && p.every((x) => x != null)) {
+    return DateTime.utc(p[0]!, p[1]!, p[2]!);
+  }
+  return karachiDay(DateTime.now());
+}

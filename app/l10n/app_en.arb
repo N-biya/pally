@@ -914,5 +914,20 @@
         "type": "String"
       }
     }
-  }
+  },
+  "prepTitle": "Prep list",
+  "prepGroupByTime": "Group by time",
+  "prepIncludeNew": "Include new orders",
+  "prepEmpty": "Nothing to prepare for this day.",
+  "prepAnyTime": "Any time",
+  "prepShare": "Share list",
+  "prepTick": "Mark {item} as prepared",
+  "@prepTick": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "prepEmptyBody": "Confirmed orders for this day add up here."
 }

@@ -504,5 +504,13 @@
   "khataOrderLine": "#{number} · {date}",
   "khataRecord": "ادائیگی درج کریں",
   "khataRemind": "ادائیگی کی یاد دہانی بھیجیں",
-  "khataReminderText": "السلام علیکم {name}، یاد دہانی: آرڈر {orders} کے {amount} ابھی باقی ہیں۔ شکریہ!"
+  "khataReminderText": "السلام علیکم {name}، یاد دہانی: آرڈر {orders} کے {amount} ابھی باقی ہیں۔ شکریہ!",
+  "prepTitle": "تیاری کی فہرست",
+  "prepGroupByTime": "وقت کے حساب سے",
+  "prepIncludeNew": "نئے آرڈر بھی",
+  "prepEmpty": "اس دن تیار کرنے کو کچھ نہیں۔",
+  "prepAnyTime": "کسی بھی وقت",
+  "prepShare": "فہرست بھیجیں",
+  "prepTick": "{item} تیار ہو گیا",
+  "prepEmptyBody": "اس دن کے کنفرم آرڈر یہاں جمع ہوں گے۔"
 }
