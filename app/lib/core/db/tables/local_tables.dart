@@ -18,6 +18,10 @@ class Outbox extends Table {
 
   /// Backoff: not retried before this time (null = now).
   DateTimeColumn get nextAttemptAt => dateTime().nullable()();
+
+  /// Rejected by the server (validation, RLS): kept for Settings → Sync,
+  /// skipped by push until retried by hand (SYNC-01).
+  BoolColumn get failed => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
 }
 

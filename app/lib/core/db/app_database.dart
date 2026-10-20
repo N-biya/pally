@@ -35,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   /// Synced tables in pull/dependency order (ARCH §5).
   static const syncedTables = [
@@ -56,6 +56,8 @@ class AppDatabase extends _$AppDatabase {
   _steps = {
     // v2 (CAP-05): where a capture draft came from.
     1: (m, db) => m.addColumn(db.captureDrafts, db.captureDrafts.source),
+    // v3 (SYNC-01): server-rejected outbox entries.
+    2: (m, db) => m.addColumn(db.outbox, db.outbox.failed),
   };
 
   @override

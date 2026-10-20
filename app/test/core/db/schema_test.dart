@@ -20,10 +20,10 @@ void main() {
           .map((r) => r.read<String>('name'))
           .toSet();
 
-  test('schema version 2', () async {
-    expect(db.schemaVersion, 2);
+  test('schema version 3', () async {
+    expect(db.schemaVersion, 3);
     final v = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(v.read<int>('user_version'), 2);
+    expect(v.read<int>('user_version'), 3);
   });
 
   test('v1 → v2 adds capture_drafts.source, keeping old drafts', () async {
@@ -35,6 +35,12 @@ void main() {
             'input_type TEXT NOT NULL, text TEXT, audio_path TEXT, '
             "image_path TEXT, status TEXT NOT NULL DEFAULT 'queued', "
             'parse_result_json TEXT, error TEXT, created_at TEXT NOT NULL)',
+          )
+          ..execute(
+            'CREATE TABLE outbox (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+            'table_name TEXT NOT NULL, row_id TEXT NOT NULL, op TEXT NOT NULL, '
+            'payload_json TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, '
+            'last_error TEXT, next_attempt_at TEXT, created_at TEXT NOT NULL)',
           )
           ..execute(
             'INSERT INTO capture_drafts (id, input_type, text, created_at) '
@@ -91,6 +97,29 @@ void main() {
         .insert(c.copyWith(id: 'c5', phone: null).toRow());
   });
 
+  test('v2 → v3 adds outbox.failed, keeping pending entries', () async {
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute(
+            'CREATE TABLE outbox (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+            'table_name TEXT NOT NULL, row_id TEXT NOT NULL, op TEXT NOT NULL, '
+            'payload_json TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, '
+            'last_error TEXT, next_attempt_at TEXT, created_at TEXT NOT NULL)',
+          )
+          ..execute(
+            'INSERT INTO outbox (table_name, row_id, op, payload_json, created_at) '
+            "VALUES ('orders', 'o1', 'upsert', '{}', '2026-10-20T00:00:00.000Z')",
+          )
+          ..execute('PRAGMA user_version = 2'),
+      ),
+    );
+    addTearDown(old.close);
+    final row = await old.select(old.outbox).getSingle();
+    expect(row.rowId, 'o1');
+    expect(row.failed, isFalse);
+  });
+
   test('upgrading with no registered step fails loudly', () async {
     final future = _FutureDatabase();
     addTearDown(future.close);
@@ -101,17 +130,17 @@ void main() {
   });
 }
 
-/// A pretend v2 file opened by a v3 app with no v2→v3 step registered.
+/// A pretend v3 file opened by a v4 app with no v3→v4 step registered.
 class _FutureDatabase extends AppDatabase {
   _FutureDatabase()
     : super(
         NativeDatabase.memory(
           setup: (raw) {
-            raw.execute('PRAGMA user_version = 2');
+            raw.execute('PRAGMA user_version = 3');
           },
         ),
       );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 }
