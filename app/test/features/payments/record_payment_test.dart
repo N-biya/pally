@@ -41,7 +41,7 @@ class _FakeOrders extends OrderRepository {
       minimalOrder().copyWith(id: id, orderNumber: 1011);
 }
 
-final order = minimalOrder().copyWith(
+final Order order = minimalOrder().copyWith(
   id: 'o1',
   orderNumber: 1024,
   customerId: 'c1',
