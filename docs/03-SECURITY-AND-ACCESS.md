@@ -179,6 +179,10 @@ create policy "members upload proofs" on storage.objects for insert to authentic
   with check (bucket_id = 'payment-proofs' and is_member(((storage.foldername(name))[1])::uuid));
 create policy "members replace proofs" on storage.objects for update to authenticated
   using (bucket_id = 'payment-proofs' and is_member(((storage.foldername(name))[1])::uuid));
+-- SYNC-04: deleting a payment deletes its image (retention, §9). No new
+-- power: members can already replace a proof.
+create policy "members delete proofs" on storage.objects for delete to authenticated
+  using (bucket_id = 'payment-proofs' and is_member(((storage.foldername(name))[1])::uuid));
 ```
 - Display via **signed URLs** (60 s expiry) or download to the encrypted local cache; never public URLs.
 - EXIF metadata stripped during compression (`flutter_image_compress` with `keepExif: false`).

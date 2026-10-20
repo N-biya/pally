@@ -246,6 +246,18 @@ select rls_test.must_fail($$insert into storage.objects (bucket_id, name)
 select rls_test.act_as(user_b) from rls_test.ids;
 select rls_test.must_count($$select count(*) from storage.objects where bucket_id = 'payment-proofs'$$, 0,
   'B cannot see A''s proof');
+-- Deletes (SYNC-04): B's delete matches nothing of A's; A can delete its own.
+select set_config('storage.allow_delete_query', 'true', true);
+delete from storage.objects where bucket_id = 'payment-proofs';
+select rls_test.act_as(user_a) from rls_test.ids;
+select rls_test.must_count($$select count(*) from storage.objects where bucket_id = 'payment-proofs'$$, 1,
+  'B could not delete A''s proof');
+delete from storage.objects where bucket_id = 'payment-proofs';
+select rls_test.must_count($$select count(*) from storage.objects where bucket_id = 'payment-proofs'$$, 0,
+  'A deletes own proof');
+insert into storage.objects (bucket_id, name)
+  select 'payment-proofs', biz_a || '/a0000000-0000-4000-8000-000000000701.jpg' from rls_test.ids;
+select rls_test.act_as(user_b) from rls_test.ids;
 select rls_test.act_as(null);
 select rls_test.must_count($$select count(*) from storage.objects where bucket_id = 'payment-proofs'$$, 0,
   'anon lists proofs');

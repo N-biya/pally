@@ -152,7 +152,7 @@ class SupabaseSyncRemote implements SyncRemote {
 
   @override
   Future<String> proofUrl(String key) =>
-      _guard(() => _client.storage.from(_proofs).createSignedUrl(key, 3600));
+      _guard(() => _client.storage.from(_proofs).createSignedUrl(key, 60));
 
   @override
   Future<void> refreshSession() => _guard(() => _client.auth.refreshSession());
@@ -162,7 +162,8 @@ final syncRemoteProvider = Provider<SyncRemote>(
   (ref) => SupabaseSyncRemote(Supabase.instance.client),
 );
 
-/// A viewing link for an uploaded payment proof (SYNC-04); fails offline.
+/// A 60-second viewing link for an uploaded payment proof (SYNC-04,
+/// SEC §4); fails offline.
 final FutureProviderFamily<String, String> proofUrlProvider = FutureProvider
     .autoDispose
     .family(
