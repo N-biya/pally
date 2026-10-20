@@ -83,11 +83,14 @@ class MoneyPanel extends StatelessWidget {
           if (payments.isEmpty)
             Text(l10n.orderNoPayments, style: context.type.bodyM),
           for (final p in payments)
-            line(
-              '${p.kind == PaymentKind.refund ? '${l10n.orderRefund} · ' : ''}'
-              '${p.method.label(l10n)} · ${formatDate(p.paidAt, l10n.localeName)}',
-              MoneyText(
-                p.kind == PaymentKind.refund ? -p.amountPaisa : p.amountPaisa,
+            InkWell(
+              onTap: () => unawaited(context.push(Routes.payment(p.id))),
+              child: line(
+                '${p.kind == PaymentKind.refund ? '${l10n.orderRefund} · ' : ''}'
+                '${p.method.label(l10n)} · ${formatDate(p.paidAt, l10n.localeName)}',
+                MoneyText(
+                  p.kind == PaymentKind.refund ? -p.amountPaisa : p.amountPaisa,
+                ),
               ),
             ),
           const SizedBox(height: AppSpace.s8),

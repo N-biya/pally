@@ -790,5 +790,64 @@
   "syncTableOrderItem": "Order item",
   "syncTablePayment": "Payment",
   "syncTableTemplate": "Message template",
-  "syncTableMessage": "Message history"
+  "syncTableMessage": "Message history",
+  "payTitle": "Record payment",
+  "payEditTitle": "Edit payment",
+  "payForOrder": "Order #{number}",
+  "@payForOrder": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "payAmount": "Amount",
+  "payFullDue": "Full due ({amount})",
+  "@payFullDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payHalf": "Half ({amount})",
+  "@payHalf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payAmountRequired": "Enter the amount received.",
+  "payMethod": "Method",
+  "payKind": "Type",
+  "payKindAdvance": "Advance",
+  "payKindPartial": "Partial",
+  "payKindFinal": "Final",
+  "payKindRefund": "Refund",
+  "payWhen": "Date and time",
+  "payTransactionId": "Transaction ID (optional)",
+  "payNote": "Note (optional)",
+  "paySave": "Save payment",
+  "paySaved": "Payment saved",
+  "payDeleted": "Payment deleted",
+  "payDeleteTitle": "Delete this payment?",
+  "payDeleteBody": "The order's balance will go back up.",
+  "payDuplicateTitle": "Transaction ID already used",
+  "payDuplicateBody": "This transaction ID was already used for order #{number} ({amount}, {date}). Save anyway?",
+  "@payDuplicateBody": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paySaveAnyway": "Save anyway",
+  "payNotFound": "This order or payment no longer exists."
 }

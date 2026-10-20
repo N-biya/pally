@@ -24,6 +24,7 @@ class ParchiInput extends StatelessWidget {
     this.forceLtr = false,
     this.obscureText = false,
     this.autofillHints,
+    this.style,
   });
 
   final String label;
@@ -48,6 +49,9 @@ class ParchiInput extends StatelessWidget {
   final bool obscureText;
   final Iterable<String>? autofillHints;
 
+  /// Text style override (e.g. `numL` for a payment amount).
+  final TextStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -65,7 +69,7 @@ class ParchiInput extends StatelessWidget {
       maxLines: obscureText ? 1 : maxLines,
       obscureText: obscureText,
       autofillHints: autofillHints,
-      style: type.bodyL,
+      style: style ?? type.bodyL,
       textDirection: forceLtr ? TextDirection.ltr : null,
       decoration: InputDecoration(
         isDense: true,

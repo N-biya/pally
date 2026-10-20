@@ -31,6 +31,7 @@ import 'package:parchi/features/orders/presentation/order_detail_screen.dart';
 import 'package:parchi/features/orders/presentation/order_form_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_calendar_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_screen.dart';
+import 'package:parchi/features/payments/presentation/record_payment_screen.dart';
 import 'package:parchi/features/settings/presentation/sync_settings_screen.dart';
 import 'package:parchi/features/today/presentation/today_screen.dart';
 
@@ -194,8 +195,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             ReviewScreen(draftId: state.pathParameters['draftId']!),
       ),
-      _route(Routes.newPaymentPath),
-      _route('/payments/:id'),
+      GoRoute(
+        path: Routes.newPaymentPath,
+        builder: (_, state) => RecordPaymentScreen(
+          orderId: state.uri.queryParameters['orderId'],
+        ),
+      ),
+      GoRoute(
+        path: '/payments/:id',
+        builder: (_, state) =>
+            RecordPaymentScreen(paymentId: state.pathParameters['id']),
+      ),
       GoRoute(
         path: Routes.catalog,
         builder: (_, _) => const CatalogScreen(),
