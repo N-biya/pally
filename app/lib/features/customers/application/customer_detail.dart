@@ -4,6 +4,7 @@ import 'package:parchi/core/data/customer_repository.dart';
 import 'package:parchi/core/data/order_repositories.dart';
 import 'package:parchi/core/domain/pricing.dart';
 import 'package:parchi/core/models/customer.dart';
+import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/features/customers/data/customer_summaries.dart';
 import 'package:parchi/features/orders/presentation/slip_mapping.dart';
 
@@ -44,13 +45,32 @@ final StreamProviderFamily<List<OrderView>, String> customerOrdersProvider =
           );
     });
 
-/// Khata panel figures (FE §5.14).
-typedef Khata = ({int outstandingPaisa, int lifetimePaidPaisa, int orderCount});
+/// Khata panel figures (FE §5.14) and the orders still owing (PAY-05).
+typedef Khata = ({
+  int outstandingPaisa,
+  int lifetimePaidPaisa,
+  int orderCount,
+  List<OrderView> open,
+});
+
+/// Balance still owed on [v].
+int dueOn(OrderView v) =>
+    balance(totalPaisa: v.order.totalPaisa, paidPaisa: v.paidPaisa);
 
 Khata khataFrom(CustomerSummary? s, List<OrderView> orders) => (
   outstandingPaisa: s?.outstandingPaisa ?? 0,
   lifetimePaidPaisa: orders.fold(0, (sum, v) => sum + v.paidPaisa),
   orderCount: s?.orderCount ?? 0,
+  // Oldest first: the longest-owed balance is the one to chase.
+  open:
+      [
+        for (final v in orders)
+          if (v.order.status != OrderStatus.cancelled && dueOn(v) > 0) v,
+      ]..sort(
+        (a, b) => (a.order.deliveryDate ?? a.order.createdAt).compareTo(
+          b.order.deliveryDate ?? b.order.createdAt,
+        ),
+      ),
 );
 
 final ProviderFamily<CustomerSummary?, String> customerSummaryProvider =

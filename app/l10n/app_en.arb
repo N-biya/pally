@@ -886,5 +886,33 @@
         "type": "String"
       }
     }
+  },
+  "khataOpenOrders": "Still owed",
+  "khataOrderLine": "#{number} · {date}",
+  "@khataOrderLine": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khataRecord": "Record payment",
+  "khataRemind": "Send payment reminder",
+  "khataReminderText": "Assalam o alaikum {name}, a gentle reminder: {amount} is still due for order {orders}. Thank you!",
+  "@khataReminderText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "orders": {
+        "type": "String"
+      }
+    }
   }
 }

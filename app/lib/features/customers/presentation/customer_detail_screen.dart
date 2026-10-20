@@ -100,7 +100,17 @@ class _Detail extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpace.s16),
           ],
-          KhataPanel(khata: khata),
+          KhataPanel(
+            khata: khata,
+            onRemind: c.phone == null
+                ? null
+                : () => unawaited(
+                    launcher.whatsApp(
+                      c.phone!,
+                      text: khataReminder(l10n, name: c.name, khata: khata),
+                    ),
+                  ),
+          ),
           const SizedBox(height: AppSpace.s16),
           ParchiButton(
             label: l10n.newOrderFor(c.name),

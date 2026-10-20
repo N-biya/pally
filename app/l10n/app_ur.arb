@@ -499,5 +499,10 @@
   "payWhichOrder": "یہ کس آرڈر کی ادائیگی ہے؟",
   "payWhichOrderHint": "غیر ادا شدہ آرڈر، بہترین میچ پہلے۔",
   "payNoUnpaid": "کوئی غیر ادا شدہ آرڈر نہیں۔ پہلے آرڈر بنائیں، پھر ادائیگی درج کریں۔",
-  "payOrderDue": "#{number} · بقایا {amount}"
+  "payOrderDue": "#{number} · بقایا {amount}",
+  "khataOpenOrders": "باقی رقم",
+  "khataOrderLine": "#{number} · {date}",
+  "khataRecord": "ادائیگی درج کریں",
+  "khataRemind": "ادائیگی کی یاد دہانی بھیجیں",
+  "khataReminderText": "السلام علیکم {name}، یاد دہانی: آرڈر {orders} کے {amount} ابھی باقی ہیں۔ شکریہ!"
 }

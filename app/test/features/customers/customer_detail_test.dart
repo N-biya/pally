@@ -144,7 +144,12 @@ void main() {
       await pumpRouted(
         tester,
         const CustomerDetailScreen(customerId: 'c1'),
-        stubs: [Routes.newOrder, Routes.editCustomer('c1'), Routes.order('o1')],
+        stubs: [
+          Routes.newOrder,
+          Routes.editCustomer('c1'),
+          Routes.order('o1'),
+          Routes.newPaymentPath,
+        ],
         overrides: [
           ...await appOverrides(),
           customerProvider('c1').overrideWithValue(AsyncData(sana)),
@@ -201,6 +206,20 @@ void main() {
       await tester.tap(find.byTooltip('Open in Maps'));
       expect(opened.map((u) => u.scheme), ['tel', 'https', 'https']);
       expect(opened[1].host, 'wa.me');
+    });
+
+    testWidgets('khata lists what is owed: record payment, remind', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.text('Still owed'), findsOneWidget);
+      await tester.tap(find.text('Send payment reminder'));
+      final text = opened.single.queryParameters['text']!;
+      expect(text, contains('Rs 2,800'));
+      expect(text, contains('#'));
+      await tester.tap(find.text('Record payment'));
+      await tester.pumpAndSettle();
+      expect(find.text('stub:/payments/new?orderId=o1'), findsOneWidget);
     });
 
     testWidgets('"New order for Sana" carries the customer', (tester) async {
