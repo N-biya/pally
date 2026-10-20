@@ -408,8 +408,8 @@ Per-business incrementing integer, assigned on the device as `max(order_number) 
 4. Success → delete outbox entries. Failure → increment `attempts`, exponential backoff (5 s, 30 s, 2 min, 10 min, 1 h max). Validation errors (4xx except 401/408/429) are marked failed and surfaced in Settings → Sync. Push goes strictly in outbox order (same-table runs; several edits of a row send only the latest) and stops at the first entry still backing off, since later rows may depend on it. A rejected batch is retried row by row so only bad rows get `outbox.failed = true`; `last_error` keeps only the Postgres/HTTP code, never the server message (it can quote row values). 401 → one session refresh, then retry.
 
 ### Pull
-1. For each table in dependency order (`businesses → products → product_variants → customers → customer_addresses → orders → order_items → payments → message_templates → message_log`), select rows where `server_updated_at > last_pulled_at` ordered by `server_updated_at`, page size 500.
-2. Upsert locally only if `remote.updated_at >= local.updated_at` **and** the row has no pending outbox entry (local unsynced edits win until pushed).
+1. For each table in dependency order (`businesses → products → product_variants → customers → customer_addresses → orders → order_items → payments → message_templates → message_log`), select rows where `server_updated_at >= last_pulled_at` ordered by `server_updated_at`, page size 500. Inclusive, because one upsert batch shares a `server_updated_at`: a row re-read at a page boundary is skipped (same `server_updated_at` as the local copy), whereas `>` could lose rows.
+2. Upsert locally only if `remote.updated_at >= local.updated_at` **and** the row has no pending outbox entry (local unsynced edits win until pushed). Local-only columns survive (product `image_path`, the order `payment_status` cache, which is recomputed for orders whose order or payments were pulled).
 3. Save the max `server_updated_at` seen as the new cursor.
 
 ### Triggers

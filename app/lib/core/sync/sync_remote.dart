@@ -38,7 +38,7 @@ abstract interface class SyncRemote {
   /// row, so re-sending is safe. Throws [SyncFailure].
   Future<void> upsert(String table, List<WireRow> rows);
 
-  /// Rows changed after [since] (exclusive) by `server_updated_at`, oldest
+  /// Rows changed at or after [since] by `server_updated_at`, oldest
   /// first. Throws [SyncFailure].
   Future<List<WireRow>> changedSince(
     String table, {
@@ -113,7 +113,7 @@ class SupabaseSyncRemote implements SyncRemote {
   }) => _guard(() async {
     var q = _client.from(table).select();
     if (since != null) {
-      q = q.gt('server_updated_at', since.toUtc().toIso8601String());
+      q = q.gte('server_updated_at', since.toUtc().toIso8601String());
     }
     final rows = await q.order('server_updated_at').limit(limit);
     return [for (final r in rows) Map<String, Object?>.from(r)];

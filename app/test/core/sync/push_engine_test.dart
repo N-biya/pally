@@ -1,77 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parchi/core/db/app_database.dart';
 import 'package:parchi/core/db/database_opener.dart';
-import 'package:parchi/core/db/mappers/wire_base.dart';
 import 'package:parchi/core/db/outbox_dao.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/sync/push_engine.dart';
 import 'package:parchi/core/sync/sync_remote.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
-/// A server that stores rows per table and fails on cue.
-class FakeRemote implements SyncRemote {
-  final rows = <String, Map<String, WireRow>>{};
-  final calls = <String>[];
-
-  /// Next upsert outcomes (null = succeed); consumed in order.
-  final failures = <SyncFailure?>[];
-
-  /// Row ids the server always rejects.
-  final rejectIds = <String>{};
-  int refreshes = 0;
-  bool refreshFails = false;
-
-  @override
-  Future<void> upsert(String table, List<WireRow> batch) async {
-    calls.add('$table:${batch.map((r) => r['id']).join(',')}');
-    if (failures.isNotEmpty) {
-      final f = failures.removeAt(0);
-      if (f != null) throw f;
-    }
-    if (batch.any((r) => rejectIds.contains(r['id']))) {
-      throw const SyncFailure(SyncFailureKind.rejected, '23503');
-    }
-    final t = rows[table] ??= {};
-    for (final r in batch) {
-      final old = t[r['id']! as String];
-      // lww_guard: older writes are ignored.
-      if (old == null ||
-          (r['updated_at']! as String).compareTo(
-                old['updated_at']! as String,
-              ) >=
-              0) {
-        t[r['id']! as String] = r;
-      }
-    }
-  }
-
-  @override
-  Future<List<WireRow>> changedSince(
-    String table, {
-    required DateTime? since,
-    required int limit,
-  }) async => const [];
-
-  @override
-  Future<void> refreshSession() async {
-    refreshes++;
-    if (refreshFails) {
-      throw const SyncFailure(SyncFailureKind.auth, '401');
-    }
-  }
-}
+import '../../helpers/fake_sync_remote.dart';
 
 void main() {
   late AppDatabase db;
   late OutboxDao outbox;
-  late FakeRemote remote;
+  late FakeSyncRemote remote;
   late DateTime now;
   late PushEngine engine;
 
   setUp(() {
     db = inMemoryDatabase();
     outbox = OutboxDao(db);
-    remote = FakeRemote();
+    remote = FakeSyncRemote();
     now = DateTime.utc(2026, 10, 20, 9);
     engine = PushEngine(db: db, remote: remote, clock: () => now);
   });
