@@ -55,7 +55,9 @@ extension PaymentMapper on Payment {
     'kind': kind.dbValue,
     'transaction_ref': transactionRef,
     'paid_at': timestampToWire(paidAt),
-    'proof_path': proofPath,
+    // A device path means "not uploaded yet": the server only ever
+    // gets storage keys (SYNC-04).
+    'proof_path': isLocalProofPath(proofPath) ? null : proofPath,
     'ocr_text': ocrText,
     'note': note,
   };

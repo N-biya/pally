@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/data/current_business.dart';
 import 'package:parchi/core/db/app_database.dart';
 import 'package:parchi/core/db/db_providers.dart';
+import 'package:parchi/core/db/full_row.dart';
 import 'package:parchi/core/db/mappers/business_mappers.dart';
 import 'package:parchi/core/models/business.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -45,8 +46,9 @@ class BusinessRepository {
   }
 
   /// Stores a server-authoritative row (RPC result or pull).
-  Future<void> saveFromServer(Business business) =>
-      _db.into(_db.businesses).insertOnConflictUpdate(business.toRow());
+  Future<void> saveFromServer(Business business) => _db
+      .into(_db.businesses)
+      .insertOnConflictUpdate(fullRow(business.toRow()));
 }
 
 final businessRepositoryProvider = Provider<BusinessRepository>(

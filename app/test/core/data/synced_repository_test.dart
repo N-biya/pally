@@ -61,6 +61,13 @@ void main() {
     expect(await repo.outbox.pending(), hasLength(2));
   });
 
+  test('clearing a field sticks (nulls are written, not skipped)', () async {
+    await repo.upsert(customer('c1').copyWith(notes: 'Gate code 12'));
+    final c = (await repo.getById('c1'))!;
+    await repo.upsert(c.copyWith(notes: null));
+    expect((await repo.getById('c1'))!.notes, isNull);
+  });
+
   test('row and outbox are written atomically', () async {
     // Make the outbox insert fail: the row write must roll back too.
     await db.customStatement('''

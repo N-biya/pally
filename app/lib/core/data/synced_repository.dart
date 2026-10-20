@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:parchi/core/db/app_database.dart';
+import 'package:parchi/core/db/full_row.dart';
 import 'package:parchi/core/db/outbox_dao.dart';
 import 'package:parchi/core/db/tables/synced_tables.dart';
 import 'package:parchi/core/models/enums.dart';
@@ -89,7 +90,7 @@ abstract class SyncedRepository<
         updatedAt: now(),
         deletedAt: model.deletedAt,
       );
-      await db.into(table).insertOnConflictUpdate(toRow(stamped));
+      await db.into(table).insertOnConflictUpdate(fullRow(toRow(stamped)));
       await outbox.add(
         table: tableName,
         rowId: stamped.id,

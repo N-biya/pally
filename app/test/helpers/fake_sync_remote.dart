@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:parchi/core/db/mappers/wire_base.dart';
 import 'package:parchi/core/sync/sync_remote.dart';
 
@@ -67,6 +69,31 @@ class FakeSyncRemote implements SyncRemote {
           ..sort((a, b) => at(a).compareTo(at(b)));
     return all.take(limit).toList();
   }
+
+  /// Storage: uploaded proofs by key.
+  final proofs = <String, Uint8List>{};
+  final deletedProofs = <String>[];
+
+  /// Next proof upload fails with this, once.
+  SyncFailure? proofFailure;
+
+  @override
+  Future<void> uploadProof(String key, Uint8List jpeg) async {
+    if (proofFailure case final f?) {
+      proofFailure = null;
+      throw f;
+    }
+    proofs[key] = jpeg;
+  }
+
+  @override
+  Future<void> deleteProof(String key) async {
+    deletedProofs.add(key);
+    proofs.remove(key);
+  }
+
+  @override
+  Future<String> proofUrl(String key) async => 'https://signed.example/$key';
 
   @override
   Future<void> refreshSession() async {

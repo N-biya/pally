@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:parchi/core/data/order_repositories.dart';
 import 'package:parchi/core/db/app_database.dart';
+import 'package:parchi/core/db/full_row.dart';
 import 'package:parchi/core/db/mappers/business_mappers.dart';
 import 'package:parchi/core/db/mappers/catalog_mappers.dart';
 import 'package:parchi/core/db/mappers/customer_mappers.dart';
@@ -9,6 +10,7 @@ import 'package:parchi/core/db/mappers/payment_messaging_mappers.dart';
 import 'package:parchi/core/db/mappers/wire_base.dart';
 import 'package:parchi/core/db/outbox_dao.dart';
 import 'package:parchi/core/models/enums.dart';
+import 'package:parchi/core/models/payment.dart';
 import 'package:parchi/core/sync/sync_remote.dart';
 
 /// Rows per pull request (ARCH §5).
@@ -112,29 +114,50 @@ class PullEngine {
     return true;
   }
 
+  /// The local row for [j], every column written (see [fullRow]).
   Insertable<Object?> _toRow(String table, WireRow j, QueryRow? local) =>
       switch (table) {
-        'businesses' => businessFromWire(j).toRow(),
-        'products' => productFromWire(
-          j,
-          localImagePath: local?.readNullable<String>('image_path'),
-        ).toRow(),
-        'product_variants' => productVariantFromWire(j).toRow(),
-        'customers' => customerFromWire(j).toRow(),
-        'customer_addresses' => customerAddressFromWire(j).toRow(),
-        'orders' => orderFromWire(
-          j,
-          paymentStatus: switch (local?.readNullable<String>(
-            'payment_status',
-          )) {
-            final String s => dbEnumFrom(PaymentStatus.values, s),
-            null => PaymentStatus.unpaid,
-          },
-        ).toRow(),
-        'order_items' => orderItemFromWire(j).toRow(),
-        'payments' => paymentFromWire(j).toRow(),
-        'message_templates' => messageTemplateFromWire(j).toRow(),
-        'message_log' => messageLogFromWire(j).toRow(),
+        'businesses' => fullRow<BusinessRow>(businessFromWire(j).toRow()),
+        'products' => fullRow<ProductRow>(
+          productFromWire(
+            j,
+            localImagePath: local?.readNullable<String>('image_path'),
+          ).toRow(),
+        ),
+        'product_variants' => fullRow<ProductVariantRow>(
+          productVariantFromWire(j).toRow(),
+        ),
+        'customers' => fullRow<CustomerRow>(customerFromWire(j).toRow()),
+        'customer_addresses' => fullRow<CustomerAddressRow>(
+          customerAddressFromWire(j).toRow(),
+        ),
+        'orders' => fullRow<OrderRow>(
+          orderFromWire(
+            j,
+            paymentStatus: switch (local?.readNullable<String>(
+              'payment_status',
+            )) {
+              final String s => dbEnumFrom(PaymentStatus.values, s),
+              null => PaymentStatus.unpaid,
+            },
+          ).toRow(),
+        ),
+        'order_items' => fullRow<OrderItemRow>(orderItemFromWire(j).toRow()),
+        'payments' => fullRow<PaymentRow>(
+          switch (paymentFromWire(j)) {
+            final p when p.proofPath == null => p.copyWith(
+              proofPath: switch (local?.readNullable<String>('proof_path')) {
+                final String path when isLocalProofPath(path) => path,
+                _ => null,
+              },
+            ),
+            final p => p,
+          }.toRow(),
+        ),
+        'message_templates' => fullRow<MessageTemplateRow>(
+          messageTemplateFromWire(j).toRow(),
+        ),
+        'message_log' => fullRow<MessageLogRow>(messageLogFromWire(j).toRow()),
         _ => throw ArgumentError.value(table, 'table', 'not synced'),
       };
 

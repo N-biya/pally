@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/l10n.dart';
+import 'package:parchi/core/sync/sync_remote.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_money_panel.dart'
@@ -121,6 +122,11 @@ class _PaymentProofSectionState extends ConsumerState<PaymentProofSection> {
     if (r.transactionRef case final t?) l10n.payTid(t.value),
   ].join(' · ');
 
+  static Widget _placeholder(AppTokens t) => ColoredBox(
+    color: t.paperSunken,
+    child: Icon(PhosphorIconsRegular.receipt, color: t.inkMuted),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -155,13 +161,14 @@ class _PaymentProofSectionState extends ConsumerState<PaymentProofSection> {
             dimension: 64,
             child: local
                 ? Image.file(File(path), fit: BoxFit.cover)
-                : ColoredBox(
-                    color: t.paperSunken,
-                    child: Icon(
-                      PhosphorIconsRegular.receipt,
-                      color: t.inkMuted,
+                : switch (ref.watch(proofUrlProvider(path))) {
+                    AsyncData(value: final url) => Image.network(
+                      url,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => _placeholder(t),
                     ),
-                  ),
+                    _ => _placeholder(t),
+                  },
           ),
         ),
         const SizedBox(width: AppSpace.s12),

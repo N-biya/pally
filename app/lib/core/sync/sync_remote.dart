@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:http/http.dart' as http;
 import 'package:parchi/core/db/mappers/wire_base.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -48,6 +50,15 @@ abstract interface class SyncRemote {
 
   /// Refreshes the auth session; throws [SyncFailure] if that fails.
   Future<void> refreshSession();
+
+  /// Uploads a payment proof JPEG to `payment-proofs/[key]` (replacing).
+  Future<void> uploadProof(String key, Uint8List jpeg);
+
+  /// Deletes a payment proof (its payment was deleted, SEC §9).
+  Future<void> deleteProof(String key);
+
+  /// A short-lived link for viewing a proof on another phone.
+  Future<String> proofUrl(String key);
 }
 
 /// Sorts any error from a remote call into a [SyncFailure].
@@ -119,6 +130,30 @@ class SupabaseSyncRemote implements SyncRemote {
     return [for (final r in rows) Map<String, Object?>.from(r)];
   });
 
+  static const _proofs = 'payment-proofs';
+
+  @override
+  Future<void> uploadProof(String key, Uint8List jpeg) => _guard(
+    () => _client.storage
+        .from(_proofs)
+        .uploadBinary(
+          key,
+          jpeg,
+          fileOptions: const FileOptions(
+            contentType: 'image/jpeg',
+            upsert: true,
+          ),
+        ),
+  );
+
+  @override
+  Future<void> deleteProof(String key) =>
+      _guard(() => _client.storage.from(_proofs).remove([key]));
+
+  @override
+  Future<String> proofUrl(String key) =>
+      _guard(() => _client.storage.from(_proofs).createSignedUrl(key, 3600));
+
   @override
   Future<void> refreshSession() => _guard(() => _client.auth.refreshSession());
 }
@@ -126,3 +161,10 @@ class SupabaseSyncRemote implements SyncRemote {
 final syncRemoteProvider = Provider<SyncRemote>(
   (ref) => SupabaseSyncRemote(Supabase.instance.client),
 );
+
+/// A viewing link for an uploaded payment proof (SYNC-04); fails offline.
+final FutureProviderFamily<String, String> proofUrlProvider = FutureProvider
+    .autoDispose
+    .family(
+      (ref, key) => ref.watch(syncRemoteProvider).proofUrl(key),
+    );

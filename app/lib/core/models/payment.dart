@@ -4,6 +4,12 @@ import 'package:parchi/core/models/synced_model.dart';
 
 part 'payment.freezed.dart';
 
+/// Whether a payment's proof is still a file on this phone (not yet
+/// uploaded); uploaded proofs hold the relative storage key
+/// `{business_id}/{payment_id}.jpg` (SYNC-04).
+bool isLocalProofPath(String? path) =>
+    path != null && (path.startsWith('/') || path.contains(':'));
+
 @freezed
 abstract class Payment with _$Payment implements SyncedModel {
   const factory Payment({
