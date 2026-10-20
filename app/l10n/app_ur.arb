@@ -516,5 +516,15 @@
   "prepShareImage": "تصویر بھیجیں",
   "prepShareText": "متن بھیجیں",
   "prepNewTag": "نیا",
-  "prepTextTitle": "تیاری کی فہرست · {date}"
+  "prepTextTitle": "تیاری کی فہرست · {date}",
+  "dlvTitle": "ڈیلیوری کی فہرست",
+  "dlvPickup": "خود لے جائیں گے",
+  "dlvAnyTime": "کسی بھی وقت",
+  "dlvEmpty": "اس دن کوئی ڈیلیوری یا پک اپ نہیں۔",
+  "dlvEmptyBody": "اس دن کے آرڈر وقت کے حساب سے یہاں دکھیں گے۔",
+  "dlvCollect": "وصول کریں",
+  "dlvMap": "نقشہ",
+  "dlvCall": "کال",
+  "dlvWhatsApp": "واٹس ایپ",
+  "dlvDelivered": "ڈیلیور ہو گیا"
 }

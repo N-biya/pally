@@ -940,5 +940,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dlvTitle": "Delivery list",
+  "dlvPickup": "Pickup",
+  "dlvAnyTime": "Any time",
+  "dlvEmpty": "No deliveries or pickups this day.",
+  "dlvEmptyBody": "Orders for this day show up here by time.",
+  "dlvCollect": "Collect",
+  "dlvMap": "Map",
+  "dlvCall": "Call",
+  "dlvWhatsApp": "WhatsApp",
+  "dlvDelivered": "Delivered"
 }
