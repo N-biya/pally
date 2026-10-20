@@ -45,6 +45,14 @@ class MainActivity : FlutterActivity() {
                         pendingShare = null
                     }
                     "pickAudio" -> pickAudio(result)
+                    "openWhatsApp" -> {
+                        val url = call.argument<String>("url")
+                        val pkg = call.argument<String>("package")
+                        result.success(
+                            url != null && pkg != null &&
+                                WhatsAppLauncher.open(this@MainActivity, url, pkg),
+                        )
+                    }
                     "recordStart" -> recordStart(result)
                     "recordLevel" -> result.success(voice.level())
                     "recordStop" -> result.success(voice.stop())

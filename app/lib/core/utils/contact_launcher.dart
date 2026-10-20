@@ -12,13 +12,15 @@ class ContactLauncher {
   Future<bool> call(String e164) => _open(Uri(scheme: 'tel', path: e164));
 
   /// Click-to-chat; [text] pre-fills the message (MSG tickets).
-  Future<bool> whatsApp(String e164, {String? text}) => _open(
-    // No trailing `?` when there is no text.
-    Uri.https(
-      'wa.me',
-      '/${e164.replaceAll(RegExp(r'\D'), '')}',
-      text == null ? null : {'text': text},
-    ),
+  Future<bool> whatsApp(String e164, {String? text}) =>
+      _open(waUri(e164, text: text));
+
+  /// `https://wa.me/<digits>?text=…` (ARCH §8). No trailing `?` when there
+  /// is no text.
+  static Uri waUri(String e164, {String? text}) => Uri.https(
+    'wa.me',
+    '/${e164.replaceAll(RegExp(r'\D'), '')}',
+    text == null ? null : {'text': text},
   );
 
   Future<bool> openUrl(String url) {
