@@ -997,5 +997,38 @@
       }
     }
   },
-  "dlvRiderPaid": "Paid"
+  "dlvRiderPaid": "Paid",
+  "msgSuggested": "Suggested: {title}",
+  "@msgSuggested": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "msgSend": "Send",
+  "msgAll": "All messages",
+  "msgNoneSent": "No messages sent yet.",
+  "msgSentAt": "{title} · {when}",
+  "@msgSentAt": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "msgNoTemplates": "Message templates arrive after the first sync. Check your internet.",
+  "msgLangEn": "English",
+  "msgLangRoman": "Roman Urdu",
+  "msgLangUr": "Urdu",
+  "msgKindConfirmation": "Order confirmation",
+  "msgKindAsk": "Ask for details",
+  "msgKindPayment": "Payment reminder",
+  "msgKindReady": "Order ready",
+  "msgKindOnTheWay": "Out for delivery",
+  "msgKindThanks": "Thank you",
+  "msgKindCustom": "Custom"
 }

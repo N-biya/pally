@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/router/routes.dart';
+import 'package:parchi/features/messages/presentation/confirmation_snack_bar.dart';
 import 'package:parchi/features/orders/application/order_form.dart';
 import 'package:parchi/features/orders/application/order_form_seed.dart';
 import 'package:parchi/features/orders/domain/time_windows.dart';
@@ -68,10 +69,17 @@ class _BodyState extends ConsumerState<_Body> {
       presets: timeWindowPresets(widget.seed.business),
       title: form.isEdit ? l10n.orderFormEdit : l10n.orderFormNew,
       onSaved: (context, saved) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(
-          SnackBar(content: Text(l10n.orderSaved(saved.orderNumber))),
+        ScaffoldMessenger.of(context).showSnackBar(
+          form.isEdit
+              ? SnackBar(content: Text(l10n.orderSaved(saved.orderNumber)))
+              : confirmationSnackBar(
+                  context,
+                  ref,
+                  saved,
+                  hasPhone: (form.customer?.phone ?? form.newCustomerPhone)
+                      .trim()
+                      .isNotEmpty,
+                ),
         );
         if (form.isEdit) {
           context.pop();

@@ -129,6 +129,11 @@ void main() {
     expect(find.text('Rs 2,300'), findsWidgets); // due
     expect(find.text('-Rs 100'), findsOneWidget); // discount
     expect(find.textContaining('Cash ·'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Original message'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Original message'), findsOneWidget);
     await tester.tap(find.text('Original message'));
     await tester.pumpAndSettle();

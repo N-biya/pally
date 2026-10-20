@@ -538,5 +538,21 @@
   "dlvSendRider": "رائیڈر کو فہرست بھیجیں",
   "dlvRiderTitle": "ڈیلیوریاں · {date}",
   "dlvRiderCollect": "وصول کریں {amount}",
-  "dlvRiderPaid": "ادا شدہ"
+  "dlvRiderPaid": "ادا شدہ",
+  "msgSuggested": "تجویز: {title}",
+  "msgSend": "بھیجیں",
+  "msgAll": "تمام پیغامات",
+  "msgNoneSent": "ابھی کوئی پیغام نہیں بھیجا گیا۔",
+  "msgSentAt": "{title} · {when}",
+  "msgNoTemplates": "پیغام کے سانچے پہلی سنک کے بعد آئیں گے۔ انٹرنیٹ چیک کریں۔",
+  "msgLangEn": "انگریزی",
+  "msgLangRoman": "رومن اردو",
+  "msgLangUr": "اردو",
+  "msgKindConfirmation": "آرڈر کنفرمیشن",
+  "msgKindAsk": "تفصیل پوچھیں",
+  "msgKindPayment": "ادائیگی کی یاد دہانی",
+  "msgKindReady": "آرڈر تیار",
+  "msgKindOnTheWay": "راستے میں",
+  "msgKindThanks": "شکریہ",
+  "msgKindCustom": "اپنا پیغام"
 }

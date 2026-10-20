@@ -8,13 +8,14 @@ import 'package:parchi/core/db/app_database.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/router/routes.dart';
-import 'package:parchi/core/utils/contact_launcher.dart';
 import 'package:parchi/core/utils/phone.dart';
 import 'package:parchi/core/widgets/ai_field.dart';
 import 'package:parchi/features/capture/application/review_seed.dart';
 import 'package:parchi/features/capture/data/capture_draft_repository.dart';
 import 'package:parchi/features/capture/presentation/widgets/review_panels.dart';
 import 'package:parchi/features/capture/presentation/widgets/voice_note_player.dart';
+import 'package:parchi/features/messages/application/order_messages.dart';
+import 'package:parchi/features/messages/presentation/confirmation_snack_bar.dart';
 import 'package:parchi/features/orders/application/order_form.dart';
 import 'package:parchi/features/orders/application/order_form_saver.dart';
 import 'package:parchi/features/orders/domain/time_windows.dart';
@@ -178,7 +179,13 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
                 onAsk: _phone == null
                     ? null
                     : () => unawaited(
-                        ref.read(contactLauncherProvider).whatsApp(_phone!),
+                        askCustomerForDetails(
+                          ref,
+                          phone: _phone,
+                          customerName:
+                              form.customer?.name ?? form.newCustomerName,
+                          customerId: form.customer?.id,
+                        ),
                       ),
               ),
             ),
@@ -200,19 +207,8 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
               .read(captureDraftRepositoryProvider)
               .close(widget.draft.id, CaptureDraftStatus.saved),
         );
-        final phone = _phone;
-        final launcher = ref.read(contactLauncherProvider);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.orderSaved(saved.orderNumber)),
-            // MSG-04 pre-fills the confirmation template; for now, the chat.
-            action: phone == null
-                ? null
-                : SnackBarAction(
-                    label: l10n.reviewSendConfirmation,
-                    onPressed: () => unawaited(launcher.whatsApp(phone)),
-                  ),
-          ),
+          confirmationSnackBar(context, ref, saved, hasPhone: _phone != null),
         );
         context.pushReplacement(Routes.order(saved.id));
       },
