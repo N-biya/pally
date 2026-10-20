@@ -9,30 +9,48 @@ import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/utils/money_input.dart';
+import 'package:parchi/core/widgets/ai_field.dart';
 import 'package:parchi/core/widgets/confirm_destructive_sheet.dart';
 import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:parchi/core/widgets/parchi_input.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_money_panel.dart'
     show PaymentMethodLabel;
 import 'package:parchi/features/payments/application/payment_form.dart';
+import 'package:parchi/features/payments/data/proof_images.dart';
+import 'package:parchi/features/payments/domain/ocr/payment_ocr.dart';
+import 'package:parchi/features/payments/presentation/proof_order_chooser.dart';
+import 'package:parchi/features/payments/presentation/widgets/duplicate_payment_dialog.dart';
 import 'package:parchi/features/payments/presentation/widgets/payment_fields.dart';
+import 'package:parchi/features/payments/presentation/widgets/payment_proof_section.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// `/payments/new?orderId=` and `/payments/:id` (PAY-02, FE §5.11).
 class RecordPaymentScreen extends ConsumerWidget {
-  const RecordPaymentScreen({this.orderId, this.paymentId, super.key});
+  const RecordPaymentScreen({
+    this.orderId,
+    this.paymentId,
+    this.draftImage,
+    super.key,
+  });
 
   final String? orderId;
   final String? paymentId;
 
+  /// A payment screenshot shared into Parchi (CAP-01 → PAY-04).
+  final String? draftImage;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final image = draftImage;
+    if (orderId == null && paymentId == null && image != null) {
+      return ProofOrderChooser(image: image);
+    }
     final seed = ref.watch(
       paymentSeedProvider((orderId: orderId, paymentId: paymentId)),
     );
     return switch (seed) {
-      AsyncData(value: final s?) => _PaymentEditor(seed: s),
+      AsyncData(value: final s?) => _PaymentEditor(seed: s, sharedImage: image),
       AsyncData() || AsyncError() => Scaffold(
         appBar: AppBar(title: Text(l10n.payTitle)),
         body: Center(child: Text(l10n.payNotFound)),
@@ -43,9 +61,10 @@ class RecordPaymentScreen extends ConsumerWidget {
 }
 
 class _PaymentEditor extends ConsumerStatefulWidget {
-  const _PaymentEditor({required this.seed});
+  const _PaymentEditor({required this.seed, this.sharedImage});
 
   final PaymentSeed seed;
+  final String? sharedImage;
 
   @override
   ConsumerState<_PaymentEditor> createState() => _PaymentEditorState();
@@ -62,10 +81,17 @@ class _PaymentEditorState extends ConsumerState<_PaymentEditor> {
   );
   late final _ref = TextEditingController(text: form.transactionRef);
   late final _note = TextEditingController(text: form.note);
+  late final String? _initialProof = form.proofPath;
   bool _saving = false;
+  bool _saved = false;
 
   @override
   void dispose() {
+    // A screenshot attached here but never saved is not kept.
+    final proof = form.proofPath;
+    if (!_saved && proof != null && proof != _initialProof) {
+      unawaited(ref.read(proofImagesProvider).discard(proof));
+    }
     form.dispose();
     _amount.dispose();
     _ref.dispose();
@@ -74,68 +100,50 @@ class _PaymentEditorState extends ConsumerState<_PaymentEditor> {
   }
 
   Future<void> _pickWhen() async {
-    final local = form.paidAt.toLocal();
-    final day = await showDatePicker(
-      context: context,
-      initialDate: local,
-      firstDate: DateTime(local.year - 1),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
-    );
-    if (day == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(local),
-    );
-    if (!mounted) return;
-    final t = time ?? TimeOfDay.fromDateTime(local);
+    final when = await pickPaymentTime(context, form.paidAt);
+    if (when == null || !mounted) return;
     form
-      ..paidAt = DateTime(
-        day.year,
-        day.month,
-        day.day,
-        t.hour,
-        t.minute,
-      ).toUtc()
+      ..paidAt = when
       ..touch();
   }
 
   /// PAY-3: a reused transaction ID needs an explicit "Save anyway".
   Future<bool> _duplicateOk() async {
-    final repo = ref.read(paymentRepositoryProvider);
-    final dup = await repo.findByTransactionRef(
-      form.transactionRef,
-      excludeId: form.id,
-    );
+    final dup = await ref
+        .read(paymentRepositoryProvider)
+        .findByTransactionRef(form.transactionRef, excludeId: form.id);
     if (dup == null || !mounted) return true;
     final other = await ref.read(orderRepositoryProvider).getById(dup.orderId);
     if (!mounted) return false;
-    final l10n = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.payDuplicateTitle),
-        content: Text(
-          l10n.payDuplicateBody(
-            other?.orderNumber ?? 0,
-            formatMoney(dup.amountPaisa),
-            formatDate(dup.paidAt, l10n.localeName),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.paySaveAnyway),
-          ),
-        ],
-      ),
+    return confirmDuplicatePayment(
+      context,
+      duplicate: dup,
+      orderNumber: other?.orderNumber ?? 0,
     );
-    return ok ?? false;
   }
+
+  /// The screenshot filled the form: show its values in the text fields.
+  void _fromScreenshot() {
+    _amount.text = form.amountPaisa == 0
+        ? ''
+        : moneyInputText(form.amountPaisa);
+    _ref.text = form.transactionRef;
+  }
+
+  /// OCR-filled fields get the review highlight until edited.
+  Widget _ai(OcrValue<Object>? value, Widget child, {Listenable? edit}) =>
+      value == null
+      ? child
+      : AiField(
+          confidence: switch (value.confidence) {
+            OcrConfidence.high => AiConfidence.high,
+            OcrConfidence.medium => AiConfidence.medium,
+            OcrConfidence.low => AiConfidence.low,
+          },
+          sourceSnippet: value.source,
+          editSignal: edit,
+          child: child,
+        );
 
   Future<void> _save() async {
     form
@@ -148,6 +156,7 @@ class _PaymentEditorState extends ConsumerState<_PaymentEditor> {
       await ref
           .read(paymentRepositoryProvider)
           .upsert(form.build(now: DateTime.now().toUtc()));
+      _saved = true;
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -197,17 +206,30 @@ class _PaymentEditorState extends ConsumerState<_PaymentEditor> {
           children: [
             PaymentOrderSummary(form: form),
             gap,
-            PaymentAmountField(form: form, controller: _amount),
+            PaymentProofSection(
+              form: form,
+              sharedImage: widget.sharedImage,
+              onRead: _fromScreenshot,
+            ),
             gap,
-            PaymentChoice<PaymentMethod>(
-              label: l10n.payMethod,
-              values: PaymentMethod.values,
-              selected: form.method,
-              labelOf: (m) => m.label(l10n),
-              iconOf: methodIcon,
-              onSelected: (m) => form
-                ..method = m
-                ..touch(),
+            _ai(
+              form.detected?.amountPaisa,
+              PaymentAmountField(form: form, controller: _amount),
+              edit: _amount,
+            ),
+            gap,
+            _ai(
+              form.detected?.method,
+              PaymentChoice<PaymentMethod>(
+                label: l10n.payMethod,
+                values: PaymentMethod.values,
+                selected: form.method,
+                labelOf: (m) => m.label(l10n),
+                iconOf: methodIcon,
+                onSelected: (m) => form
+                  ..method = m
+                  ..touch(),
+              ),
             ),
             gap,
             PaymentChoice<PaymentKind>(
@@ -220,21 +242,28 @@ class _PaymentEditorState extends ConsumerState<_PaymentEditor> {
                 ..touch(),
             ),
             gap,
-            OutlinedButton.icon(
-              icon: const Icon(PhosphorIconsRegular.calendarBlank),
-              label: Text(
-                '${l10n.payWhen}: '
-                '${relativeDayLabel(form.paidAt, l10n)}, '
-                '${formatTime(form.paidAt, l10n.localeName)}',
+            _ai(
+              form.detected?.paidAt,
+              OutlinedButton.icon(
+                icon: const Icon(PhosphorIconsRegular.calendarBlank),
+                label: Text(
+                  '${l10n.payWhen}: '
+                  '${relativeDayLabel(form.paidAt, l10n)}, '
+                  '${formatTime(form.paidAt, l10n.localeName)}',
+                ),
+                onPressed: () => unawaited(_pickWhen()),
               ),
-              onPressed: () => unawaited(_pickWhen()),
             ),
             gap,
-            ParchiInput(
-              label: l10n.payTransactionId,
-              controller: _ref,
-              forceLtr: true,
-              onChanged: (v) => form.transactionRef = v,
+            _ai(
+              form.detected?.transactionRef,
+              ParchiInput(
+                label: l10n.payTransactionId,
+                controller: _ref,
+                forceLtr: true,
+                onChanged: (v) => form.transactionRef = v,
+              ),
+              edit: _ref,
             ),
             gap,
             ParchiInput(

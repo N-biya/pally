@@ -6,6 +6,7 @@ import 'package:parchi/core/domain/pricing.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/models/order.dart';
 import 'package:parchi/core/models/payment.dart';
+import 'package:parchi/features/payments/domain/ocr/payment_ocr.dart';
 import 'package:uuid/uuid.dart';
 
 /// The record-payment form (PAY-02, FE §5.11). Amount is integer paisa.
@@ -48,6 +49,10 @@ class PaymentForm extends ChangeNotifier {
   String? proofPath;
   String? ocrText;
 
+  /// What the screenshot said (PAY-04), for the "Detected" line and the
+  /// fields' AI highlights; null without a read screenshot.
+  PaymentOcr? detected;
+
   /// Set once a save was attempted, so errors show only then.
   bool showErrors = false;
   bool amountInvalid = false;
@@ -68,6 +73,28 @@ class PaymentForm extends ChangeNotifier {
   void payHalf() {
     amountPaisa = (duePaisa / 2 / 100).round() * 100;
     kind = paidPaisa > 0 ? PaymentKind.partial : PaymentKind.advance;
+    touch();
+  }
+
+  /// Fills the fields the screenshot answered (PAY-04).
+  void applyOcr(PaymentOcr r, String text) {
+    detected = r;
+    ocrText = text.isEmpty ? null : text;
+    if (r.amountPaisa case final a?) {
+      amountPaisa = a.value;
+      amountInvalid = false;
+    }
+    if (r.transactionRef case final t?) transactionRef = t.value;
+    if (r.paidAt case final d?) paidAt = d.value;
+    if (r.method case final m?) method = m.value;
+    touch();
+  }
+
+  /// Screenshot removed: forget what it said.
+  void clearProof() {
+    proofPath = null;
+    detected = null;
+    ocrText = null;
     touch();
   }
 

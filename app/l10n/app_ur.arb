@@ -486,5 +486,18 @@
   "payDuplicateTitle": "ٹرانزیکشن آئی ڈی پہلے استعمال ہو چکی",
   "payDuplicateBody": "یہ ٹرانزیکشن آئی ڈی آرڈر #{number} ({amount}، {date}) کے لیے پہلے استعمال ہو چکی ہے۔ پھر بھی محفوظ کریں؟",
   "paySaveAnyway": "پھر بھی محفوظ کریں",
-  "payNotFound": "یہ آرڈر یا ادائیگی اب موجود نہیں۔"
+  "payNotFound": "یہ آرڈر یا ادائیگی اب موجود نہیں۔",
+  "payScreenshot": "اسکرین شاٹ",
+  "payAddScreenshot": "اسکرین شاٹ شامل کریں",
+  "payFromGallery": "گیلری سے چنیں",
+  "payFromCamera": "تصویر لیں",
+  "payReading": "اسکرین شاٹ پڑھ رہے ہیں…",
+  "payDetected": "پڑھا گیا: {summary}",
+  "payDetectedNothing": "یہ اسکرین شاٹ پڑھا نہیں جا سکا۔ تفصیل خود درج کریں۔",
+  "payTid": "TID {id}",
+  "payRemoveScreenshot": "اسکرین شاٹ ہٹائیں",
+  "payWhichOrder": "یہ کس آرڈر کی ادائیگی ہے؟",
+  "payWhichOrderHint": "غیر ادا شدہ آرڈر، بہترین میچ پہلے۔",
+  "payNoUnpaid": "کوئی غیر ادا شدہ آرڈر نہیں۔ پہلے آرڈر بنائیں، پھر ادائیگی درج کریں۔",
+  "payOrderDue": "#{number} · بقایا {amount}"
 }

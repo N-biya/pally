@@ -553,7 +553,7 @@ Note the quantity/variant ambiguity in examples like "2 pound chocolate cake": t
 3. Date parsing for common formats (`17 Oct 2026`, `17/10/2026`, `2026-10-17 16:12`).
 4. Results pre-fill the payment form with confidence markers; seller confirms.
 5. Duplicate check: local query for same `transaction_ref` in the business → warning dialog with the existing payment.
-6. Image compressed to max 1280 px long edge, JPEG q≈70 (~100–200 KB), uploaded to `payment-proofs/{business_id}/{payment_id}.jpg` during sync. Kept locally until upload succeeds.
+6. Image compressed to max 1280 px long edge, JPEG q≈70 (~100–200 KB), uploaded to `payment-proofs/{business_id}/{payment_id}.jpg` during sync. Kept locally until upload succeeds. Local copies live in the app's private support folder `proofs/` (not the cache, which Android may clear); a shared screenshot's cache copy is deleted once stored, and a screenshot attached to a payment that is never saved is deleted.
 
 Parsers live in `features/payments/domain/ocr/` with unit tests using recorded OCR text fixtures (no images in tests).
 

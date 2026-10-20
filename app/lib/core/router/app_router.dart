@@ -199,6 +199,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.newPaymentPath,
         builder: (_, state) => RecordPaymentScreen(
           orderId: state.uri.queryParameters['orderId'],
+          draftImage: state.uri.queryParameters['draftImage'],
         ),
       ),
       GoRoute(

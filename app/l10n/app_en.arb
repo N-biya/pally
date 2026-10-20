@@ -849,5 +849,42 @@
     }
   },
   "paySaveAnyway": "Save anyway",
-  "payNotFound": "This order or payment no longer exists."
+  "payNotFound": "This order or payment no longer exists.",
+  "payScreenshot": "Screenshot",
+  "payAddScreenshot": "Add screenshot",
+  "payFromGallery": "Choose from gallery",
+  "payFromCamera": "Take a photo",
+  "payReading": "Reading the screenshot…",
+  "payDetected": "Detected: {summary}",
+  "@payDetected": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "payDetectedNothing": "Couldn't read this screenshot. Fill in the details.",
+  "payTid": "TID {id}",
+  "@payTid": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "payRemoveScreenshot": "Remove screenshot",
+  "payWhichOrder": "Which order is this for?",
+  "payWhichOrderHint": "Unpaid orders, best matches first.",
+  "payNoUnpaid": "No unpaid orders. Create the order first, then record the payment.",
+  "payOrderDue": "#{number} · due {amount}",
+  "@payOrderDue": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

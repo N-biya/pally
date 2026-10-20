@@ -193,3 +193,24 @@ class PaymentChoice<T> extends StatelessWidget {
     ],
   );
 }
+
+/// Date, then time, for when a payment was made; null if cancelled.
+Future<DateTime?> pickPaymentTime(
+  BuildContext context,
+  DateTime current,
+) async {
+  final local = current.toLocal();
+  final day = await showDatePicker(
+    context: context,
+    initialDate: local,
+    firstDate: DateTime(local.year - 1),
+    lastDate: DateTime.now().add(const Duration(days: 1)),
+  );
+  if (day == null || !context.mounted) return null;
+  final time = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(local),
+  );
+  final t = time ?? TimeOfDay.fromDateTime(local);
+  return DateTime(day.year, day.month, day.day, t.hour, t.minute).toUtc();
+}
