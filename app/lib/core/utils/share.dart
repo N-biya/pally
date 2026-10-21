@@ -9,7 +9,10 @@ Future<void> shareWithSystem({String? text, List<String> files = const []}) =>
     SharePlus.instance.share(
       ShareParams(
         text: text,
-        files: [for (final f in files) XFile(f, mimeType: 'image/png')],
+        // share_plus rejects an empty list: text-only shares pass null.
+        files: files.isEmpty
+            ? null
+            : [for (final f in files) XFile(f, mimeType: 'image/png')],
       ),
     );
 
