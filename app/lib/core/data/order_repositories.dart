@@ -40,7 +40,16 @@ class PaymentStatusUpdater {
 
 /// Orders (DB-03 base). ORD-01 adds numbering and queries.
 class OrderRepository extends SyncedRepository<Orders, OrderRow, Order> {
-  OrderRepository(super.db, {required super.businessId, super.clock});
+  OrderRepository(
+    super.db, {
+    required super.businessId,
+    super.clock,
+    this.onChanged,
+  });
+
+  /// Called after every write, e.g. to book or drop the order's reminder
+  /// (REM-03). Deleted orders arrive with `deletedAt` set.
+  final Future<void> Function(Order order)? onChanged;
 
   late final _status = PaymentStatusUpdater(db);
 
@@ -61,7 +70,10 @@ class OrderRepository extends SyncedRepository<Orders, OrderRow, Order> {
 
   /// Totals or status changed: payment status may have too.
   @override
-  Future<void> afterWrite(Order model) => _status.recompute(model.id);
+  Future<void> afterWrite(Order model) async {
+    await _status.recompute(model.id);
+    await onChanged?.call(model);
+  }
 
   /// A customer's live orders, newest first (CUS-04 history).
   Stream<List<Order>> watchForCustomer(String customerId) =>

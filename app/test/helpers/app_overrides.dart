@@ -13,6 +13,7 @@ import 'package:parchi/features/catalog/application/catalog_list.dart';
 import 'package:parchi/features/customers/data/customer_summaries.dart';
 import 'package:parchi/features/orders/application/order_form_seed.dart';
 import 'package:parchi/features/orders/application/orders_feed.dart';
+import 'package:parchi/features/reminders/reminders_setup.dart';
 import 'package:parchi/features/today/application/today.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,6 +45,7 @@ Future<List<Override>> appOverrides({
     draftQueueProvider.overrideWithValue(null),
     // No syncing or connectivity plugin in widget tests.
     syncSchedulerProvider.overrideWithValue(null),
+    remindersSetupProvider.overrideWithValue(null),
     onlineProvider.overrideWith((ref) => Stream.value(true)),
     ...authOverrides(auth ?? fakeAuthRepository().repo),
   ];

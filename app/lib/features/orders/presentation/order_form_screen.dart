@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import 'package:parchi/features/orders/application/order_form.dart';
 import 'package:parchi/features/orders/application/order_form_seed.dart';
 import 'package:parchi/features/orders/domain/time_windows.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_editor.dart';
+import 'package:parchi/features/reminders/reminders_setup.dart';
 
 /// `/orders/new` and `/orders/:id/edit` (ORD-02, FE §5.10).
 class OrderFormScreen extends ConsumerWidget {
@@ -69,6 +72,7 @@ class _BodyState extends ConsumerState<_Body> {
       presets: timeWindowPresets(widget.seed.business),
       title: form.isEdit ? l10n.orderFormEdit : l10n.orderFormNew,
       onSaved: (context, saved) {
+        if (!form.isEdit) unawaited(askNotificationPermissionOnce(ref));
         ScaffoldMessenger.of(context).showSnackBar(
           form.isEdit
               ? SnackBar(content: Text(l10n.orderSaved(saved.orderNumber)))

@@ -22,6 +22,7 @@ import 'package:parchi/features/orders/domain/time_windows.dart';
 import 'package:parchi/features/orders/presentation/widgets/item_picker_sheet.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_editor.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_money_panel.dart';
+import 'package:parchi/features/reminders/reminders_setup.dart';
 
 /// The review form (CAP-04, FE §5.8): the order form prefilled from the
 /// AI, with confidence highlights, the original message, unmatched items,
@@ -207,6 +208,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
               .read(captureDraftRepositoryProvider)
               .close(widget.draft.id, CaptureDraftStatus.saved),
         );
+        unawaited(askNotificationPermissionOnce(ref));
         ScaffoldMessenger.of(context).showSnackBar(
           confirmationSnackBar(context, ref, saved, hasPhone: _phone != null),
         );

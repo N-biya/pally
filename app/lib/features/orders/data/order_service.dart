@@ -9,6 +9,7 @@ import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/models/order.dart';
 import 'package:parchi/core/models/payment.dart';
 import 'package:parchi/features/orders/domain/order_status_flow.dart';
+import 'package:parchi/features/reminders/order_reminders.dart';
 import 'package:uuid/uuid.dart';
 
 /// One line being saved. Names are snapshots taken at order time, so later
@@ -32,8 +33,14 @@ class OrderService {
     required this.db,
     required this.businessId,
     DateTime Function()? clock,
+    Future<void> Function(Order order)? onOrderChanged,
   }) : _clock = clock ?? DateTime.now,
-       orders = OrderRepository(db, businessId: businessId, clock: clock),
+       orders = OrderRepository(
+         db,
+         businessId: businessId,
+         clock: clock,
+         onChanged: onOrderChanged,
+       ),
        payments = PaymentRepository(db, businessId: businessId, clock: clock);
 
   final AppDatabase db;
@@ -227,5 +234,6 @@ final orderServiceProvider = Provider<OrderService>(
   (ref) => OrderService(
     db: ref.watch(appDatabaseProvider),
     businessId: requireBusinessId(ref),
+    onOrderChanged: ref.watch(orderRemindersProvider).sync,
   ),
 );

@@ -581,5 +581,17 @@
   "phPaid": "ادا شدہ",
   "phBalance": "باقی",
   "phBusinessName": "کاروبار کا نام",
-  "phAddress": "پتہ"
+  "phAddress": "پتہ",
+  "notifyChannelSummaries": "روزانہ خلاصہ",
+  "notifyChannelReminders": "آرڈر کی یاد دہانی",
+  "notifyDraftsFailedTitle": "کچھ آرڈر پڑھے نہیں جا سکے",
+  "notifyDraftsFailedBody": "{count, plural, =1{1 شیئر کیا گیا آرڈر پڑھا نہیں جا سکا۔ خود بھرنے کے لیے ٹیپ کریں۔} other{{count} شیئر کیے گئے آرڈر پڑھے نہیں جا سکے۔ خود بھرنے کے لیے ٹیپ کریں۔}}",
+  "notifyMorningTitle": "آج کے آرڈر",
+  "notifyOrdersToday": "{count, plural, =1{آج 1 آرڈر} other{آج {count} آرڈر}}",
+  "notifyToCollect": "{amount} وصول کرنے ہیں",
+  "notifyEveningTitle": "{count, plural, =1{کل: 1 آرڈر} other{کل: {count} آرڈر}}",
+  "notifyUnconfirmed": "{count, plural, =1{1 کنفرم نہیں} other{{count} کنفرم نہیں}}",
+  "notifyNoAdvance": "{count, plural, =1{1 بغیر ایڈوانس} other{{count} بغیر ایڈوانس}}",
+  "notifyOrderSoonTitle": "آرڈر #{number} ابھی تیار نہیں",
+  "notifyOrderSoonBody": "ڈیلیوری {window}"
 }
