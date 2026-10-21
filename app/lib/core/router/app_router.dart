@@ -28,6 +28,8 @@ import 'package:parchi/features/customers/presentation/customers_screen.dart';
 import 'package:parchi/features/delivery/presentation/delivered_sheet.dart';
 import 'package:parchi/features/delivery/presentation/delivery_list_screen.dart';
 import 'package:parchi/features/delivery/presentation/rider_share_bar.dart';
+import 'package:parchi/features/messages/presentation/template_editor_screen.dart';
+import 'package:parchi/features/messages/presentation/templates_screen.dart';
 import 'package:parchi/features/more/presentation/more_screen.dart';
 import 'package:parchi/features/onboarding/presentation/ai_privacy_screen.dart';
 import 'package:parchi/features/onboarding/presentation/business_details_screen.dart';
@@ -250,7 +252,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       _route(Routes.insights),
-      _route(Routes.templates, children: [_route(':id')]),
+      GoRoute(
+        path: Routes.templates,
+        builder: (_, _) => const TemplatesScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => TemplateEditorScreen(
+              id: state.pathParameters['id']!,
+              language: state.uri.queryParameters['lang'],
+            ),
+          ),
+        ],
+      ),
       _route(
         Routes.settings,
         children: [
