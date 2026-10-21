@@ -575,6 +575,7 @@
   "phCustomerName": "گاہک کا نام",
   "phOrderNumber": "آرڈر نمبر",
   "phItems": "چیزیں",
+  "phItemsShort": "چیزیں ایک سطر میں",
   "phDeliveryDate": "ڈیلیوری کی تاریخ",
   "phDeliveryTime": "ڈیلیوری کا وقت",
   "phTotal": "ٹوٹل",

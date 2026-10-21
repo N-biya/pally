@@ -1051,6 +1051,7 @@
   "phCustomerName": "Customer name",
   "phOrderNumber": "Order number",
   "phItems": "Items",
+  "phItemsShort": "Items in one line",
   "phDeliveryDate": "Delivery date",
   "phDeliveryTime": "Delivery time",
   "phTotal": "Total",

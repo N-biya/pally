@@ -18,6 +18,7 @@ SnackBar confirmationSnackBar(
   final l10n = context.l10n;
   return SnackBar(
     content: Text(l10n.orderSaved(saved.orderNumber)),
+    persist: false,
     action: hasPhone
         ? SnackBarAction(
             label: l10n.reviewSendConfirmation,

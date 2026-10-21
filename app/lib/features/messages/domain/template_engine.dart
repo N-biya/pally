@@ -8,6 +8,7 @@ const templatePlaceholders = [
   'customer_name',
   'order_number',
   'items',
+  'items_short',
   'delivery_date',
   'delivery_time',
   'total',
@@ -71,7 +72,8 @@ String _locale(String language) => language == 'ur' ? 'ur' : 'en';
 final _placeholder = RegExp(r'\{([a-z_]+)\}');
 
 /// Fills [body] (ARCH §8, MSG-01). `{items}` is one line per item
-/// ("• 1 × Chocolate cake (2 lb)"), money is "Rs 3,200", dates and times
+/// ("• 1 × Chocolate cake (2 lb)"), `{items_short}` the same on one line
+/// ("1 × Chocolate cake (2 lb), 2 × Brownie") for "your order of …"; money is "Rs 3,200", dates and times
 /// follow the template's [language]. A placeholder with no value renders
 /// empty (never `{raw}`), and the separator it leaves at a line end is
 /// dropped; braces that aren't placeholders are left as written.
@@ -91,6 +93,13 @@ String renderTemplate(String body, MessageFacts f, {required String language}) {
                   '${i.variantName == null ? '' : ' (${i.variantName})'}'
               .trim(),
     ].join('\n'),
+    'items_short' => [
+      for (final i in f.items)
+        if (i.deletedAt == null)
+          '${formatQuantity(i.quantity)} × ${i.itemName}'
+                  '${i.variantName == null ? '' : ' (${i.variantName})'}'
+              .trim(),
+    ].join(language == 'ur' ? '، ' : ', '),
     'delivery_date' =>
       f.deliveryDate == null ? '' : formatDate(f.deliveryDate!, locale),
     'delivery_time' =>

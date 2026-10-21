@@ -49,10 +49,14 @@ void main() {
 
   test('default copy matches the server seed', () {
     final sql = File(
-      '../supabase/migrations/20261019000300_create_business.sql',
+      '../supabase/migrations/20261021000100_template_items_copy.sql',
     ).readAsStringSync();
     for (final d in defaultTemplates) {
-      expect(sql, contains("'${d.title.replaceAll("'", "''")}'"));
+      String quoted(String s) =>
+          "E'${s.replaceAll("'", "''").replaceAll('\n', r'\n')}'";
+      expect(sql, contains(quoted(d.title)));
+      expect(sql, contains(quoted(d.body)));
+      expect(d.body, isNot(contains('{order_number}')));
     }
   });
 }

@@ -11,6 +11,7 @@ String placeholderLabel(String name, AppLocalizations l10n) => switch (name) {
   'customer_name' => l10n.phCustomerName,
   'order_number' => l10n.phOrderNumber,
   'items' => l10n.phItems,
+  'items_short' => l10n.phItemsShort,
   'delivery_date' => l10n.phDeliveryDate,
   'delivery_time' => l10n.phDeliveryTime,
   'total' => l10n.phTotal,

@@ -38,6 +38,8 @@ abstract final class OrderActions {
       ..showSnackBar(
         SnackBar(
           content: Text(l10n.orderMovedTo(o.orderNumber, next.label(l10n))),
+          // With an action, SnackBars stay until tapped unless told not to.
+          persist: false,
           action: SnackBarAction(
             label: l10n.undo,
             onPressed: () => unawaited(service.undoTransition(o)),

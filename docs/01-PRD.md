@@ -180,7 +180,7 @@ Priority: **P0** = must ship, **P1** = should ship, **P2** = nice to have.
 | ID | Requirement | P |
 |---|---|---|
 | MSG-1 | Templates: Order confirmation, Ask for missing info, Payment reminder, Order ready, Out for delivery, Thank you / review request, plus custom templates. | P0 |
-| MSG-2 | Placeholders: `{customer_name}`, `{order_number}`, `{items}`, `{delivery_date}`, `{delivery_time}`, `{total}`, `{paid}`, `{balance}`, `{business_name}`, `{address}`. | P0 |
+| MSG-2 | Placeholders: `{customer_name}`, `{order_number}`, `{items}`, `{items_short}` (one line, for "your order of …" — customer messages name orders by their items, not the seller's order number), `{delivery_date}`, `{delivery_time}`, `{total}`, `{paid}`, `{balance}`, `{business_name}`, `{address}`. | P0 |
 | MSG-3 | Default templates in English and Roman Urdu and Urdu; seller can edit. | P0 |
 | MSG-4 | Sending opens WhatsApp (or WhatsApp Business, per setting) with the message pre-filled; seller taps send. | P0 |
 | MSG-5 | Log "opened in WhatsApp" per order so the seller sees which messages were sent. | P1 |
