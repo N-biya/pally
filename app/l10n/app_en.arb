@@ -1114,5 +1114,18 @@
   "settingsAddWindow": "Add time slot",
   "settingsWindowLabel": "Name (optional)",
   "settingsWindowInvalid": "End time must be after start time",
-  "settingsSaved": "Saved"
+  "settingsSaved": "Saved",
+  "appearanceMode": "Mode",
+  "appearanceCustom": "Custom",
+  "appearanceMainColour": "Main colour",
+  "appearanceHighlightColour": "Highlight colour",
+  "appearanceMoreColours": "More colours",
+  "appearanceAdjusted": "Adjusted slightly so text stays readable.",
+  "appearanceReset": "Reset to default",
+  "appearanceReduceMotion": "Reduce motion & effects",
+  "appearancePaperTexture": "Paper texture",
+  "appearanceHue": "Hue",
+  "appearanceSaturation": "Saturation",
+  "appearanceBrightness": "Brightness",
+  "appearanceUseColour": "Use this colour"
 }

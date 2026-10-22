@@ -20,7 +20,8 @@ AppLanguage? languageFromSetting(Object? v) => switch (v) {
 /// so other devices pick it up (SET-02).
 Future<void> chooseLanguage(WidgetRef ref, AppLanguage language) async {
   await ref.read(localeControllerProvider.notifier).set(language);
-  final business = await ref.read(currentBusinessProvider.future);
+  // The calling screen watches currentBusinessProvider, so it's loaded.
+  final business = ref.read(currentBusinessProvider).value;
   if (business == null) return;
   await ref.read(businessRepositoryProvider).updateSettings(business, {
     businessLocaleKey: language.locale?.languageCode ?? 'system',

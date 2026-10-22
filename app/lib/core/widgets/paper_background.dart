@@ -25,7 +25,8 @@ class PaperBackground extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final on = textureOn(
       context,
-      reduceEffects: ref.watch(reduceEffectsProvider),
+      reduceEffects:
+          ref.watch(reduceEffectsProvider) || !ref.watch(paperTextureProvider),
     );
     return DecoratedBox(
       decoration: BoxDecoration(

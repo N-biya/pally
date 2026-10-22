@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/core/data/business_repository.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/l10n/locale_controller.dart';
 import 'package:parchi/features/settings/application/language.dart';
@@ -13,6 +14,8 @@ class LanguageScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // Keeps the business loaded for saving the choice.
+    ref.watch(currentBusinessProvider);
     final current = ref.watch(localeControllerProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsLanguage)),

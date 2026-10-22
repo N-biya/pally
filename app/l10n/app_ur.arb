@@ -628,5 +628,18 @@
   "settingsAddWindow": "وقت شامل کریں",
   "settingsWindowLabel": "نام (اختیاری)",
   "settingsWindowInvalid": "آخری وقت شروع کے وقت کے بعد ہونا چاہیے",
-  "settingsSaved": "محفوظ ہو گیا"
+  "settingsSaved": "محفوظ ہو گیا",
+  "appearanceMode": "موڈ",
+  "appearanceCustom": "اپنے رنگ",
+  "appearanceMainColour": "مرکزی رنگ",
+  "appearanceHighlightColour": "نمایاں رنگ",
+  "appearanceMoreColours": "مزید رنگ",
+  "appearanceAdjusted": "تھوڑا سا بدلا گیا تاکہ تحریر صاف پڑھی جا سکے۔",
+  "appearanceReset": "اصل پر واپس",
+  "appearanceReduceMotion": "حرکت اور اثرات کم کریں",
+  "appearancePaperTexture": "کاغذ کی بناوٹ",
+  "appearanceHue": "رنگت",
+  "appearanceSaturation": "گہرائی",
+  "appearanceBrightness": "چمک",
+  "appearanceUseColour": "یہ رنگ لگائیں"
 }

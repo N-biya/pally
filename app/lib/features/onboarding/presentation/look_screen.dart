@@ -54,7 +54,7 @@ class LookScreen extends ConsumerWidget {
         onPressed: () => context.go(Routes.onboardingAiPrivacy),
       ),
       body: [
-        ParchiSlip(data: _sampleSlip(urdu: urdu)),
+        ParchiSlip(data: sampleSlip(urdu: urdu)),
         heading(l10n.onbLanguage),
         SegmentedButton<AppLanguage>(
           segments: [
@@ -98,8 +98,9 @@ class LookScreen extends ConsumerWidget {
           runSpacing: AppSpace.s12,
           children: [
             for (final preset in ThemePreset.values)
-              _Swatch(
-                preset: preset,
+              ThemeSwatch(
+                label: preset.label(l10n),
+                colors: preset.tokens(Theme.of(context).brightness),
                 selected: preset == theme.preset,
                 onTap: () => unawaited(
                   ref.read(themeControllerProvider.notifier).setPreset(preset),
@@ -111,7 +112,7 @@ class LookScreen extends ConsumerWidget {
     );
   }
 
-  static SlipData _sampleSlip({required bool urdu}) {
+  static SlipData sampleSlip({required bool urdu}) {
     final start = DateTime.now().toUtc().add(const Duration(days: 1));
     return SlipData(
       orderNumber: 1,
@@ -131,25 +132,28 @@ class LookScreen extends ConsumerWidget {
   }
 }
 
-class _Swatch extends StatelessWidget {
-  const _Swatch({
-    required this.preset,
+/// A preset (or custom) theme tile: its two colours on its own paper.
+class ThemeSwatch extends StatelessWidget {
+  const ThemeSwatch({
+    required this.label,
+    required this.colors,
     required this.selected,
     required this.onTap,
+    super.key,
   });
 
-  final ThemePreset preset;
+  final String label;
+  final AppTokens colors;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final colors = preset.tokens(Theme.of(context).brightness);
     return Semantics(
       button: true,
       selected: selected,
-      label: preset.label(context.l10n),
+      label: label,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -177,7 +181,7 @@ class _Swatch extends StatelessWidget {
               ),
               const SizedBox(height: AppSpace.s4),
               Text(
-                preset.label(context.l10n),
+                label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 style: context.type.caption.copyWith(color: colors.ink),
