@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Parchi",
+  "appTitle": "Pally",
   "tabToday": "Today",
   "tabOrders": "Orders",
   "tabCustomers": "Customers",
@@ -118,7 +118,7 @@
   "captureVoiceHint": "Speak the order: Urdu, English or both",
   "captureManual": "Write it myself",
   "captureManualHint": "Fill in the order form",
-  "captureTip": "Fastest: in WhatsApp, long-press the message → Share → Parchi",
+  "captureTip": "Fastest: in WhatsApp, long-press the message → Share → Pally",
   "ordersCount": "{count, plural, =0{No orders} =1{1 order} other{{count} orders}}",
   "@ordersCount": {
     "placeholders": {
@@ -236,7 +236,7 @@
   "catalogSearch": "Search products",
   "catalogShowArchived": "Show archived",
   "catalogEmptyTitle": "Your menu is empty",
-  "catalogEmptyBody": "Add what you sell so Parchi can read orders correctly.",
+  "catalogEmptyBody": "Add what you sell so Pally can read orders correctly.",
   "catalogNoMatches": "No products match your search.",
   "catalogAddProduct": "Add product",
   "catalogArchived": "Archived",
@@ -434,7 +434,7 @@
   "ordersSearchOpen": "Search orders",
   "filterUnpaid": "Unpaid",
   "ordersEmptyTitle": "No orders yet",
-  "ordersEmptyBody": "Share a WhatsApp message to Parchi to add your first one.",
+  "ordersEmptyBody": "Share a WhatsApp message to Pally to add your first one.",
   "ordersUpcomingEmpty": "Nothing coming up. Everything's delivered.",
   "ordersNoMatches": "No orders match.",
   "ordersClearFilters": "Clear filters",
@@ -632,7 +632,7 @@
     }
   },
   "orderSaveAnyway": "Save anyway",
-  "intakeRejected": "{count, plural, =1{1 file couldn't be added} other{{count} files couldn't be added}}. Parchi takes voice notes up to 3 minutes (5 MB) and pictures up to 15 MB.",
+  "intakeRejected": "{count, plural, =1{1 file couldn't be added} other{{count} files couldn't be added}}. Pally takes voice notes up to 3 minutes (5 MB) and pictures up to 15 MB.",
   "@intakeRejected": {
     "placeholders": {
       "count": {
@@ -739,7 +739,7 @@
   "recordCancel": "Cancel",
   "recordClose": "Close",
   "recordPickFile": "Choose a voice note file instead",
-  "recordDenied": "Parchi needs the microphone to record. Allow it in your phone's Settings → Apps → Parchi → Permissions.",
+  "recordDenied": "Pally needs the microphone to record. Allow it in your phone's Settings → Apps → Pally → Permissions.",
   "recordFailed": "Couldn't start recording. Try again.",
   "recordTooShort": "That was too short. Speak for a few seconds.",
   "recordAgain": "Record again",
@@ -756,7 +756,7 @@
   "syncAllBackedUp": "Everything is backed up",
   "syncNow": "Sync now",
   "syncRunning": "Syncing…",
-  "syncLastFailed": "Couldn't reach the server. Parchi keeps working offline and will try again.",
+  "syncLastFailed": "Couldn't reach the server. Pally keeps working offline and will try again.",
   "syncFailedTitle": "{count, plural, =1{1 change couldn't sync} other{{count} changes couldn't sync}}",
   "@syncFailedTitle": {
     "placeholders": {
