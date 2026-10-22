@@ -17,11 +17,14 @@ import 'package:parchi/features/onboarding/presentation/widgets/onboarding_scaff
 
 extension ThemePresetLabel on ThemePreset {
   String label(AppLocalizations l10n) => switch (this) {
-    ThemePreset.chocolateCherry => l10n.presetChocolateCherry,
-    ThemePreset.pistachioKulfi => l10n.presetPistachioKulfi,
-    ThemePreset.saffronBiryani => l10n.presetSaffronBiryani,
-    ThemePreset.roseFalooda => l10n.presetRoseFalooda,
-    ThemePreset.indigoInk => l10n.presetIndigoInk,
+    ThemePreset.peachCream => l10n.presetPeachCream,
+    ThemePreset.blushPink => l10n.presetBlushPink,
+    ThemePreset.mintGreen => l10n.presetMintGreen,
+    ThemePreset.lavenderMist => l10n.presetLavenderMist,
+    ThemePreset.skyBlue => l10n.presetSkyBlue,
+    ThemePreset.butterYellow => l10n.presetButterYellow,
+    ThemePreset.lilacDream => l10n.presetLilacDream,
+    ThemePreset.coralSunset => l10n.presetCoralSunset,
   };
 }
 
@@ -174,7 +177,7 @@ class ThemeSwatch extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _Dot(colors.brand),
+                  _Dot(colors.brandSoft),
                   const SizedBox(width: AppSpace.s4),
                   _Dot(colors.stamp),
                 ],

@@ -135,11 +135,6 @@
   "modeLight": "روشن",
   "modeDark": "تاریک",
   "onbColours": "رنگ",
-  "presetChocolateCherry": "چاکلیٹ چیری",
-  "presetPistachioKulfi": "پستہ کلفی",
-  "presetSaffronBiryani": "زعفرانی بریانی",
-  "presetRoseFalooda": "گلابی فالودہ",
-  "presetIndigoInk": "نیلی سیاہی",
   "onbAiTitle": "AI آرڈر کیسے پڑھتا ہے",
   "onbAiBody1": "جب آپ آرڈر شیئر کرتے ہیں تو پیغام (یا وائس نوٹ) پڑھنے کے لیے Google کے Gemini AI کو بھیجا جاتا ہے۔",
   "onbAiBody2": "فون نمبر پہلے ہٹا دیے جاتے ہیں۔ آپ کے گاہکوں کی فہرست اور آرڈرز کی تاریخ کبھی نہیں بھیجی جاتی۔",
@@ -641,5 +636,13 @@
   "appearanceHue": "رنگت",
   "appearanceSaturation": "گہرائی",
   "appearanceBrightness": "چمک",
-  "appearanceUseColour": "یہ رنگ لگائیں"
+  "appearanceUseColour": "یہ رنگ لگائیں",
+  "presetPeachCream": "پیچ کریم",
+  "presetBlushPink": "بلش پنک",
+  "presetMintGreen": "منٹ گرین",
+  "presetLavenderMist": "لیونڈر مسٹ",
+  "presetSkyBlue": "آسمانی نیلا",
+  "presetButterYellow": "مکھنی پیلا",
+  "presetLilacDream": "لائلک ڈریم",
+  "presetCoralSunset": "کورل سن سیٹ"
 }

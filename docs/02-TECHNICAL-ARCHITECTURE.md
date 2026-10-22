@@ -378,7 +378,7 @@ Local representation notes (DB-02): money columns are `int` paisa; `numeric` qua
 ```json
 {
   "locale": "en",
-  "theme": { "mode": "system", "preset": "chocolate_cherry", "customPrimary": null, "customAccent": null },
+  "theme": { "mode": "system", "preset": "peach_cream", "customPrimary": null, "customAccent": null },
   "whatsappApp": "whatsapp",              // or "whatsapp_business"
   "timeWindows": [ {"label":"Morning","start":"09:00","end":"12:00"}, {"label":"Afternoon","start":"12:00","end":"17:00"}, {"label":"Evening","start":"17:00","end":"21:00"} ],
   "reminders": { "morning": "08:00", "evening": "20:00", "beforeWindowHours": 2, "enabled": true },

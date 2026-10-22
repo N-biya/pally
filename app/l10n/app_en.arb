@@ -221,11 +221,6 @@
   "modeLight": "Light",
   "modeDark": "Dark",
   "onbColours": "Colours",
-  "presetChocolateCherry": "Chocolate Cherry",
-  "presetPistachioKulfi": "Pistachio Kulfi",
-  "presetSaffronBiryani": "Saffron Biryani",
-  "presetRoseFalooda": "Rose Falooda",
-  "presetIndigoInk": "Indigo Ink",
   "onbAiTitle": "How AI reading works",
   "onbAiBody1": "When you share an order, the message (or voice note) is sent to Google's Gemini AI to read it.",
   "onbAiBody2": "Phone numbers are removed first. Your customer list and order history are never sent.",
@@ -1127,5 +1122,13 @@
   "appearanceHue": "Hue",
   "appearanceSaturation": "Saturation",
   "appearanceBrightness": "Brightness",
-  "appearanceUseColour": "Use this colour"
+  "appearanceUseColour": "Use this colour",
+  "presetPeachCream": "Peach Cream",
+  "presetBlushPink": "Blush Pink",
+  "presetMintGreen": "Mint Green",
+  "presetLavenderMist": "Lavender Mist",
+  "presetSkyBlue": "Sky Blue",
+  "presetButterYellow": "Butter Yellow",
+  "presetLilacDream": "Lilac Dream",
+  "presetCoralSunset": "Coral Sunset"
 }

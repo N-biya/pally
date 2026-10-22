@@ -47,18 +47,18 @@ void main() {
       await pumpAt(tester, Routes.onboardingLook);
       expect(find.byType(ParchiSlip), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Indigo Ink'));
-      await tester.tap(find.text('Indigo Ink'));
+      await tester.ensureVisible(find.text('Sky Blue'));
+      await tester.tap(find.text('Sky Blue'));
       await tester.pumpAndSettle();
 
       expect(
         container.read(themeControllerProvider).preset,
-        ThemePreset.indigoInk,
+        ThemePreset.skyBlue,
       );
       final slipTokens = tester.element(find.byType(ParchiSlip)).tokens;
       expect(
         slipTokens.brand,
-        ThemePreset.indigoInk.tokens(Brightness.light).brand,
+        ThemePreset.skyBlue.tokens(Brightness.light).brand,
       );
     });
 

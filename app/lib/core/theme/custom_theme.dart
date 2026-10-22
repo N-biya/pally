@@ -43,7 +43,7 @@ CustomTheme generateCustomTheme({required Color brand, required Color stamp}) {
   return CustomTheme(
     light: light,
     dark: dark,
-    adjusted: light.brand != brand || light.stamp != stamp,
+    adjusted: light.brandSoft != brand || light.stamp != stamp,
   );
 }
 
@@ -56,14 +56,18 @@ AppTokens _build(
 ) {
   final isLight = b == Brightness.light;
   // Neutrals: brand hue with just enough chroma to tint, never grey-blue.
-  final paperTint = TonalPalette.of(brandHct.hue, math.min(brandHct.chroma, 6));
+  // Light paper carries a visible tint of the main colour (FE §2.2).
+  final paperTint = TonalPalette.of(
+    brandHct.hue,
+    math.min(brandHct.chroma, isLight ? 16 : 8),
+  );
   final inkTint = TonalPalette.of(brandHct.hue, math.min(brandHct.chroma, 14));
   Color tone(TonalPalette p, double t) =>
       Color(Hct.from(p.hue, p.chroma, t).toInt());
 
-  final paper = tone(paperTint, isLight ? 97 : 6);
-  final paperRaised = tone(paperTint, isLight ? 99 : 10);
-  final paperSunken = tone(paperTint, isLight ? 93 : 14);
+  final paper = tone(paperTint, isLight ? 95 : 6);
+  final paperRaised = tone(paperTint, isLight ? 98 : 10);
+  final paperSunken = tone(paperTint, isLight ? 91 : 14);
   final backgrounds = [paper, paperRaised, paperSunken];
   // Text and fills move away from the backgrounds: darker on light paper.
   final away = isLight ? -1 : 1;
@@ -88,7 +92,15 @@ AppTokens _build(
     backgrounds,
     min: aaLarge,
   );
-  final rule = tone(paperTint, isLight ? 87 : 22);
+  final rule = tone(paperTint, isLight ? 85 : 22);
+  // The pastel main colour: the seller's pick when it is already light,
+  // else its hue lifted to a pastel; a dark container tone in dark mode.
+  final brandSoft = isLight && brandExact != null && brandHct.tone >= 75
+      ? brandExact
+      : tone(
+          TonalPalette.of(brandHct.hue, brandHct.chroma),
+          isLight ? 82 : 27,
+        );
 
   // "On" colours sit on the opposite end: light text on dark fills in light
   // mode, dark ink on light fills in dark mode.
@@ -112,7 +124,9 @@ AppTokens _build(
     inkMuted: inkMuted,
     inkFaint: inkFaint,
     rule: rule,
-    brand: fill(brandHct, brandExact, 80, onBrand),
+    brandSoft: brandSoft,
+    // A deeper shade of the main colour for text and icons.
+    brand: fill(brandHct, null, 80, onBrand),
     onBrand: onBrand,
     stamp: fill(stampHct, stampExact, 70, onFill),
     onStamp: onFill,

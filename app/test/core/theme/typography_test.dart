@@ -6,7 +6,7 @@ import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/theme/presets.dart';
 
 void main() {
-  final tokens = ThemePreset.chocolateCherry.tokens(Brightness.light);
+  final tokens = ThemePreset.peachCream.tokens(Brightness.light);
   final en = AppTypography.forLanguage('en', tokens);
   final ur = AppTypography.forLanguage('ur', tokens);
 

@@ -45,6 +45,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.inkMuted,
     required this.inkFaint,
     required this.rule,
+    required this.brandSoft,
     required this.brand,
     required this.onBrand,
     required this.stamp,
@@ -67,6 +68,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
   final Color inkMuted;
   final Color inkFaint;
   final Color rule;
+
+  /// Pastel main colour for fills behind `ink` (selected states, bars).
+  final Color brandSoft;
   final Color brand;
   final Color onBrand;
   final Color stamp;
@@ -97,6 +101,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     'paper': paper,
     'paperRaised': paperRaised,
     'paperSunken': paperSunken,
+    'brandSoft': brandSoft,
     'ink': ink,
     'inkMuted': inkMuted,
     'inkFaint': inkFaint,
@@ -124,6 +129,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     Color? inkMuted,
     Color? inkFaint,
     Color? rule,
+    Color? brandSoft,
     Color? brand,
     Color? onBrand,
     Color? stamp,
@@ -145,6 +151,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     inkMuted: inkMuted ?? this.inkMuted,
     inkFaint: inkFaint ?? this.inkFaint,
     rule: rule ?? this.rule,
+    brandSoft: brandSoft ?? this.brandSoft,
     brand: brand ?? this.brand,
     onBrand: onBrand ?? this.onBrand,
     stamp: stamp ?? this.stamp,
@@ -172,6 +179,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
       inkMuted: c(inkMuted, other.inkMuted),
       inkFaint: c(inkFaint, other.inkFaint),
       rule: c(rule, other.rule),
+      brandSoft: c(brandSoft, other.brandSoft),
       brand: c(brand, other.brand),
       onBrand: c(onBrand, other.onBrand),
       stamp: c(stamp, other.stamp),

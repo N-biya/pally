@@ -61,19 +61,22 @@ Rules:
 - All text/background pairs above meet WCAG AA (4.5:1 for body, 3:1 for ≥ 18 sp bold). `inkFaint` is held to 3:1 on every paper tone (placeholders/disabled only; light value darkened from `#A4928A` in every preset to reach it). A unit test asserts this for every preset (ticket DS-04); the pair list lives in `core/theme/contrast.dart`.
 
 ### 2.2 Theme presets (Settings → Appearance)
-Each preset defines the full token table for light and dark. Paper/ink tones shift subtly to match. Full tables live in `core/theme/presets.dart`; semantic colours (success, warning, highlight, danger, info) are shared across presets. Light-mode stamps for Pistachio, Saffron and Rose were darkened from the original brief (`#C0703A`, `#D08A1E`, `#D0577A`) so text on and in stamp colour passes AA.
+Each preset defines the full token table for light and dark (`core/theme/presets.dart`, generated and AA-checked). In **light** mode the *main colour* is a pastel (`brandSoft`) that also tints the paper, so the whole background carries it; `brand` is a deeper shade of the same hue for text and icons, and `stamp` is a deep highlight for stamps and due amounts. **Dark** mode uses the same names and hues on dark paper. Semantic colours (success, warning, highlight, danger, info) are shared. Selected states (segmented buttons, chips) use `brandSoft` with `ink` on top.
 
-| Preset | Brand | Stamp | Mood |
-|---|---|---|---|
-| **Chocolate Cherry** (default) | `#4A2C21` | `#C2412D` | Bakery, warm |
-| **Pistachio Kulfi** | `#2F4A34` | `#A56032` | Fresh, calm |
-| **Saffron Biryani** | `#5A3A12` | `#986516` | Rich, golden |
-| **Rose Falooda** | `#5B2A3A` | `#C83B64` | Soft, festive |
-| **Indigo Ink** | `#22304F` | `#C2412D` | Classic ledger |
-| **Custom** | user-picked | user-picked | — |
+| Preset | Main (light, `brandSoft`) | Paper (light) | `brand` | Highlight (`stamp`) |
+|---|---|---|---|---|
+| **Peach Cream** (default) | `#F8CBAA` | `#FDEEE3` | `#9A5A2D` | `#BD430F` |
+| **Blush Pink** | `#F4AFC0` | `#FBE4EA` | `#9E2E4A` | `#C41C54` |
+| **Mint Green** | `#BCE6D1` | `#E9F7F0` | `#2E7A54` | `#127D56` |
+| **Lavender Mist** | `#C9B8EA` | `#EDE7F8` | `#532E9E` | `#6E2EB8` |
+| **Sky Blue** | `#B3D4EF` | `#E6F1FA` | `#2E6C9E` | `#2E57B8` |
+| **Butter Yellow** | `#FAE7A8` | `#FDF7E2` | `#826D26` | `#A95C04` |
+| **Lilac Dream** | `#E3BFE0` | `#F6EAF5` | `#8F3D88` | `#B2348C` |
+| **Coral Sunset** | `#F8B7AA` | `#FDE7E3` | `#9E412E` | `#C9221D` |
+| **Custom** | user-picked | tinted from main | derived | user-picked |
 
 ### 2.3 Custom colours
-- Settings → Appearance → Custom: pick **Main colour** (brand) and **Highlight colour** (stamp) from a curated swatch grid of 24 colours, or a full HSV picker behind "More colours".
+- Settings → Appearance → Custom: pick **Main colour** (pastel `brandSoft`; also tints the paper) and **Highlight colour** (stamp) from a curated grid of 24 pastels, or a full HSV picker behind "More colours".
 - Engine (see architecture §10): derive tonal palettes (HCT) → map to tokens for light and dark → **auto-correct contrast** (shift tone until AA passes) → show a live preview of a parchi, a button, and a status stamp before saving.
 - If correction changed the colour noticeably, show a small note: "Adjusted slightly so text stays readable."
 - "Reset to default" always available.

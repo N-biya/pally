@@ -27,8 +27,8 @@ class PresetTheme extends GalleryTheme {
 class SampleCustomTheme extends GalleryTheme {
   SampleCustomTheme()
     : _theme = generateCustomTheme(
-        brand: ThemePreset.pistachioKulfi.tokens(Brightness.light).brand,
-        stamp: ThemePreset.saffronBiryani.tokens(Brightness.light).stamp,
+        brand: ThemePreset.mintGreen.tokens(Brightness.light).brand,
+        stamp: ThemePreset.butterYellow.tokens(Brightness.light).stamp,
       );
 
   final CustomTheme _theme;

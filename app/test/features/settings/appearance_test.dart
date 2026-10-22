@@ -40,7 +40,7 @@ void main() {
     SharedPreferences.setMockInitialValues(prefs);
     final business = fullBusiness().copyWith(
       settings: {
-        'theme': {'mode': 'dark', 'preset': 'rose_falooda'},
+        'theme': {'mode': 'dark', 'preset': 'blush_pink'},
       },
     );
     final c = ProviderContainer(
@@ -61,7 +61,7 @@ void main() {
   test('a fresh device adopts the business theme', () async {
     final c = await container({});
     expect(c.read(themeControllerProvider).mode, ThemeMode.dark);
-    expect(c.read(themeControllerProvider).preset, ThemePreset.roseFalooda);
+    expect(c.read(themeControllerProvider).preset, ThemePreset.blushPink);
   });
 
   test('a local choice wins', () async {
@@ -88,9 +88,14 @@ void main() {
         ),
       ],
     );
+    await tester.scrollUntilVisible(
+      find.text('Custom'),
+      200,
+      scrollable: find.byType(Scrollable).at(1),
+    );
     await tester.tap(find.text('Custom'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('#9b2226'));
+    await tester.tap(find.bySemanticsLabel('#f4afc0'));
     await tester.pumpAndSettle();
     expect(c.read(themeControllerProvider).custom, isNotNull);
     expect(find.text('Main colour'), findsOneWidget);

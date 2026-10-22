@@ -10,21 +10,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('presets', () {
-    test('five presets, each with light and dark token sets', () {
-      expect(ThemePreset.values, hasLength(5));
+    test('eight presets, each with light and dark token sets', () {
+      expect(ThemePreset.values, hasLength(8));
       for (final preset in ThemePreset.values) {
         final light = preset.tokens(Brightness.light);
         final dark = preset.tokens(Brightness.dark);
-        expect(light.colors, hasLength(19), reason: preset.name);
+        expect(light.colors, hasLength(20), reason: preset.name);
         expect(light.paper, isNot(dark.paper), reason: preset.name);
       }
     });
 
-    test('Chocolate Cherry light matches FE §2.1', () {
-      final t = ThemePreset.chocolateCherry.tokens(Brightness.light);
-      expect(t.paper, const Color(0xFFFBF6EF));
-      expect(t.brand, const Color(0xFF4A2C21));
-      expect(t.stamp, const Color(0xFFC2412D));
+    test('Peach Cream light matches FE §2.2', () {
+      final t = ThemePreset.peachCream.tokens(Brightness.light);
+      expect(t.paper, const Color(0xFFFDEEE3));
+      expect(t.brandSoft, const Color(0xFFF8CBAA));
+      expect(t.brand, const Color(0xFF9A5A2D));
+      expect(t.stamp, const Color(0xFFBD430F));
       expect(t.info, const Color(0xFF2E5E7A));
     });
 
@@ -42,7 +43,7 @@ void main() {
   });
 
   test('ColorScheme and extension are mapped from tokens', () {
-    final t = ThemePreset.indigoInk.tokens(Brightness.dark);
+    final t = ThemePreset.skyBlue.tokens(Brightness.dark);
     final theme = buildAppTheme(t, Brightness.dark);
     expect(theme.extension<AppTokens>(), same(t));
     expect(theme.colorScheme.brightness, Brightness.dark);
@@ -55,8 +56,8 @@ void main() {
   });
 
   test('tokens lerp between presets', () {
-    final a = ThemePreset.chocolateCherry.tokens(Brightness.light);
-    final b = ThemePreset.roseFalooda.tokens(Brightness.light);
+    final a = ThemePreset.peachCream.tokens(Brightness.light);
+    final b = ThemePreset.blushPink.tokens(Brightness.light);
     expect(a.lerp(b, 0).brand, a.brand);
     expect(a.lerp(b, 1).brand, b.brand);
   });
@@ -72,7 +73,7 @@ void main() {
       return c;
     }
 
-    test('defaults to system mode and Chocolate Cherry', () async {
+    test('defaults to system mode and Peach Cream', () async {
       final c = await containerWith({});
       expect(c.read(themeControllerProvider), const ThemeSettings());
     });
@@ -82,7 +83,7 @@ void main() {
       await c.read(themeControllerProvider.notifier).setMode(ThemeMode.dark);
       await c
           .read(themeControllerProvider.notifier)
-          .setPreset(ThemePreset.saffronBiryani);
+          .setPreset(ThemePreset.butterYellow);
 
       final prefs = c.read(sharedPreferencesProvider);
       final restarted = ProviderContainer(
@@ -93,7 +94,7 @@ void main() {
         restarted.read(themeControllerProvider),
         const ThemeSettings(
           mode: ThemeMode.dark,
-          preset: ThemePreset.saffronBiryani,
+          preset: ThemePreset.butterYellow,
         ),
       );
     });

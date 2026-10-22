@@ -79,12 +79,12 @@ void main() {
   });
 
   group('adjusted flag', () {
-    test('false when the chosen colours already pass', () {
-      const brand = Color(0xFF4A2C21);
-      const stamp = Color(0xFFC2412D);
-      final theme = generateCustomTheme(brand: brand, stamp: stamp);
+    test('false when a pastel main and a deep highlight already pass', () {
+      const main = Color(0xFFF8CBAA);
+      const stamp = Color(0xFF8E2A12);
+      final theme = generateCustomTheme(brand: main, stamp: stamp);
       expect(theme.adjusted, isFalse);
-      expect(theme.light.brand, brand);
+      expect(theme.light.brandSoft, main);
       expect(theme.light.stamp, stamp);
     });
 
