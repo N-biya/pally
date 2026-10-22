@@ -4,7 +4,9 @@ import 'package:parchi/core/db/app_database.dart';
 import 'package:parchi/core/db/db_providers.dart';
 import 'package:parchi/core/db/full_row.dart';
 import 'package:parchi/core/db/mappers/business_mappers.dart';
+import 'package:parchi/core/db/outbox_dao.dart';
 import 'package:parchi/core/models/business.dart';
+import 'package:parchi/core/models/enums.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Finds the signed-in user's business: the local DB first (offline-first),
@@ -46,6 +48,29 @@ class BusinessRepository {
   }
 
   /// Stores a server-authoritative row (RPC result or pull).
+  /// Seller edits (SET-01/02): the row and its outbox entry in one
+  /// transaction. Returns the stamped business.
+  Future<Business> update(Business business) => _db.transaction(() async {
+    final stamped = business.copyWith(updatedAt: DateTime.now().toUtc());
+    await _db
+        .into(_db.businesses)
+        .insertOnConflictUpdate(fullRow(stamped.toRow()));
+    await OutboxDao(_db).add(
+      table: 'businesses',
+      rowId: stamped.id,
+      op: OutboxOp.upsert,
+      payload: stamped.toWire(),
+      now: stamped.updatedAt,
+    );
+    return stamped;
+  });
+
+  /// Merges [changes] into `settings` and saves.
+  Future<Business> updateSettings(
+    Business business,
+    Map<String, Object?> changes,
+  ) => update(business.copyWith(settings: {...business.settings, ...changes}));
+
   Future<void> saveFromServer(Business business) => _db
       .into(_db.businesses)
       .insertOnConflictUpdate(fullRow(business.toRow()));

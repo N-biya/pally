@@ -43,6 +43,9 @@ import 'package:parchi/features/orders/presentation/orders_screen.dart';
 import 'package:parchi/features/payments/presentation/record_payment_screen.dart';
 import 'package:parchi/features/prep/presentation/prep_list_screen.dart';
 import 'package:parchi/features/prep/presentation/prep_share_bar.dart';
+import 'package:parchi/features/settings/presentation/business_profile_screen.dart';
+import 'package:parchi/features/settings/presentation/language_screen.dart';
+import 'package:parchi/features/settings/presentation/settings_screen.dart';
 import 'package:parchi/features/settings/presentation/sync_settings_screen.dart';
 import 'package:parchi/features/today/presentation/today_screen.dart';
 
@@ -269,11 +272,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      _route(
-        Routes.settings,
-        children: [
+      GoRoute(
+        path: Routes.settings,
+        builder: (_, _) => const SettingsScreen(),
+        routes: [
           for (final path in _settingsPages)
             _route(path.substring(Routes.settings.length + 1)),
+          GoRoute(
+            path: Routes.settingsBusiness.substring(Routes.settings.length + 1),
+            builder: (_, _) => const BusinessProfileScreen(),
+          ),
+          GoRoute(
+            path: Routes.settingsLanguage.substring(Routes.settings.length + 1),
+            builder: (_, _) => const LanguageScreen(),
+          ),
           GoRoute(
             path: Routes.settingsSync.substring(Routes.settings.length + 1),
             builder: (_, _) => const SyncSettingsScreen(),
@@ -289,7 +301,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 const List<String> _settingsPages = [
   Routes.settingsAppearance,
-  Routes.settingsLanguage,
   Routes.settingsReminders,
   Routes.settingsWhatsapp,
   Routes.settingsPrivacy,

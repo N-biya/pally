@@ -611,5 +611,22 @@
   "insightsBusiestDays": "مصروف ترین دن",
   "insightsTopCustomers": "بہترین گاہک",
   "insightsEmptyTitle": "ابھی گننے کو کچھ نہیں",
-  "insightsEmptyBody": "اس عرصے کے آرڈر یہاں نظر آئیں گے۔"
+  "insightsEmptyBody": "اس عرصے کے آرڈر یہاں نظر آئیں گے۔",
+  "settingsBusiness": "کاروبار",
+  "settingsProfile": "کاروبار کی تفصیل",
+  "settingsAppearance": "شکل و صورت",
+  "settingsLanguage": "زبان",
+  "settingsWhatsapp": "واٹس ایپ",
+  "settingsReminders": "یاد دہانیاں",
+  "settingsPrivacy": "پرائیویسی اور AI",
+  "settingsSecurity": "حفاظت",
+  "settingsData": "ڈیٹا",
+  "settingsExport": "CSV میں ایکسپورٹ",
+  "settingsAccount": "اکاؤنٹ",
+  "settingsDeliveryCharge": "عام ڈیلیوری چارج",
+  "settingsTimeWindows": "ڈیلیوری کے اوقات",
+  "settingsAddWindow": "وقت شامل کریں",
+  "settingsWindowLabel": "نام (اختیاری)",
+  "settingsWindowInvalid": "آخری وقت شروع کے وقت کے بعد ہونا چاہیے",
+  "settingsSaved": "محفوظ ہو گیا"
 }

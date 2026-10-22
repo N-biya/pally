@@ -113,8 +113,35 @@ class SupabaseSyncRemote implements SyncRemote {
   }
 
   @override
-  Future<void> upsert(String table, List<WireRow> rows) =>
-      _guard(() => _client.from(table).upsert(rows, onConflict: 'id'));
+  Future<void> upsert(String table, List<WireRow> rows) => _guard(() async {
+    if (table != 'businesses') {
+      return _client.from(table).upsert(rows, onConflict: 'id');
+    }
+    // Businesses are created by the create_business RPC; clients may only
+    // UPDATE the granted columns (BE-03), so no upsert here.
+    for (final row in rows) {
+      await _client
+          .from(table)
+          .update({
+            for (final k in _businessColumns)
+              if (row.containsKey(k)) k: row[k],
+          })
+          .eq('id', row['id']!);
+    }
+  });
+
+  static const _businessColumns = [
+    'name',
+    'type',
+    'owner_name',
+    'whatsapp_phone',
+    'currency',
+    'timezone',
+    'default_delivery_charge',
+    'settings',
+    'updated_at',
+    'deleted_at',
+  ];
 
   @override
   Future<List<WireRow>> changedSince(

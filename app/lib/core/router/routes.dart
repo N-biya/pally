@@ -75,6 +75,7 @@ abstract final class Routes {
       '$templates/$newId?lang=$language';
 
   static const settings = '/settings';
+  static const settingsBusiness = '$settings/business';
   static const settingsAppearance = '$settings/appearance';
   static const settingsLanguage = '$settings/language';
   static const settingsReminders = '$settings/reminders';

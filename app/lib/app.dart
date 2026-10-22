@@ -10,6 +10,7 @@ import 'package:parchi/core/theme/theme_controller.dart';
 import 'package:parchi/features/capture/application/draft_queue.dart';
 import 'package:parchi/features/capture/application/share_intake.dart';
 import 'package:parchi/features/reminders/reminders_setup.dart';
+import 'package:parchi/features/settings/application/language.dart';
 
 /// Root widget: theme, locale (EN/UR, RTL for Urdu) and router.
 /// Typography follows the resolved locale via [localizeTheme].
@@ -27,7 +28,9 @@ class ParchiApp extends ConsumerWidget {
       // Syncs while signed in (SYNC-03).
       ..watch(syncSchedulerProvider)
       // Notifications and daily summaries while signed in (REM).
-      ..watch(remindersSetupProvider);
+      ..watch(remindersSetupProvider)
+      // Adopts the synced business language on a fresh device (SET-02).
+      ..watch(languageAdoptionProvider);
     return MaterialApp.router(
       scaffoldMessengerKey: rootMessengerKey,
       onGenerateTitle: (context) => context.l10n.appTitle,

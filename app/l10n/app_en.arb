@@ -1097,5 +1097,22 @@
   "insightsBusiestDays": "Busiest days",
   "insightsTopCustomers": "Top customers",
   "insightsEmptyTitle": "Nothing to count yet",
-  "insightsEmptyBody": "Orders in this period will show up here."
+  "insightsEmptyBody": "Orders in this period will show up here.",
+  "settingsBusiness": "Business",
+  "settingsProfile": "Business profile",
+  "settingsAppearance": "Appearance",
+  "settingsLanguage": "Language",
+  "settingsWhatsapp": "WhatsApp",
+  "settingsReminders": "Reminders",
+  "settingsPrivacy": "Privacy & AI",
+  "settingsSecurity": "Security",
+  "settingsData": "Data",
+  "settingsExport": "Export to CSV",
+  "settingsAccount": "Account",
+  "settingsDeliveryCharge": "Default delivery charge",
+  "settingsTimeWindows": "Delivery time slots",
+  "settingsAddWindow": "Add time slot",
+  "settingsWindowLabel": "Name (optional)",
+  "settingsWindowInvalid": "End time must be after start time",
+  "settingsSaved": "Saved"
 }
