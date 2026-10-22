@@ -594,5 +594,22 @@
   "notifyUnconfirmed": "{count, plural, =1{1 کنفرم نہیں} other{{count} کنفرم نہیں}}",
   "notifyNoAdvance": "{count, plural, =1{1 بغیر ایڈوانس} other{{count} بغیر ایڈوانس}}",
   "notifyOrderSoonTitle": "آرڈر #{number} ابھی تیار نہیں",
-  "notifyOrderSoonBody": "ڈیلیوری {window}"
+  "notifyOrderSoonBody": "ڈیلیوری {window}",
+  "insightsWeek": "یہ ہفتہ",
+  "insightsMonth": "یہ مہینہ",
+  "insightsCustom": "اپنی تاریخیں",
+  "insightsMonthSoFar": "{month} اب تک",
+  "insightsRange": "{from} – {to}",
+  "insightsRevenue": "آمدنی",
+  "insightsOrders": "آرڈر",
+  "insightsAverageOrder": "اوسط آرڈر",
+  "insightsOutstanding": "بقایا",
+  "insightsRepeatRate": "دوبارہ آنے والے گاہک",
+  "insightsBestSellers": "سب سے زیادہ بکنے والی",
+  "insightsByQuantity": "تعداد سے",
+  "insightsByRevenue": "آمدنی سے",
+  "insightsBusiestDays": "مصروف ترین دن",
+  "insightsTopCustomers": "بہترین گاہک",
+  "insightsEmptyTitle": "ابھی گننے کو کچھ نہیں",
+  "insightsEmptyBody": "اس عرصے کے آرڈر یہاں نظر آئیں گے۔"
 }

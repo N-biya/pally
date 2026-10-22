@@ -430,8 +430,8 @@ Same layout as Review without AI highlights. Customer search-or-create at top; i
   Outstanding …………… Rs 9,200  →
   ```
   (dotted leaders, mono numbers, Fraunces heading)
-- Best sellers: horizontal bar chart (`fl_chart`), bars in `brand`, top bar in `stamp`.
-- Busiest days: 7 vertical bars.
+- Best sellers: horizontal bars (plain widgets, so they grow from the start edge in RTL; quantity/revenue toggle), bars in `brand`, top bar in `stamp`.
+- Busiest days: 7 vertical bars (`fl_chart`), mirrored in RTL; busiest day in `stamp`.
 - Top customers list.
 
 ### 5.17 Templates (MSG-1…3)

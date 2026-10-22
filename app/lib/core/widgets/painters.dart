@@ -22,6 +22,26 @@ class PerforationPainter extends CustomPainter {
   bool shouldRepaint(PerforationPainter old) => old.color != color;
 }
 
+/// Dotted leader along the baseline, ledger style (`Revenue ……… Rs 86,400`).
+class DottedLeaderPainter extends CustomPainter {
+  const DottedLeaderPainter(this.color);
+
+  final Color color;
+
+  static const double step = 5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var x = step / 2; x < size.width; x += step) {
+      canvas.drawCircle(Offset(x, size.height - 1), 1, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(DottedLeaderPainter old) => old.color != color;
+}
+
 /// Horizontal dashed rule between items and the footer.
 class DashedRulePainter extends CustomPainter {
   const DashedRulePainter(this.color, {this.width = 1});
