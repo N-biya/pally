@@ -23,13 +23,18 @@ void main() {
     () async {
       var online = false;
       var scheduled = 0;
+      var calls = 0;
       final open = StreamController<List<CaptureDraftStatus>>();
       final net = StreamController<bool>();
       final runner = DraftQueueRunner(
         processor: DraftProcessor(
           drafts: repo,
-          client: (_) async =>
-              online ? const ParseOk({'isOrder': true}) : const ParseOffline(),
+          client: (_) async {
+            calls++;
+            return online
+                ? const ParseOk({'isOrder': true})
+                : const ParseOffline();
+          },
           aiEnabled: () => true,
         ),
         openDrafts: open.stream,
@@ -44,11 +49,13 @@ void main() {
       expect((await repo.get(d.id))!.status, CaptureDraftStatus.queued);
       expect(scheduled, greaterThan(0));
 
-      // While offline, draft changes don't spin the queue.
-      final before = scheduled;
+      // While offline, draft changes don't spin the queue (no parse call)
+      // but keep the background job booked.
+      final before = calls;
       open.add([CaptureDraftStatus.queued]);
       await pumpEventQueue();
-      expect(scheduled, before);
+      expect(calls, before);
+      expect(scheduled, greaterThan(1));
 
       online = true;
       net.add(true);
@@ -61,4 +68,34 @@ void main() {
       await net.close();
     },
   );
+
+  test('app opened offline: a new share books the background job', () async {
+    var scheduled = 0;
+    var calls = 0;
+    final open = StreamController<List<CaptureDraftStatus>>();
+    final net = StreamController<bool>();
+    final runner = DraftQueueRunner(
+      processor: DraftProcessor(
+        drafts: repo,
+        client: (_) async {
+          calls++;
+          return const ParseOffline();
+        },
+        aiEnabled: () => true,
+      ),
+      openDrafts: open.stream,
+      online: net.stream,
+      scheduleBackground: () async => scheduled++,
+    );
+    net.add(false);
+    await pumpEventQueue();
+    open.add([CaptureDraftStatus.queued]);
+    await pumpEventQueue();
+    expect(scheduled, 1);
+    expect(calls, 0);
+
+    await runner.dispose();
+    await open.close();
+    await net.close();
+  });
 }

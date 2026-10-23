@@ -122,10 +122,18 @@ final failedSyncEntriesProvider = StreamProvider<List<OutboxEntry>>(
 
 /// Whether the phone has a network (Wi-Fi or mobile). Not a guarantee of
 /// internet, but enough for the banner and the "back online" trigger.
-final onlineProvider = StreamProvider<bool>((ref) async* {
-  final c = Connectivity();
-  bool online(List<ConnectivityResult> r) =>
-      r.any((x) => x != ConnectivityResult.none);
-  yield online(await c.checkConnectivity());
-  yield* c.onConnectivityChanged.map(online);
-});
+final onlineProvider = StreamProvider<bool>(
+  (ref) => ref.watch(networkStatusProvider)(),
+);
+
+/// Opens a stream of network up/down: the current state first, then each
+/// change. Swappable so tests (QA-02) can go offline and back.
+final networkStatusProvider = Provider<Stream<bool> Function()>(
+  (ref) => () async* {
+    final c = Connectivity();
+    bool online(List<ConnectivityResult> r) =>
+        r.any((x) => x != ConnectivityResult.none);
+    yield online(await c.checkConnectivity());
+    yield* c.onConnectivityChanged.map(online);
+  },
+);

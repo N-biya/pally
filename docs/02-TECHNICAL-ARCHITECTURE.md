@@ -613,7 +613,7 @@ App config through `--dart-define-from-file=env/prod.json`:
 | Widget | Review screen highlighting, order card states, RTL golden tests, theme contrast tests for every preset | `flutter_test`, golden files |
 | Edge functions | Validation, quota, catalog filtering, schema enforcement with mocked provider | `deno test` |
 | AI quality | Eval harness (6.8) | `tools/ai-eval` |
-| E2E | Share text → review → save → appears in Today; offline capture → online parse | `integration_test` on emulator |
+| E2E | Share text → review → save → appears in Today; offline capture → online parse → notification; record payment → balance | Scenarios in `test/e2e/` (QA-02): run on the host with every `flutter test` (real router, screens and in-memory Drift; only share intent, AI, network and notifications faked), and on a phone via `integration_test/e2e_test.dart` |
 
 Coverage goal: ≥ 80% for `domain/` and `core/sync/`.
 

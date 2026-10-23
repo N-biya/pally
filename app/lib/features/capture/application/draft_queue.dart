@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/router/start_redirect.dart';
 import 'package:parchi/core/settings/ai_settings.dart';
+import 'package:parchi/core/sync/sync_controller.dart';
 import 'package:parchi/features/capture/application/capture_worker.dart';
 import 'package:parchi/features/capture/application/draft_processor.dart';
 import 'package:parchi/features/capture/data/capture_draft_repository.dart';
@@ -24,9 +24,11 @@ class DraftQueueRunner {
     _subs
       ..add(
         openDrafts.listen((statuses) {
-          if (!_offline && statuses.contains(CaptureDraftStatus.queued)) {
-            unawaited(kick());
-          }
+          if (!statuses.contains(CaptureDraftStatus.queued)) return;
+          // Offline (e.g. the app opened without network): don't spin the
+          // queue, but make sure the background job is booked, or a share
+          // made offline would wait until the app is next opened online.
+          unawaited(_offline ? scheduleBackground() : kick());
         }),
       )
       ..add(
@@ -73,6 +75,11 @@ Future<void> scheduleCaptureWork() => Workmanager().registerOneOffTask(
   backoffPolicy: BackoffPolicy.exponential,
 );
 
+/// Schedules the background read; swappable in tests.
+final captureSchedulerProvider = Provider<Future<void> Function()>(
+  (ref) => scheduleCaptureWork,
+);
+
 /// Lives while signed in with a business; watched by the app root.
 final draftQueueProvider = Provider<DraftQueueRunner?>((ref) {
   if (ref.watch(appStartProvider) != AppStart.ready) return null;
@@ -86,10 +93,8 @@ final draftQueueProvider = Provider<DraftQueueRunner?>((ref) {
     openDrafts: drafts.watchOpen().map(
       (rows) => [for (final r in rows) r.status],
     ),
-    online: Connectivity().onConnectivityChanged.map(
-      (r) => r.any((c) => c != ConnectivityResult.none),
-    ),
-    scheduleBackground: scheduleCaptureWork,
+    online: ref.watch(networkStatusProvider)(),
+    scheduleBackground: ref.watch(captureSchedulerProvider),
   );
   ref.onDispose(() => unawaited(runner.dispose()));
   return runner;

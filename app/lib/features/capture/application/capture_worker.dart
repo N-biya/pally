@@ -16,12 +16,19 @@ const captureTask = 'parchi.capture.queue';
 /// The capture part of the background job (CAP-03): reads the queue and
 /// notifies if any order is ready to review or failed (REM-04). Returns false while drafts
 /// are still queued, so WorkManager retries later.
-Future<bool> runCaptureQueue(AppDatabase db, SharedPreferences prefs) async {
+///
+/// [client] and [notifications] default to the real ones; QA-02 passes fakes.
+Future<bool> runCaptureQueue(
+  AppDatabase db,
+  SharedPreferences prefs, {
+  ParseClient? client,
+  AppNotifications? notifications,
+}) async {
   final drafts = CaptureDraftRepository(db);
   final before = {for (final d in await drafts.queued()) d.id};
   await DraftProcessor(
     drafts: drafts,
-    client: SupabaseParseClient(Supabase.instance.client).parse,
+    client: client ?? SupabaseParseClient(Supabase.instance.client).parse,
     aiEnabled: () => prefs.getBool(AiReadingEnabled.key) ?? true,
   ).runQueue();
   final ready = <String>[];
@@ -32,7 +39,12 @@ Future<bool> runCaptureQueue(AppDatabase db, SharedPreferences prefs) async {
     if (d?.status == CaptureDraftStatus.failed) failed++;
   }
   if (ReminderSettings.fromPrefs(prefs).captureOn) {
-    await notifyCaptureResults(prefs, ready: ready, failed: failed);
+    await notifyCaptureResults(
+      prefs,
+      ready: ready,
+      failed: failed,
+      notifications: notifications,
+    );
   }
   return (await drafts.queued()).isEmpty;
 }
