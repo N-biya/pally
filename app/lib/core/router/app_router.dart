@@ -45,6 +45,7 @@ import 'package:parchi/features/prep/presentation/prep_list_screen.dart';
 import 'package:parchi/features/prep/presentation/prep_share_bar.dart';
 import 'package:parchi/features/settings/presentation/appearance_screen.dart';
 import 'package:parchi/features/settings/presentation/business_profile_screen.dart';
+import 'package:parchi/features/settings/presentation/export_screen.dart';
 import 'package:parchi/features/settings/presentation/language_screen.dart';
 import 'package:parchi/features/settings/presentation/privacy_settings_screen.dart';
 import 'package:parchi/features/settings/presentation/reminder_settings_screen.dart';
@@ -319,6 +320,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.settingsSecurity.substring(Routes.settings.length + 1),
             builder: (_, _) => const SecuritySettingsScreen(),
           ),
+          GoRoute(
+            path: Routes.settingsExport.substring(Routes.settings.length + 1),
+            builder: (_, _) => const ExportScreen(),
+          ),
         ],
       ),
       ...DevRoutes.routes(),
@@ -329,7 +334,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 const List<String> _settingsPages = [
-  Routes.settingsExport,
   Routes.settingsAccount,
 ];
 
