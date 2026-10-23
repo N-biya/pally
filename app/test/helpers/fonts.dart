@@ -15,6 +15,8 @@ Future<void> loadAppFonts() async {
       'assets/fonts/IBMPlexMono-SemiBold.ttf',
     ],
     'NotoNastaliqUrdu': ['assets/fonts/NotoNastaliqUrdu.ttf'],
+    // AppBar back arrows and other Material icons.
+    'MaterialIcons': ['fonts/MaterialIcons-Regular.otf'],
     'packages/phosphor_flutter/PhosphorRegular': [
       'packages/phosphor_flutter/lib/fonts/Phosphor.ttf',
     ],

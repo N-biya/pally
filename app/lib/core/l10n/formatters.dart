@@ -34,24 +34,33 @@ String formatDateLong(DateTime when, String locale) =>
     DateFormat('EEEE d MMMM', locale).format(_karachi(when));
 
 /// `4–6 pm`, `11 am–1 pm`; a single time when [end] is null.
+///
+/// Urdu results are LTR-isolated (FE §6): in an RTL line "10 AM–12 PM"
+/// would otherwise reorder to "AM–12 PM 10".
 String formatTimeWindow(DateTime start, DateTime? end, String locale) {
   if (end == null) return formatTime(start, locale);
-  final s = formatTime(start, locale);
-  final e = formatTime(end, locale);
+  final s = _plainTime(start, locale);
+  final e = _plainTime(end, locale);
   final samePeriod = (_karachi(start).hour < 12) == (_karachi(end).hour < 12);
   if (locale.startsWith('en') && samePeriod) {
     return '${s.replaceAll(RegExp(r' [ap]m$'), '')}–$e';
   }
-  return '$s–$e';
+  return _isolateRtl('$s–$e', locale);
 }
 
 /// `4 pm` / `4:30 pm` (English); Urdu uses its own day-period marker.
-String formatTime(DateTime when, String locale) {
+String formatTime(DateTime when, String locale) =>
+    _isolateRtl(_plainTime(when, locale), locale);
+
+String _plainTime(DateTime when, String locale) {
   final local = _karachi(when);
   final pattern = local.minute == 0 ? 'h a' : 'h:mm a';
   final text = DateFormat(pattern, locale).format(local);
   return locale.startsWith('en') ? text.toLowerCase() : text;
 }
+
+String _isolateRtl(String text, String locale) =>
+    locale.startsWith('ur') ? ltrIsolate(text) : text;
 
 /// "Today" / "Tomorrow" / "Yesterday", else [formatDate]. Compares calendar
 /// days in Karachi; [now] defaults to the current time.

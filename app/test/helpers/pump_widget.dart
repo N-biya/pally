@@ -58,6 +58,8 @@ Future<GoRouter> pumpRouted(
   List<Override> overrides = const [],
   bool pushed = false,
   bool settle = true,
+  Brightness brightness = Brightness.light,
+  double textScale = 1,
 }) async {
   Future<void> settleOrPump() async {
     if (settle) {
@@ -91,15 +93,24 @@ Future<GoRouter> pumpRouted(
     ProviderScope(
       overrides: overrides,
       child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
         routerConfig: router,
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         theme: buildAppTheme(
-          ThemePreset.fallback.tokens(Brightness.light),
-          Brightness.light,
+          ThemePreset.fallback.tokens(brightness),
+          brightness,
           languageCode: locale.languageCode,
         ),
+        builder: textScale == 1
+            ? null
+            : (context, app) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(textScale)),
+                child: app!,
+              ),
       ),
     ),
   );

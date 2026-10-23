@@ -32,7 +32,8 @@ class AppTypography extends ThemeExtension<AppTypography> {
 
   /// English scale, or the Urdu variant when [languageCode] is `ur`:
   /// Nastaliq for every text role, body roles +1 sp, line height ×1.6,
-  /// no letter-spacing or uppercase. Numbers stay in Plex Mono.
+  /// no letter-spacing or uppercase. Numbers stay in Plex Mono, with Nastaliq
+  /// as the fallback for Urdu words on receipt lines.
   factory AppTypography.forLanguage(String languageCode, AppTokens t) {
     final urdu = languageCode == 'ur';
 
@@ -66,8 +67,12 @@ class AppTypography extends ThemeExtension<AppTypography> {
       );
     }
 
+    // Receipt lines can mix numbers with Urdu words ("3 آرڈر"): Plex Mono
+    // has no Urdu glyphs, so they fall back to Nastaliq. Line height stays
+    // the receipt's, so number layouts (day strip, totals) don't move.
     TextStyle mono(double size, double lineHeight, int weight) => TextStyle(
       fontFamily: AppFonts.mono,
+      fontFamilyFallback: urdu ? const [AppFonts.urdu] : null,
       fontSize: size,
       height: lineHeight / size,
       fontWeight: FontWeight.values[weight ~/ 100 - 1],
