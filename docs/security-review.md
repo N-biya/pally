@@ -17,7 +17,7 @@ The SEC §10 checklist, checked on **2026-10-24** against commit `7a67d06` + SEC
 | 9 | Sign-out wipes DB, key, caches, notifications | ✅ Pass |
 | 10 | Account deletion removes rows, storage, auth user | ⚠️ Pass in tests; live run pending |
 | 11 | Share-intent fuzzing | ✅ Pass (gap fixed) |
-| 12 | gitleaks clean | ⚠️ Manual history scan clean; gitleaks pending CI |
+| 12 | gitleaks clean | ⚠️ Manual history scan clean; CI gitleaks runs on first push |
 
 ## Evidence
 
@@ -131,10 +131,10 @@ git log -p --all | grep -ciE 'PRIVATE KEY|sb_secret_|SUPABASE_DB_PASSWORD=…' #
 
 `.gitignore` covers `app/env/*.json` (except `example.json`), `supabase/.env`, `supabase/functions/.env`, `*.jks`, `*.keystore`, `key.properties` and `app.*.symbols`.
 
-**Follow-up:** add a gitleaks step to `ci.yml` once the repo is on GitHub.
+**Follow-up:** `ci.yml` already has a `secrets` job (`gitleaks/gitleaks-action@v2`). It will run on the first push once the repo is on GitHub.
 
 ## Open items
 1. Run a live account-deletion end-to-end with a throwaway account (item 10).
 2. Grep the signed release AAB for secrets (item 7, REL-03).
-3. Add gitleaks to CI after the GitHub remote exists (item 12).
+3. Push the repo to GitHub so the CI gitleaks job runs (item 12).
 4. Rotate the Gemini API key: it was pasted into a chat on 2026-10-19.
