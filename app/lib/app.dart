@@ -4,6 +4,7 @@ import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/l10n/locale_controller.dart';
 import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/root_messenger.dart';
+import 'package:parchi/core/security/app_lock_gate.dart';
 import 'package:parchi/core/sync/sync_scheduler.dart';
 import 'package:parchi/core/theme/app_theme.dart';
 import 'package:parchi/core/theme/theme_controller.dart';
@@ -54,7 +55,7 @@ class ParchiApp extends ConsumerWidget {
           Theme.of(context),
           Localizations.localeOf(context).languageCode,
         ),
-        child: child!,
+        child: AppLockGate(child: child!),
       ),
     );
   }

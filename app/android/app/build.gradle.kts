@@ -51,4 +51,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // FlutterFragmentActivity (local_auth, SET-05) needs an AppCompat theme.
+    implementation("androidx.appcompat:appcompat:1.6.1")
 }

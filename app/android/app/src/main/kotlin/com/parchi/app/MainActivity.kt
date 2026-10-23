@@ -7,7 +7,8 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
-import io.flutter.embedding.android.FlutterActivity
+import android.view.WindowManager
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -22,7 +23,7 @@ import java.util.UUID
  * `cache/capture/` folder under a random name — the sender's file name is
  * never used. Dart re-validates everything it receives.
  */
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
     private var pendingShare: Map<String, Any?>? = null
     private var pickResult: MethodChannel.Result? = null
@@ -37,7 +38,22 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
+        // Screen privacy (SET-05, SEC §7): hide content from recents and
+        // screenshots while the seller's toggle or the app lock is on.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WINDOW_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "setSecure") {
+                    if (call.arguments == true) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        channel =MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "initialShare" -> {
@@ -276,6 +292,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val CHANNEL = "parchi/intake"
+        private const val WINDOW_CHANNEL = "parchi/window"
         private const val PICK_AUDIO = 4201
         private const val REQ_MIC = 4202
         private const val MAX_AUDIO_BYTES = 5L * 1024 * 1024

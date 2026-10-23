@@ -48,6 +48,7 @@ import 'package:parchi/features/settings/presentation/business_profile_screen.da
 import 'package:parchi/features/settings/presentation/language_screen.dart';
 import 'package:parchi/features/settings/presentation/privacy_settings_screen.dart';
 import 'package:parchi/features/settings/presentation/reminder_settings_screen.dart';
+import 'package:parchi/features/settings/presentation/security_settings_screen.dart';
 import 'package:parchi/features/settings/presentation/settings_screen.dart';
 import 'package:parchi/features/settings/presentation/sync_settings_screen.dart';
 import 'package:parchi/features/settings/presentation/whatsapp_settings_screen.dart';
@@ -314,6 +315,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.settingsPrivacy.substring(Routes.settings.length + 1),
             builder: (_, _) => const PrivacySettingsScreen(),
           ),
+          GoRoute(
+            path: Routes.settingsSecurity.substring(Routes.settings.length + 1),
+            builder: (_, _) => const SecuritySettingsScreen(),
+          ),
         ],
       ),
       ...DevRoutes.routes(),
@@ -324,7 +329,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 const List<String> _settingsPages = [
-  Routes.settingsSecurity,
   Routes.settingsExport,
   Routes.settingsAccount,
 ];
