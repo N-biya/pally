@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/notifications/notifications.dart';
 import 'package:parchi/core/router/app_router.dart';
 import 'package:parchi/core/router/start_redirect.dart';
+import 'package:parchi/core/utils/dev_log.dart';
 import 'package:parchi/features/reminders/reminder_settings.dart';
 import 'package:parchi/features/reminders/summaries.dart';
 
@@ -25,7 +25,7 @@ final remindersSetupProvider = Provider<bool?>((ref) {
       if (launch != null) router.go(launch);
       await scheduleSummaries(prefs);
     } on Object catch (e) {
-      debugPrint('Reminders setup skipped: ${e.runtimeType}');
+      devLog('Reminders setup skipped: ${e.runtimeType}');
     }
   }
 
@@ -42,6 +42,6 @@ Future<void> askNotificationPermissionOnce(WidgetRef ref) async {
     await prefs.setBool(ReminderSettings.permissionAskedKey, true);
     await AppNotifications().requestPermission();
   } on Object catch (e) {
-    debugPrint('Notification permission skipped: ${e.runtimeType}');
+    devLog('Notification permission skipped: ${e.runtimeType}');
   }
 }

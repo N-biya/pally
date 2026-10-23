@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/config/constants.dart';
 import 'package:parchi/core/config/preferences.dart';
@@ -7,6 +6,7 @@ import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/models/order.dart';
 import 'package:parchi/core/notifications/notifications.dart';
 import 'package:parchi/core/router/routes.dart';
+import 'package:parchi/core/utils/dev_log.dart';
 import 'package:parchi/features/reminders/reminder_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -82,7 +82,7 @@ class OrderReminders {
         route: Routes.order(o.id),
       );
     } on Object catch (e) {
-      debugPrint('Order reminder skipped: ${e.runtimeType}');
+      devLog('Order reminder skipped: ${e.runtimeType}');
     }
   }
 }

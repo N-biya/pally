@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/data/order_repositories.dart';
 import 'package:parchi/core/models/enums.dart';
+import 'package:parchi/core/utils/dev_log.dart';
 import 'package:parchi/features/reminders/order_reminders.dart';
 import 'package:parchi/features/reminders/reminder_settings.dart';
 import 'package:parchi/features/reminders/summaries.dart';
@@ -28,7 +28,7 @@ final reminderRebookProvider = Provider<Future<void> Function()>((ref) {
         }
       }
     } on Object catch (e) {
-      debugPrint('Reminder rebook skipped: ${e.runtimeType}');
+      devLog('Reminder rebook skipped: ${e.runtimeType}');
     }
   };
 });
