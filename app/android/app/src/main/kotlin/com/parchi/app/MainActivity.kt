@@ -53,6 +53,10 @@ class MainActivity : FlutterActivity() {
                                 WhatsAppLauncher.open(this@MainActivity, url, pkg),
                         )
                     }
+                    "installedApps" -> result.success(
+                        call.argument<List<String>>("packages").orEmpty()
+                            .filter { WhatsAppLauncher.isInstalled(this@MainActivity, it) },
+                    )
                     "recordStart" -> recordStart(result)
                     "recordLevel" -> result.success(voice.level())
                     "recordStop" -> result.success(voice.stop())

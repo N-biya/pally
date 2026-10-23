@@ -46,8 +46,11 @@ import 'package:parchi/features/prep/presentation/prep_share_bar.dart';
 import 'package:parchi/features/settings/presentation/appearance_screen.dart';
 import 'package:parchi/features/settings/presentation/business_profile_screen.dart';
 import 'package:parchi/features/settings/presentation/language_screen.dart';
+import 'package:parchi/features/settings/presentation/privacy_settings_screen.dart';
+import 'package:parchi/features/settings/presentation/reminder_settings_screen.dart';
 import 'package:parchi/features/settings/presentation/settings_screen.dart';
 import 'package:parchi/features/settings/presentation/sync_settings_screen.dart';
+import 'package:parchi/features/settings/presentation/whatsapp_settings_screen.dart';
 import 'package:parchi/features/today/presentation/today_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -297,6 +300,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.settingsSync.substring(Routes.settings.length + 1),
             builder: (_, _) => const SyncSettingsScreen(),
           ),
+          GoRoute(
+            path: Routes.settingsWhatsapp.substring(Routes.settings.length + 1),
+            builder: (_, _) => const WhatsAppSettingsScreen(),
+          ),
+          GoRoute(
+            path: Routes.settingsReminders.substring(
+              Routes.settings.length + 1,
+            ),
+            builder: (_, _) => const ReminderSettingsScreen(),
+          ),
+          GoRoute(
+            path: Routes.settingsPrivacy.substring(Routes.settings.length + 1),
+            builder: (_, _) => const PrivacySettingsScreen(),
+          ),
         ],
       ),
       ...DevRoutes.routes(),
@@ -307,9 +324,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 const List<String> _settingsPages = [
-  Routes.settingsReminders,
-  Routes.settingsWhatsapp,
-  Routes.settingsPrivacy,
   Routes.settingsSecurity,
   Routes.settingsExport,
   Routes.settingsAccount,

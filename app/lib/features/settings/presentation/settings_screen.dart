@@ -5,6 +5,8 @@ import 'package:parchi/core/data/business_repository.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/l10n/locale_controller.dart';
 import 'package:parchi/core/router/routes.dart';
+import 'package:parchi/core/settings/ai_settings.dart';
+import 'package:parchi/core/settings/whatsapp_settings.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/widgets/directional_icon.dart';
@@ -26,6 +28,11 @@ class SettingsScreen extends ConsumerWidget {
       AppLanguage.english => l10n.languageEnglish,
       AppLanguage.urdu => l10n.languageUrdu,
     };
+    final whatsAppName = switch (ref.watch(whatsAppAppProvider)) {
+      WhatsAppApp.whatsapp => l10n.whatsappPersonal,
+      WhatsAppApp.business => l10n.whatsappBusiness,
+    };
+    final aiOn = ref.watch(aiReadingEnabledProvider);
 
     Widget section(String title, List<Widget> rows) => Padding(
       padding: const EdgeInsets.only(top: AppSpace.s16),
@@ -62,11 +69,19 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ]),
           section(l10n.settingsWhatsapp, [
-            _SettingsRow(l10n.settingsWhatsapp, Routes.settingsWhatsapp),
+            _SettingsRow(
+              l10n.settingsWhatsapp,
+              Routes.settingsWhatsapp,
+              value: whatsAppName,
+            ),
             _SettingsRow(l10n.settingsReminders, Routes.settingsReminders),
           ]),
           section(l10n.settingsPrivacy, [
-            _SettingsRow(l10n.settingsPrivacy, Routes.settingsPrivacy),
+            _SettingsRow(
+              l10n.settingsPrivacy,
+              Routes.settingsPrivacy,
+              value: aiOn ? l10n.privacyAiOn : l10n.privacyAiOff,
+            ),
             _SettingsRow(l10n.settingsSecurity, Routes.settingsSecurity),
           ]),
           section(l10n.settingsData, [

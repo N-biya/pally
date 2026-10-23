@@ -574,7 +574,7 @@ Parsers live in `features/payments/domain/ocr/` with unit tests using recorded O
 | Pre-window reminder per order | `flutter_local_notifications.zonedSchedule`, scheduled when an order is saved/updated; cancelled on Ready/Delivered/Cancelled | window_start − N h |
 | Periodic sync + queued parses | `workmanager` periodic task, network constraint | 15 min |
 
-Reminder settings (times, on/off, hours before window) are device-local SharedPreferences for now (`features/reminders/reminder_settings.dart`), like the AI toggle; SET-04 adds the screen. Notifications belong to the phone, so this is intended.
+Reminder settings (times, on/off, hours before window) are device-local SharedPreferences (`features/reminders/reminder_settings.dart`), like the AI toggle and WhatsApp app choice; Settings → Reminders (SET-04) edits them, and each change rebooks both summaries and the pre-window reminders of open orders. Notifications belong to the phone, so this is intended.
 
 WorkManager timing is inexact (can drift by minutes, more under battery saver). That is acceptable for summaries; the UI says "around 8:00".
 

@@ -1,8 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Seller reminder settings (PRD REM-1…5). Device-local, like
-/// [AiReadingEnabled]: notifications belong to this phone. SET-04 adds the
-/// settings screen; these are the defaults until then.
+/// [AiReadingEnabled]: notifications belong to this phone. Edited in
+/// Settings → Reminders (SET-04).
 class ReminderSettings {
   const ReminderSettings({
     this.morningOn = true,
@@ -44,6 +44,24 @@ class ReminderSettings {
   final bool preWindowOn;
   final int preWindowHours;
   final bool captureOn;
+
+  ReminderSettings copyWith({
+    bool? morningOn,
+    int? morningMinutes,
+    bool? eveningOn,
+    int? eveningMinutes,
+    bool? preWindowOn,
+    int? preWindowHours,
+    bool? captureOn,
+  }) => ReminderSettings(
+    morningOn: morningOn ?? this.morningOn,
+    morningMinutes: morningMinutes ?? this.morningMinutes,
+    eveningOn: eveningOn ?? this.eveningOn,
+    eveningMinutes: eveningMinutes ?? this.eveningMinutes,
+    preWindowOn: preWindowOn ?? this.preWindowOn,
+    preWindowHours: preWindowHours ?? this.preWindowHours,
+    captureOn: captureOn ?? this.captureOn,
+  );
 
   Future<void> save(SharedPreferences p) async {
     await p.setBool(_morningOn, morningOn);

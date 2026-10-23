@@ -7,9 +7,6 @@ import 'package:parchi/core/utils/contact_launcher.dart';
 import 'package:parchi/core/utils/share.dart';
 import 'package:uuid/uuid.dart';
 
-/// WhatsApp Business's Android package.
-const whatsAppBusinessPackage = 'com.whatsapp.w4b';
-
 /// Opens [url] in the app [package]; false if not installed.
 typedef OpenInApp = Future<bool> Function(String url, String package);
 
@@ -65,7 +62,7 @@ class MessageSender {
       if (_app == WhatsAppApp.business) {
         opened = await _openInApp(
           ContactLauncher.waUri(phone, text: text).toString(),
-          whatsAppBusinessPackage,
+          WhatsAppApp.business.package,
         );
       }
       if (!opened) opened = await _launcher.whatsApp(phone, text: text);
