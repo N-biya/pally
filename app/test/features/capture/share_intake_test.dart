@@ -138,6 +138,37 @@ void main() {
     expect(p.rejected, 1);
   });
 
+  test('fuzz: huge, binary-looking and malformed shares stay bounded', () {
+    final huge = parsePayload({
+      'texts': ['x' * 5000000, for (var i = 0; i < 50; i++) 'order $i'],
+    })!;
+    expect(huge.texts.first.length, maxSharedTextChars);
+    expect(huge.texts, hasLength(maxSharedTexts));
+
+    // Binary disguised as text is just text: kept, bounded, never executed.
+    final binary = String.fromCharCodes([0, 1, 2, 0xFFFD, 0x7F, 10]);
+    expect(
+      parsePayload({
+        'texts': [binary],
+      })!.texts.single,
+      binary,
+    );
+
+    // Missing URI / unsupported MIME arrive as malformed or rejected files.
+    final files = parsePayload({
+      'files': [
+        {'mime': 'audio/ogg', 'kind': 'audio', 'bytes': 9},
+        {'path': '/a', 'mime': 'application/x-msdownload'},
+        'not a map',
+      ],
+      'rejected': 2,
+    })!;
+    expect(files.files, isEmpty);
+    expect(files.rejected, 2);
+    expect(parsePayload('garbage'), isNull);
+    expect(parsePayload({'texts': 'not a list'})!.texts, isEmpty);
+  });
+
   test('no platform plugin: initialShare is null', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     expect(

@@ -102,6 +102,13 @@ class MethodChannelIntake implements IntakeChannel {
 }
 
 /// Defensive decoding of the platform map; anything malformed is dropped.
+/// Longest shared text kept (SEC-02 fuzzing). A WhatsApp order is far
+/// shorter; anything bigger is cut, not stored whole in a draft.
+const int maxSharedTextChars = 20000;
+
+/// At most this many texts from one share.
+const int maxSharedTexts = 20;
+
 SharedPayload? parsePayload(Object? raw) {
   if (raw is! Map) return null;
   final texts = raw['texts'];
@@ -109,8 +116,11 @@ SharedPayload? parsePayload(Object? raw) {
   return (
     texts: [
       if (texts is List)
-        for (final t in texts)
-          if (t is String && t.trim().isNotEmpty) t,
+        for (final t in texts.take(maxSharedTexts))
+          if (t is String && t.trim().isNotEmpty)
+            t.length > maxSharedTextChars
+                ? t.substring(0, maxSharedTextChars)
+                : t,
     ],
     files: [
       if (files is List)

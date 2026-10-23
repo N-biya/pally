@@ -173,8 +173,10 @@ class MainActivity : FlutterFragmentActivity() {
         if (action != Intent.ACTION_SEND && action != Intent.ACTION_SEND_MULTIPLE) return null
 
         val texts = mutableListOf<String>()
-        intent.getStringExtra(Intent.EXTRA_TEXT)?.let { texts.add(it) }
-        intent.getCharSequenceArrayListExtra(Intent.EXTRA_TEXT)?.forEach { texts.add(it.toString()) }
+        intent.getStringExtra(Intent.EXTRA_TEXT)?.let { texts.add(it.take(MAX_TEXT_CHARS)) }
+        intent.getCharSequenceArrayListExtra(Intent.EXTRA_TEXT)
+            ?.take(MAX_TEXTS)
+            ?.forEach { texts.add(it.toString().take(MAX_TEXT_CHARS)) }
 
         val uris = streamsOf(intent, action)
 
@@ -295,6 +297,9 @@ class MainActivity : FlutterFragmentActivity() {
         private const val WINDOW_CHANNEL = "parchi/window"
         private const val PICK_AUDIO = 4201
         private const val REQ_MIC = 4202
+        // Mirrors maxSharedTextChars / maxSharedTexts in intake_channel.dart.
+        private const val MAX_TEXT_CHARS = 20_000
+        private const val MAX_TEXTS = 20
         private const val MAX_AUDIO_BYTES = 5L * 1024 * 1024
         private const val MAX_IMAGE_BYTES = 15L * 1024 * 1024
         private const val MAX_AUDIO_MS = 3L * 60 * 1000

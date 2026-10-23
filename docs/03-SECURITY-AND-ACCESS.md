@@ -297,6 +297,8 @@ What's collected, why, AI processing by Google and its data-use terms on the fre
 Pakistan's data protection legislation has been in draft/progress; follow the principles above (consent, minimization, deletion) regardless. Not legal advice; review before scaling beyond a portfolio.
 
 ## 10. Security testing checklist (before beta)
+Status and evidence: `docs/security-review.md` (SEC-02).
+
 - [ ] RLS test suite (SQL or Deno): user A cannot select/insert/update any row of business B for **every** table; anon role gets nothing.
 - [ ] Cross-business reference trigger tests (order_item → foreign order, etc.).
 - [ ] `ai_daily_quota` not updatable by client.
