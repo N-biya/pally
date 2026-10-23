@@ -4,6 +4,7 @@
  */
 export type ErrorCode =
   | "unauthorized"
+  | "reauth_required"
   | "no_business"
   | "invalid_input"
   | "payload_too_large"
@@ -15,6 +16,7 @@ export type ErrorCode =
 
 const STATUS: Record<ErrorCode, number> = {
   unauthorized: 401,
+  reauth_required: 403,
   no_business: 403,
   invalid_input: 400,
   payload_too_large: 413,

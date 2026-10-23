@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/router/app_shell.dart';
-import 'package:parchi/core/router/placeholder_screen.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/router/start_redirect.dart';
 import 'package:parchi/dev/dev_routes.dart';
@@ -43,8 +42,10 @@ import 'package:parchi/features/orders/presentation/orders_screen.dart';
 import 'package:parchi/features/payments/presentation/record_payment_screen.dart';
 import 'package:parchi/features/prep/presentation/prep_list_screen.dart';
 import 'package:parchi/features/prep/presentation/prep_share_bar.dart';
+import 'package:parchi/features/settings/presentation/account_screen.dart';
 import 'package:parchi/features/settings/presentation/appearance_screen.dart';
 import 'package:parchi/features/settings/presentation/business_profile_screen.dart';
+import 'package:parchi/features/settings/presentation/delete_account_screen.dart';
 import 'package:parchi/features/settings/presentation/export_screen.dart';
 import 'package:parchi/features/settings/presentation/language_screen.dart';
 import 'package:parchi/features/settings/presentation/privacy_settings_screen.dart';
@@ -59,8 +60,6 @@ final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// App router (FE §4). Tabs live in a [StatefulShellRoute]; everything else
 /// is full-screen on the root navigator.
-///
-/// Feature tickets swap each [_placeholder] for the real screen.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref
@@ -282,8 +281,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.settings,
         builder: (_, _) => const SettingsScreen(),
         routes: [
-          for (final path in _settingsPages)
-            _route(path.substring(Routes.settings.length + 1)),
           GoRoute(
             path: Routes.settingsBusiness.substring(Routes.settings.length + 1),
             builder: (_, _) => const BusinessProfileScreen(),
@@ -324,6 +321,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.settingsExport.substring(Routes.settings.length + 1),
             builder: (_, _) => const ExportScreen(),
           ),
+          GoRoute(
+            path: Routes.settingsAccount.substring(Routes.settings.length + 1),
+            builder: (_, _) => const AccountScreen(),
+            routes: [
+              GoRoute(
+                path: 'delete',
+                builder: (_, _) => const DeleteAccountScreen(),
+              ),
+            ],
+          ),
         ],
       ),
       ...DevRoutes.routes(),
@@ -332,25 +339,6 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
-
-const List<String> _settingsPages = [
-  Routes.settingsAccount,
-];
-
-GoRoute _route(
-  String path, {
-  List<RouteBase> children = const [],
-  bool fullScreen = false,
-  List<PlaceholderLink> links = const [],
-}) => GoRoute(
-  path: path,
-  parentNavigatorKey: fullScreen ? _rootKey : null,
-  builder: (context, state) => _placeholder(links),
-  routes: children,
-);
-
-Widget _placeholder(List<PlaceholderLink> links) =>
-    PlaceholderScreen(links: links);
 
 /// `YYYY-MM-DD` route parameter → Karachi day as UTC midnight; today if bad.
 DateTime _dayParam(String? raw) {
