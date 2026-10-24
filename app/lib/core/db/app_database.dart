@@ -31,13 +31,14 @@ part 'app_database.g.dart';
     SyncState,
     CaptureDrafts,
     PrepChecks,
+    Expenses,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   /// Synced tables in pull/dependency order (ARCH §5).
   static const syncedTables = [
@@ -51,6 +52,7 @@ class AppDatabase extends _$AppDatabase {
     'payments',
     'message_templates',
     'message_log',
+    'expenses',
   ];
 
   /// Upgrade steps keyed by the version being upgraded *from*.
@@ -63,6 +65,11 @@ class AppDatabase extends _$AppDatabase {
     // v4 (PSEC-01): normalised transaction ID (its lookup index is made in
     // beforeOpen).
     3: (m, db) => m.addColumn(db.payments, db.payments.transactionRefNorm),
+    // v5 (V2-G-02): expense log.
+    4: (m, db) async {
+      await m.createTable(db.expenses);
+      await m.createIndex(db.expensesBusinessDateIdx);
+    },
   };
 
   @override

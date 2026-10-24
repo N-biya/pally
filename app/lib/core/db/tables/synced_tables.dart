@@ -192,3 +192,15 @@ class MessageLog extends Table with SyncedColumns, BusinessScoped {
       text().map(const DbEnumConverter(TemplateKind.values)).nullable()();
   DateTimeColumn get openedAt => dateTime()();
 }
+
+/// Expense log (V2-G-02). [date] is a Karachi calendar day.
+@DataClassName('ExpenseRow')
+@TableIndex(name: 'expenses_business_date_idx', columns: {#businessId, #date})
+class Expenses extends Table with SyncedColumns, BusinessScoped {
+  TextColumn get date => text().map(const DateOnlyConverter())();
+  TextColumn get category =>
+      text().map(const DbEnumConverter(ExpenseCategory.values))();
+  IntColumn get amount => integer()();
+  TextColumn get note => text().nullable()();
+  TextColumn get receiptPath => text().nullable()();
+}

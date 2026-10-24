@@ -5,6 +5,7 @@ import 'package:parchi/core/db/database_opener.dart';
 import 'package:parchi/core/db/mappers/business_mappers.dart';
 import 'package:parchi/core/db/mappers/catalog_mappers.dart';
 import 'package:parchi/core/db/mappers/customer_mappers.dart';
+import 'package:parchi/core/db/mappers/expense_mappers.dart';
 import 'package:parchi/core/db/mappers/order_mappers.dart';
 import 'package:parchi/core/db/mappers/payment_messaging_mappers.dart';
 import 'package:parchi/core/models/enums.dart';
@@ -233,6 +234,17 @@ void main() {
         (r) => r.toDomain(),
         (m) => m.toWire(),
         messageLogFromWire,
+      ),
+    );
+    test(
+      'expense',
+      () => roundTrip(
+        db.expenses,
+        fullExpense(),
+        (m) => m.toRow(),
+        (r) => r.toDomain(),
+        (m) => m.toWire(),
+        expenseFromWire,
       ),
     );
 

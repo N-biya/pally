@@ -54,6 +54,11 @@ class MoreScreen extends ConsumerWidget {
             Routes.insights,
           ),
           link(
+            PhosphorIconsRegular.receipt,
+            l10n.moreExpenses,
+            Routes.expenses,
+          ),
+          link(
             PhosphorIconsRegular.chatText,
             l10n.moreTemplates,
             Routes.templates,

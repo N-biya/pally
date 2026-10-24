@@ -1203,5 +1203,22 @@
   "privacyIntro": "What is sent to AI, and why",
   "privacyOffNote": "With AI off, shared orders wait for you to fill them in yourself.",
   "privacyAiOn": "AI on",
-  "privacyAiOff": "AI off"
+  "privacyAiOff": "AI off",
+  "moreExpenses": "Expenses",
+  "expensesTitle": "Expenses",
+  "expenseAdd": "Add expense",
+  "expenseEdit": "Edit expense",
+  "expenseAmount": "Amount",
+  "expenseAmountRequired": "Enter how much you spent",
+  "expenseCategory": "Category",
+  "expenseNote": "Note (optional)",
+  "expenseDelete": "Delete expense",
+  "expenseDeleteTitle": "Delete this expense?",
+  "expenseDeleteBody": "It will be removed from your totals.",
+  "expenseIngredients": "Ingredients",
+  "expensePackaging": "Packaging",
+  "expenseDelivery": "Delivery",
+  "expenseOther": "Other",
+  "expensesEmptyTitle": "No expenses yet",
+  "expensesEmptyBody": "Log what you spend on ingredients, packaging and delivery to see your real profit."
 }

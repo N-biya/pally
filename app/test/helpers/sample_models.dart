@@ -2,6 +2,7 @@ import 'package:parchi/core/models/business.dart';
 import 'package:parchi/core/models/catalog.dart';
 import 'package:parchi/core/models/customer.dart';
 import 'package:parchi/core/models/enums.dart';
+import 'package:parchi/core/models/expense.dart';
 import 'package:parchi/core/models/messaging.dart';
 import 'package:parchi/core/models/order.dart';
 import 'package:parchi/core/models/payment.dart';
@@ -175,6 +176,20 @@ MessageLogEntry fullLog() => MessageLogEntry(
   customerId: 'c1',
   templateKind: TemplateKind.thankYou,
   openedAt: t0,
+  createdAt: t0,
+  updatedAt: t1,
+  serverUpdatedAt: t1,
+  deletedAt: t1,
+);
+
+Expense fullExpense() => Expense(
+  id: 'e1',
+  businessId: bizId,
+  date: DateTime.utc(2026, 10, 17),
+  category: ExpenseCategory.packaging,
+  amountPaisa: 125050,
+  note: 'Cake boxes',
+  receiptPath: '$bizId/e1.jpg',
   createdAt: t0,
   updatedAt: t1,
   serverUpdatedAt: t1,

@@ -169,3 +169,16 @@ enum OutboxOp implements DbEnum {
   @override
   final String dbValue;
 }
+
+/// Expense log categories (V2-G-02).
+enum ExpenseCategory implements DbEnum {
+  ingredients('ingredients'),
+  packaging('packaging'),
+  delivery('delivery'),
+  other('other')
+  ;
+
+  const ExpenseCategory(this.dbValue);
+  @override
+  final String dbValue;
+}

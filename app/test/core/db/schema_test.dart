@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parchi/core/db/app_database.dart';
 import 'package:parchi/core/db/database_opener.dart';
 import 'package:parchi/core/db/mappers/customer_mappers.dart';
+import 'package:parchi/core/db/mappers/expense_mappers.dart';
 
 import '../../helpers/sample_models.dart';
 
@@ -20,10 +23,10 @@ void main() {
           .map((r) => r.read<String>('name'))
           .toSet();
 
-  test('schema version 4', () async {
-    expect(db.schemaVersion, 4);
+  test('schema version 5', () async {
+    expect(db.schemaVersion, 5);
     final v = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(v.read<int>('user_version'), 4);
+    expect(v.read<int>('user_version'), 5);
   });
 
   test('v1 → v2 adds capture_drafts.source, keeping old drafts', () async {
@@ -76,6 +79,7 @@ void main() {
         'payments_txref_idx',
         'payments_txref_norm_idx',
         'customers_business_phone_uq',
+        'expenses_business_date_idx',
       ]),
     );
   });
@@ -123,6 +127,25 @@ void main() {
     expect(row.failed, isFalse);
   });
 
+  test('v4 → v5 creates the expenses table and index', () async {
+    final dir = await Directory.systemTemp.createTemp('v4');
+    final file = File('${dir.path}/app.db');
+    final v4 = AppDatabase(NativeDatabase(file));
+    await v4.customStatement('DROP TABLE expenses');
+    await v4.customStatement('PRAGMA user_version = 4');
+    await v4.close();
+    final db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    await db.into(db.expenses).insert(fullExpense().toRow());
+    expect(await db.select(db.expenses).get(), hasLength(1));
+    final idx = await db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE name = 'expenses_business_date_idx'",
+        )
+        .get();
+    expect(idx, hasLength(1));
+  });
+
   test('upgrading with no registered step fails loudly', () async {
     final future = _FutureDatabase();
     addTearDown(future.close);
@@ -139,17 +162,17 @@ const _paymentsV3 =
     'CREATE TABLE payments (id TEXT NOT NULL PRIMARY KEY, '
     'business_id TEXT NOT NULL, transaction_ref TEXT, deleted_at TEXT)';
 
-/// A pretend v4 file opened by a v5 app with no v4→v5 step registered.
+/// A pretend v5 file opened by a v6 app with no v4→v5 step registered.
 class _FutureDatabase extends AppDatabase {
   _FutureDatabase()
     : super(
         NativeDatabase.memory(
           setup: (raw) {
-            raw.execute('PRAGMA user_version = 4');
+            raw.execute('PRAGMA user_version = 5');
           },
         ),
       );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 }

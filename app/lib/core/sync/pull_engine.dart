@@ -5,6 +5,7 @@ import 'package:parchi/core/db/full_row.dart';
 import 'package:parchi/core/db/mappers/business_mappers.dart';
 import 'package:parchi/core/db/mappers/catalog_mappers.dart';
 import 'package:parchi/core/db/mappers/customer_mappers.dart';
+import 'package:parchi/core/db/mappers/expense_mappers.dart';
 import 'package:parchi/core/db/mappers/order_mappers.dart';
 import 'package:parchi/core/db/mappers/payment_messaging_mappers.dart';
 import 'package:parchi/core/db/mappers/wire_base.dart';
@@ -158,6 +159,7 @@ class PullEngine {
           messageTemplateFromWire(j).toRow(),
         ),
         'message_log' => fullRow<MessageLogRow>(messageLogFromWire(j).toRow()),
+        'expenses' => fullRow<ExpenseRow>(expenseFromWire(j).toRow()),
         _ => throw ArgumentError.value(table, 'table', 'not synced'),
       };
 

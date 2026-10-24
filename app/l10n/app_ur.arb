@@ -710,5 +710,22 @@
   "privacyIntro": "AI کو کیا بھیجا جاتا ہے، اور کیوں",
   "privacyOffNote": "AI بند ہو تو شیئر کیے گئے آرڈر آپ خود بھریں گے۔",
   "privacyAiOn": "AI آن",
-  "privacyAiOff": "AI بند"
+  "privacyAiOff": "AI بند",
+  "moreExpenses": "اخراجات",
+  "expensesTitle": "اخراجات",
+  "expenseAdd": "خرچہ لکھیں",
+  "expenseEdit": "خرچہ بدلیں",
+  "expenseAmount": "رقم",
+  "expenseAmountRequired": "کتنا خرچ ہوا، لکھیں",
+  "expenseCategory": "قسم",
+  "expenseNote": "نوٹ (اختیاری)",
+  "expenseDelete": "خرچہ مٹائیں",
+  "expenseDeleteTitle": "یہ خرچہ مٹا دیں؟",
+  "expenseDeleteBody": "یہ آپ کے حساب سے نکل جائے گا۔",
+  "expenseIngredients": "سامان",
+  "expensePackaging": "پیکنگ",
+  "expenseDelivery": "ڈیلیوری",
+  "expenseOther": "دیگر",
+  "expensesEmptyTitle": "ابھی کوئی خرچہ نہیں",
+  "expensesEmptyBody": "سامان، پیکنگ اور ڈیلیوری کا خرچہ لکھیں تاکہ اصل منافع نظر آئے۔"
 }
