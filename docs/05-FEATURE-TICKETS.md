@@ -739,6 +739,8 @@ Build after 1.0, prioritized by beta feedback. Suggested order: V2-F, V2-G, V2-A
 
 ## V2-A — Auto-capture from WhatsApp notifications (opt-in)
 
+> **Skipped (owner decision, 2026-10-25):** reading notifications is too privacy-sensitive, and orders will arrive in the app directly (Phase 6 web orders). Don't build.
+
 ### V2-A-01 · Native notification listener plugin
 **Size:** L · **Refs:** PRD §7
 Kotlin `NotificationListenerService` exposed via platform channel / event channel.
@@ -799,6 +801,8 @@ Kotlin `NotificationListenerService` exposed via platform channel / event channe
 - For a date range, multiply recipe lines by prep quantities; aggregate by ingredient with unit conversion (g/kg, ml/L, pieces); share as text; tick-off list.
 
 ## V2-D — Team mode
+
+> **Skipped (owner decision, 2026-10-25):** single-seller app for now. Don't build unless asked.
 
 ### V2-D-01 · Invitations and membership
 **Size:** L · **Refs:** SEC §3 (v2 role matrix)
@@ -861,6 +865,8 @@ Kotlin `NotificationListenerService` exposed via platform channel / event channe
 > Spec only. Meta charges for most business-initiated template messages and requires business verification. Build only if the project moves beyond free.
 
 ### V2-H-01 · Integration design
+> **Done:** `docs/whatsapp-cloud-api.md`. V2-H-02 stays unbuilt (paid).
+
 **Size:** M
 **Acceptance criteria**
 - Document: Meta app setup, phone number registration, template approval for confirmation/reminder/ready messages, webhook edge function for delivery status, per-business credential storage (encrypted, server-side only), cost estimate per month.
