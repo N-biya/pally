@@ -50,7 +50,7 @@ Parchi never reads WhatsApp automatically in the MVP. The seller stays in contro
 - Sending WhatsApp messages automatically (requires paid WhatsApp Cloud API; out of scope).
 - Multiple staff accounts (v2).
 - iOS.
-- Payments processing (Parchi records payments, it never moves money).
+- Payments processing (Parchi records payments, it never moves money). Still true in Phase 6: the order page shows the seller's own account details; Pally never takes card payments or holds customer money.
 - Accounting, tax, inventory of raw materials (ingredient planning is v2).
 
 ## 4. Target users
@@ -158,7 +158,7 @@ Priority: **P0** = must ship, **P1** = should ship, **P2** = nice to have.
 |---|---|---|
 | PAY-1 | Record payment: amount, method (cash, JazzCash, Easypaisa, bank transfer, other), type (advance, partial, final, refund), date, transaction reference, note. | P0 |
 | PAY-2 | Attach a payment screenshot; on-device OCR pre-fills amount, transaction ID, date, and method. | P0 |
-| PAY-3 | Warn on duplicate transaction reference within the business. | P0 |
+| PAY-3 | Duplicate transaction reference within the business is **blocked**, not just warned (changed 2026-10-24; see PAY-7). | P0 |
 | PAY-4 | Balance shown on every order; customer khata shows total outstanding across orders. | P0 |
 | PAY-5 | "Collect on delivery" amount computed per order and totalled on the delivery list. | P0 |
 | PAY-6 | Screenshot can be shared into Parchi directly and matched to a suggested order (same customer, unpaid, closest date). | P1 |
@@ -218,12 +218,65 @@ Priority: **P0** = must ship, **P1** = should ship, **P2** = nice to have.
 | SET-9 | Delete account (all data, irreversible, with confirmation). | P0 |
 | SET-10 | Privacy explanation: what is sent to AI and why. | P0 |
 
+### 6.12 Customer side and trust (Phase 6)
+
+**Why.** Customers don't want to scroll a WhatsApp chat or ask "what do you have?" to order one thing; they want an organised menu to order from. Shopify offers that, but it is built for card payments, stock and shipping, costs dollars, needs a card, and does nothing after the order. Pally's answer: **every seller gets an order page — a normal web link, no app for the customer — generated from the catalogue they already keep in Pally, and the order lands straight in the seller's app**, where prep, delivery, payments and messages already run.
+
+**Positioning:** *Shopify gives you a shop window. Pally gives you the shop window and runs the kitchen behind it — with JazzCash/Easypaisa/bank payments, made-to-order dates and capacity, in Urdu, at a price home sellers can pay.*
+
+**Principle:** Phase 6 opens Pally to the public internet and handles customer payment proofs, so **security and privacy are release gates, not polish** (SEC §11). Nothing in this phase goes public until its security tests pass.
+
+#### Payment integrity (built first)
+| ID | Requirement | P |
+|---|---|---|
+| PAY-7 | A transaction reference already used in the business **cannot be saved again**. The seller sees the existing payment (order, amount, date) and can open it; there is no "save anyway". References are compared normalised (trimmed, upper-case, spaces and dashes removed). Enforced on the phone **and** by a unique constraint on the server, so two phones or a crafted request can't bypass it. | P0 |
+| PAY-8 | **Suspicious-payment checks** on every screenshot: same image already used (hash), screenshot date before the order existed, amount different from the balance due, transaction ID missing or unreadable. Each shows a "Needs checking" flag with the reason. | P0 |
+| PAY-9 | **Verification state** per payment: *verified* (seller confirmed it in their JazzCash/Easypaisa/bank app), *unverified*, *rejected*. Payments the seller records are verified by default; payments a customer claims on the order page start *unverified* and **don't reduce the balance** until the seller verifies them. | P0 |
+| PAY-10 | **Tamper-evident payment history**: every create, edit, verify, reject and delete is recorded (who, when, old/new amount) and shown on the payment. The history can't be edited or deleted from the app. | P1 |
+| PAY-11 | Changing the payment details shown to customers (account name, JazzCash/Easypaisa number, IBAN) needs a fresh sign-in, shows a notice in the app, and is recorded in the history — so a stolen session can't quietly redirect customers' money. | P0 |
+
+#### Customer order page
+| ID | Requirement | P |
+|---|---|---|
+| WEB-1 | Seller turns on an order page in Settings: picks a link name (`…/sweettooth`), which products are shown, intro text, and which payment details to show. One tap to share the link (WhatsApp, Instagram bio, QR code). | P0 |
+| WEB-2 | Customers open the link in any phone browser — **no app, no account**. They see the menu with photos, prices and variants, grouped by category, in English or Urdu. | P0 |
+| WEB-3 | Customer picks items and quantities, a note per item (e.g. cake message), delivery or pickup, and a date and time slot. **Full days, closed days and past cutoffs are not offered** (CAPX-1, CAPX-2). | P0 |
+| WEB-4 | Customer gives name, WhatsApp number, and an address only for delivery. A short privacy notice and a consent checkbox come before sending. | P0 |
+| WEB-5 | After placing: a confirmation with the request number, total, the seller's payment details, and an optional payment-screenshot upload. | P0 |
+| WEB-6 | Page orders arrive in the app as **order requests** with a notification. The seller accepts (it becomes a normal order, no AI needed), edits, or declines with a reason. Prices and totals are always recomputed by Pally, never taken from the browser. | P0 |
+| WEB-7 | Customer gets a private status link (Received → Confirmed → Being made → On the way → Delivered) showing only order number, items, total, balance and status — no address or phone. It stops working 30 days after the order is closed. | P1 |
+| WEB-8 | "Order on WhatsApp instead" pre-fills the basket as a WhatsApp message to the seller, for customers who prefer chatting. | P1 |
+| WEB-9 | Seller can pause the page instantly ("Not taking orders until …"); the page says so politely. | P0 |
+| WEB-10 | The page follows the seller's theme and the Kitchen Ledger look, loads fast on slow mobile data, and works on old Android browsers. | P1 |
+
+#### Capacity and cutoffs
+| ID | Requirement | P |
+|---|---|---|
+| CAPX-1 | Per-day capacity (ORD-8 product capacities plus an optional max orders per day) shown on the calendar as how full each day is; full days close on the order page automatically. | P0 |
+| CAPX-2 | Closed dates and cutoffs: holidays, "Eid orders close on the 25th", minimum notice (e.g. order 2 days ahead), last order time for next-day delivery. | P0 |
+
+#### Growth tools (sent on WhatsApp from the seller's own number)
+| ID | Requirement | P |
+|---|---|---|
+| GROW-1 | **Menu card**: a WhatsApp-Status-ready image/PDF of the menu in the paper-and-stamp style, EN/UR, with the order-page link and QR. | P1 |
+| GROW-2 | **Receipt image**: the parchi as an image with payment details, to send after confirming. | P1 |
+| GROW-3 | **Win-back lists**: last Eid's customers (or any season), regulars, customers not seen for 60 days — each with a ready message for click-to-chat. | P1 |
+| GROW-4 | **Polite balance reminders** for open khata balances: gentle wording, one tap, at most once every 3 days per customer. | P1 |
+
+Profit per order (V2-C ingredient planning, V2-G expenses and profit) is pulled into Phase 6, after the order page.
+
+#### Plans (decision needed before PLAN tickets)
+| ID | Requirement | P |
+|---|---|---|
+| PLAN-1 | **Open decision: portfolio project or business.** If business: a free plan (app + order page with "Order page by Pally", up to ~30 page orders a month) and a paid plan in rupees (~Rs 500–1,500/month): unlimited orders, more AI reads, payment checks, profit reports, no branding / custom link, team accounts. | P2 |
+| PLAN-2 | Limits are enforced on the server, never only in the app. Plans are paid by JazzCash/Easypaisa/bank transfer and confirmed by the Pally team. Pally never collects or holds customers' order money. | P2 |
+
 ## 7. v2 scope (specified in full in the ticket list)
 
 | Area | Summary |
 |---|---|
 | **Auto-capture** | Opt-in Android notification listener reads incoming WhatsApp notifications and suggests "Looks like an order — add it?" in an inbox. |
-| **Public order page** | A shareable web link with the seller's menu; customer orders land in Parchi's inbox. |
+| ~~Public order page~~ | **Moved to Phase 6** (§6.12): it is now the customer side of the product, not a v2 extra. |
 | **Ingredient planning** | Recipes per product variant; shopping list for a date range. |
 | **Team mode** | Owner, helper, and rider roles; rider app view of today's deliveries. |
 | **Monthly report PDF** | Revenue, top items, top customers, outstanding. |
@@ -279,6 +332,9 @@ Portfolio project, so metrics are for the case study:
 | Sellers don't trust sending data to AI | Clear privacy screen; redaction; manual mode always available. |
 | WhatsApp changes share behaviour | Paste flow as fallback. |
 | Looks generic | Dedicated design language in `04-FRONTEND-SPEC.md`; strict anti-generic rules. |
+| Order page abused: fake orders, spam, scraping (Phase 6) | Bot check, rate limits, server-side prices and capacity, seller accepts every request; SEC §11. |
+| Account takeover redirects customers' payments (Phase 6) | Fresh sign-in + notice + history for payment-detail changes (PAY-11). |
+| Fake or reused payment screenshots | Hard block on reused transaction IDs (PAY-7), suspicious-payment checks (PAY-8), unverified state for customer claims (PAY-9). |
 
 ## 12. Release plan
 
@@ -288,8 +344,11 @@ Portfolio project, so metrics are for the case study:
 | **Beta** (3–5 real sellers, Play closed testing) | + payments, prep/delivery, messages, reminders. |
 | **1.0** (Play Store production) | + dashboard, settings, export, polish, privacy policy, demo video, case study. |
 | **v2** | Backlog in `05-FEATURE-TICKETS.md`, prioritized by beta feedback. |
+| **Phase 6** | Customer side and trust: payment integrity first, then the order page, capacity and cutoffs, growth tools, profit, plans (if a business). Security gate before the order page goes public. |
 
 ## 13. Open questions (decide during beta)
 1. Should "New" orders be included in the prep list by default, or only Confirmed?
 2. Do sellers want Urdu digits (۱۲۳) as an option?
 3. Is a per-day AI quota of 60 parses enough for the busiest sellers?
+4. Is Pally a portfolio project or a business? Decides PLAN-1/PLAN-2, paid infrastructure, and case study vs launch plan.
+5. Order-page address: a custom domain (e.g. `pally.pk`, small yearly cost) or a free `*.pages.dev` address?

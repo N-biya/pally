@@ -227,6 +227,11 @@ Plus a tip at the bottom: "Fastest: in WhatsApp, long-press the message → Shar
 /today
 /today/prep/:date
 /today/delivery/:date
+/requests                       (Phase 6: order requests inbox)
+/requests/:id
+/settings/order-page            (Phase 6)
+/settings/payment-details       (Phase 6)
+/customers/win-back             (Phase 6)
 /orders                         (list with view switcher)
 /orders/calendar
 /orders/:id
@@ -390,7 +395,7 @@ Same layout as Review without AI highlights. Customer search-or-create at top; i
 - Type: Advance / Partial / Final / Refund.
 - Date & time, Transaction ID, Note.
 - **Screenshot**: "Add screenshot" → picker; after OCR, fields fill with `AiField` highlights and a thumbnail; "Detected: JazzCash · Rs 2,000 · TID 0123456789".
-- Duplicate TID → blocking dialog: "This transaction ID was already used for order #1011 (Rs 2,000, 12 Oct). Save anyway?"
+- Duplicate TID → **blocking** dialog with no way to save (PAY-7, changed in Phase 6): "This transaction ID was already used — order #1011, Rs 2,000, 12 Oct." Actions: "Open that payment" / "Change the ID". Same for a screenshot already used. See §12.3.
 - From share intent with no order: "Which order is this for?" list of suggested unpaid orders (same customer name if detected, nearest dates).
 
 ### 5.12 Prep list (PRP-1…5)
@@ -490,3 +495,70 @@ Grouped list (sections: Business, Appearance, Language, WhatsApp, Reminders, Pri
 - Screens consume only `core/widgets` + tokens. No inline styling except layout.
 - Keep widgets small: screen file < 300 lines; extract sections into private widgets in the same feature folder.
 - Every screen has at least one widget test and one golden (light LTR); key screens also dark + RTL goldens.
+
+## 11. Customer order page (web, Phase 6)
+
+The customer's first contact with Pally. It must feel like **the seller's own menu card**, not a Pally store, and not like a template web shop. Same Kitchen Ledger language: paper, ink, one stamp colour, receipt numbers.
+
+### 11.1 Principles
+- **Mobile first, one column, one hand.** Most customers open it from WhatsApp or Instagram on a mid-range phone with slow data.
+- **The seller is the brand.** Business name in Fraunces at the top, their colours (from their theme), their intro line. Pally appears only as a small footer line ("Order page by Pally") and in the free plan.
+- **Order in under a minute:** menu → basket → details → done. No sign-up, no account, no app.
+- **Urdu is equal**: EN/UR toggle at the top (remembers choice in `localStorage`), full RTL, Nastaliq for Urdu text, prices in the mono receipt face in both.
+- Light theme only for v1 of the page (customers' browsers vary); follows `prefers-reduced-motion`.
+- Budget: first load < 150 KB excluding product photos; usable before photos load; works without JavaScript enough to show "Please enable JavaScript to order" plus the seller's WhatsApp link.
+
+### 11.2 Screens
+1. **Menu** — header (name, intro, "Orders for: Tue 28 Oct onwards" from min notice, paused banner if paused); category chips that scroll the list; product rows: photo (square, rounded `slip` radius), name, short description (2 lines), price in mono ("from Rs 1,500" when variants differ). Tap → item sheet. Sticky **basket bar** at the bottom: "2 items · Rs 4,700 — View order" in ink, appears once something is added.
+2. **Item sheet** — photo, name, description, variant chips (1 lb / 2 lb), quantity stepper (48 dp), optional note ("Message on cake", 120 chars), "Add · Rs 3,200".
+3. **Your order** — the basket rendered as a **parchi slip** (perforated edge, mono prices, dotted leaders to totals), edit/remove per line, then:
+   - Delivery or pickup (segmented; pickup shows the seller's area only, not their address).
+   - Date: a horizontal day strip of the next 30 days; closed/full days are shown struck-through with "Full" / "Closed" (never hidden silently, so customers understand why).
+   - Time slot chips from the seller's time windows.
+   - Name, WhatsApp number (+92 prefilled, numeric keyboard), address (delivery only), note.
+   - Consent checkbox + one-line notice (SEC §11.2), Turnstile check (invisible when possible).
+   - **Place order** — the single stamp-coloured action.
+4. **Placed** — a stamped "RECEIVED" parchi with request number and total; "{Seller} will confirm on WhatsApp"; payment box with the seller's account title, number (copy button), method; "Upload payment screenshot (optional)"; "Save this page to check your order" (status link). Never says "confirmed" until the seller accepts.
+5. **Status** (`/s#t=…`) — order number, items, total, paid (verified only), balance, and a vertical stamp timeline: Received → Confirmed → Being made → On the way → Delivered (or "Declined: {reason}"). No address, no phone. "Message {seller} on WhatsApp" button.
+6. **Paused / not found** — friendly illustration, "{Seller} isn't taking orders right now" with their WhatsApp link; not-found never reveals whether a slug exists.
+
+### 11.3 States and errors (page)
+Loading skeleton (paper lines), offline ("You're offline — your basket is saved, try again"), slot became full while ordering ("Friday just filled up — pick another day", basket kept), rate-limited ("Too many tries, wait a few minutes"), bot check failed (retry), server waking up (free tier cold start: "Getting the menu…" up to 10 s, then retry button).
+
+### 11.4 Accessibility (page)
+Semantic HTML (buttons, labels, landmarks), visible focus, 48 px targets, colour never the only signal (full days say "Full"), `lang`/`dir` set per language, contrast AA using the seller's theme corrected by the same engine rules as the app.
+
+## 12. App screens added in Phase 6
+
+### 12.1 Settings → Order page (WEB-1, WEB-9)
+- Off/on switch; link name field with live availability and the full link shown in LTR mono; "Share link" and "Show QR" (QR as a stamped card).
+- Products: checklist of catalogue items with "Shown on page" toggles (default off for new products).
+- Intro text (140 chars), minimum notice, cutoffs and closed dates (CAPX-2), max orders per day (CAPX-1).
+- Payment details shown to customers → §12.4.
+- **Pause orders** (until a date) as a prominent secondary action; a paused page shows a banner on Today.
+- Preview: "See what customers see" opens the page in the browser.
+
+### 12.2 Requests inbox (WEB-6)
+- Reached from Today's "Needs attention" ("3 new order requests") and the capture queue.
+- Each request is a parchi with a **"REQUEST"** stamp, customer name, date/slot, items, total, and claimed payment (if a screenshot was uploaded: "Rs 1,000 claimed · not checked").
+- Open → the existing Review screen layout (same `AiField`-style highlighting for anything unusual, e.g. new customer, day near capacity), actions: **Accept** (stamp), Edit then accept, **Decline** (reason chips: Full, Can't deliver there, Not available, Spam / other). Accept offers the WhatsApp confirmation message.
+
+### 12.3 Payment checks (PAY-7…10)
+- Duplicate TID or screenshot: blocking sheet (not a dialog with Save anyway), danger tone, shows the existing payment as a mini slip, actions "Open that payment" / "Change the ID" / "Cancel".
+- "Needs checking" flags: amber `warning` chip on the payment row and the order's money panel, with the reason in plain words ("Screenshot is from before this order was made", "Amount is Rs 500 less than due").
+- Verification: unverified payments show dashed borders and "Not checked" stamp; **Verify** asks the seller to confirm "I checked this in my JazzCash/Easypaisa/bank app"; **Reject** asks for a reason. Balances show "Paid Rs 2,000 · Rs 1,000 claimed, not checked".
+- Payment history: a quiet timeline at the bottom of the payment ("Created by you · 12 Oct 4:10 pm", "Amount changed Rs 2,000 → Rs 2,500").
+
+### 12.4 Settings → Payment details (PAY-11)
+- List of accounts customers see (method, title, number in LTR mono with masking except last 4 when not editing).
+- Add/change → sign in again → "Changes go live on Sat 25 Oct, 4:10 pm (24 hours). We'll show the old details until then." Pending change shown with a countdown and **Cancel change**.
+- Banner on Today while a change is pending.
+
+### 12.5 Growth tools (GROW-1…4)
+- **Menu card**: Catalog → "Share menu card" → preview of a portrait card (paper, business name, products and prices in mono, QR to the order page) → share. EN/UR toggle.
+- **Receipt image**: Order detail → "Send receipt" → the parchi as an image with payment details, then click-to-chat.
+- **Win-back**: Customers → "Bring customers back" → segments (Last Eid, Regulars, Not seen in 60 days) with counts → pick template → send one by one (click-to-chat queue with "Next").
+- **Balance reminders**: on a customer's khata, "Send polite reminder" (disabled with "Reminded 1 day ago" within 3 days).
+
+### 12.6 Calendar capacity (CAPX-1)
+Calendar days show a thin fill bar under the date (rule colour → warning at 80% → danger when full) and a "Full" stamp; closed days are struck through.

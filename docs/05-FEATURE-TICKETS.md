@@ -14,7 +14,8 @@ Build tickets **in order** within each phase. Each ticket should be one focused 
 | **2. Core loop (Alpha)** | CAT, CUS, ORD, AI, CAP | Share a WhatsApp message → reviewed order saved, works offline |
 | **3. Run the day (Beta)** | SYNC, PAY, PRP, DLV, MSG, REM | Payments, prep/delivery lists, messages, reminders, cloud sync |
 | **4. Polish & launch (1.0)** | INS, SET, SEC, QA, REL | Insights, settings, security tests, Play Store release, case study |
-| **5. v2** | V2-* | Auto-capture, public order page, team mode, and more |
+| **5. v2** | V2-* | Auto-capture, team mode, and more (public order page moved to Phase 6) |
+| **6. Customer side & trust** | PSEC, WEB, CAPX, GROW, P6QA, PLAN | Payment integrity, customer order page (no app needed), capacity and cutoffs, growth tools; security gate before going public |
 
 ---
 
@@ -711,7 +712,7 @@ Create the repo layout (`app/`, `supabase/`, `tools/`, `docs/`, `.github/`). Flu
 ### REL-02 · Privacy policy and deletion page
 **Size:** S · **Dep:** SET-07 · **Refs:** SEC §9
 **Acceptance criteria**
-- Privacy policy and account-deletion instructions hosted on GitHub Pages; linked in app and Play listing.
+- Privacy policy and account-deletion instructions hosted on GitHub Pages; linked in app and Play listing. (Phase 6 adds a customer section: WEB-08.)
 
 ### REL-03 · Play Store listing and Data safety
 **Size:** M · **Dep:** REL-01, REL-02 · **Refs:** SEC §9 (Data safety)
@@ -764,6 +765,8 @@ Kotlin `NotificationListenerService` exposed via platform channel / event channe
 - Candidates auto-expire after 7 days.
 
 ## V2-B — Public order page
+
+> **Moved to Phase 6** (epic WEB), expanded with the security design in SEC §11. Kept here for history; don't build these.
 
 ### V2-B-01 · Data model and settings
 **Size:** M
@@ -869,6 +872,186 @@ Kotlin `NotificationListenerService` exposed via platform channel / event channe
 
 ---
 
+# Phase 6 — Customer side and trust
+
+Refs: PRD §6.12, ARCH §16, SEC §11, FE §11–12. Order: **PSEC first** (it fixes how payments work today), then WEB, CAPX, GROW, then V2-C/V2-G (profit), and PLAN only after the portfolio-or-business decision (PRD open question 4). **The order page must not be made public until P6QA-01…03 pass.**
+
+## Epic PSEC — Payment integrity
+
+### PSEC-01 · Block duplicate transaction IDs (phone + server)
+**Size:** M · **Dep:** PAY-02, SYNC-02 · **Refs:** PRD PAY-7, ARCH §16.2, SEC §11.5
+**Acceptance criteria**
+- Shared normalisation (trim, upper-case, remove spaces and dashes) in Dart and SQL, with shared test vectors.
+- Migration: `transaction_ref_norm` generated column + unique partial index per business (not deleted, not rejected). Drift: same column and a local unique index; schema migration with a pre-check that reports (doesn't silently drop) existing duplicates.
+- Record payment: duplicate → blocking sheet (FE §12.3) with "Open that payment" / "Change the ID"; **"Save anyway" removed**.
+- Sync: a server `23505` on push → outbox entry failed with `duplicate_reference`, shown on the order and in Settings → Sync; never retried blindly.
+- Tests: unit (normalisation), repository (local block), widget (no save path), sync (server conflict), SQL suite (two inserts with refs `TX-123` and `tx 123` → second fails).
+
+### PSEC-02 · Same screenshot used twice
+**Size:** S · **Dep:** PSEC-01 · **Refs:** PRD PAY-7, SEC §11.5
+**Acceptance criteria**
+- SHA-256 of the compressed proof stored as `proof_sha256` (Drift + server), unique per business.
+- Attaching an already-used image shows the blocking sheet with the existing payment.
+- Known gap documented: re-cropped/re-saved images aren't caught (perceptual hash later).
+
+### PSEC-03 · Suspicious-payment checks
+**Size:** M · **Dep:** PSEC-01, PAY-03 · **Refs:** PRD PAY-8, FE §12.3
+**Acceptance criteria**
+- Flags: screenshot date before the order was created; amount ≠ balance due (over or under by more than Rs 1); TID missing/unreadable; method on screenshot ≠ chosen method.
+- Flags stored on the payment, shown as "Needs checking" with plain reasons on the payment and the order; never block saving on their own; never auto-verify.
+- Unit tests with OCR fixtures for each flag; widget test for the chips.
+
+### PSEC-04 · Verification state and balances
+**Size:** M · **Dep:** PSEC-01 · **Refs:** PRD PAY-9, ARCH §16.2
+**Acceptance criteria**
+- `verification` (verified/unverified/rejected) and `source` (seller/customer) on payments, Drift + server; seller-recorded payments default verified.
+- Balances, payment status, khata, insights and delivery "collect" use **verified only**; unverified shown as "claimed, not checked".
+- Verify (with "I checked it in my app" confirmation) and Reject (reason) actions; rejected payments don't count for duplicates.
+- Domain tests for every balance/insight path; golden for the unverified payment row.
+
+### PSEC-05 · Tamper-evident payment history
+**Size:** M · **Dep:** PSEC-04 · **Refs:** PRD PAY-10, SEC §11.5
+**Acceptance criteria**
+- `payment_events` table + security-definer trigger on payments (created/edited/verified/rejected/deleted), RLS read for members, no write grants for any role.
+- App pulls events read-only and shows the timeline on the payment.
+- SQL suite: no role can insert/update/delete events; every payment change creates exactly one event.
+
+### PSEC-06 · Payment details shown to customers (anti-redirect)
+**Size:** M · **Dep:** SET-07 (re-auth flow) · **Refs:** PRD PAY-11, SEC §11.4, FE §12.4
+**Acceptance criteria**
+- `payment_accounts` table; RPC `set_payment_account` requiring a sign-in within 10 minutes; changes active after 24 h (first setup immediate); cancel needs re-auth too.
+- Email notice on change (Supabase Auth email or a function using the free tier); Today banner while pending; `details_changed` event with masked numbers.
+- Tests: RPC rejects stale sessions; pending change not served by `public-menu`; cancel works.
+
+## Epic WEB — Customer order page
+
+### WEB-01 · Data model, slugs and settings
+**Size:** M · **Dep:** PSEC-04 · **Refs:** PRD WEB-1, WEB-9, ARCH §16.2, SEC §11.7
+**Acceptance criteria**
+- Migrations: `businesses.public_slug/page_enabled/page_paused_until/page_settings`, `products.is_public`, `order_requests`, `rate_limits`; RLS per ARCH §16.2; anon has no grants (tested).
+- Slug rules: format, reserved words, availability check RPC (rate-limited), 30-day hold after change.
+- App: Settings → Order page (FE §12.1) with link, QR, product visibility, intro, notice/cutoffs, pause.
+
+### WEB-02 · `public-menu` function
+**Size:** M · **Dep:** WEB-01, CAPX-02 · **Refs:** ARCH §16.3, SEC §11.3
+**Acceptance criteria**
+- Returns only allow-listed fields for an enabled slug; open dates/slots for 30 days computed with the shared capacity rules; cached 60 s; CORS allow-list; identical response for unknown and disabled slugs.
+- Deno tests: hidden/inactive products never returned; no payment numbers; paused flag; rate limit.
+
+### WEB-03 · Order page (static web app)
+**Size:** L · **Dep:** WEB-02 · **Refs:** PRD WEB-2…5, WEB-8, WEB-10, FE §11
+**Acceptance criteria**
+- `web/order-page/`: TypeScript, no framework, CSP-compatible (no inline script), < 150 KB first load; menu, item sheet, basket (sessionStorage), your-order parchi, details form, placed screen, paused/not-found; EN/UR with RTL and Nastaliq.
+- "Order on WhatsApp instead" builds a pre-filled message from the basket.
+- Deployed to Cloudflare Pages from CI on `main`; security headers file (`_headers`) per SEC §11.7.
+- Tests: unit tests for basket/pricing display, Playwright (free) smoke test on a mobile viewport in EN and UR.
+
+### WEB-04 · `public-order` intake function
+**Size:** L · **Dep:** WEB-02 · **Refs:** PRD WEB-4, WEB-6, ARCH §16.3, SEC §11.3
+**Acceptance criteria**
+- Pipeline exactly as ARCH §16.3: size guard → schema → Turnstile → rate limits (hashed keys) → slug → product checks → server pricing → capacity/cutoffs → phone normalisation → insert request with hashed status token → response.
+- Global circuit breaker and kill switch.
+- Deno tests for every rejection in SEC §11.9 and for tampered prices (ignored, recomputed); log test proves no PII.
+
+### WEB-05 · Customer payment screenshot upload
+**Size:** M · **Dep:** WEB-04, PSEC-02 · **Refs:** SEC §11.6
+**Acceptance criteria**
+- `public-proof` issues a single-use 5-minute signed URL for `request-proofs/{business}/{request}/…`; page re-encodes the image via canvas (≤ 1280 px, JPEG) before upload; magic-byte check; 2 MB cap; private bucket.
+- The request shows "claimed Rs X" (customer-typed amount, optional) as **unverified**.
+- Tests: wrong type, too big, expired URL, second use of URL all rejected.
+
+### WEB-06 · Requests inbox and accept flow (app)
+**Size:** L · **Dep:** WEB-04 · **Refs:** PRD WEB-6, FE §12.2, SEC §11.8
+**Acceptance criteria**
+- Sync pulls `order_requests` (and proofs on open); notification "New order request #12 · 3 items" (no PII).
+- Inbox + request review; Accept creates the customer (or matches by phone) and the order through `OrderService` with source `web`, copies the proof into a customer-sourced **unverified** payment, and calls `resolve_order_request`; Decline with reason.
+- Duplicate-accept safe (idempotent RPC); accepted requests can't be accepted again from another phone.
+- Tests: repository/RPC idempotency, widget tests for accept/decline, E2E scenario added to `test/e2e/` (page request → inbox → accept → Today).
+
+### WEB-07 · Customer status link
+**Size:** M · **Dep:** WEB-06 · **Refs:** PRD WEB-7, SEC §11.7
+**Acceptance criteria**
+- `order-status` function by token hash; returns only the allow-listed fields; expires 30 days after close.
+- Status page on the site (FE §11.2 #5).
+- Tests: 10,000 random tokens → all not_found; response contains no address/phone; expired token → not_found.
+
+### WEB-08 · Retention and privacy for customers
+**Size:** M · **Dep:** WEB-06 · **Refs:** SEC §11.2, §11.6
+**Acceptance criteria**
+- Daily scheduled purge function (pg_cron or GitHub Actions call) implementing SEC §11.6; tested on seeded data.
+- Privacy policy customer section and consent text (EN/UR) (extends REL-02); Data safety rows updated (SEC §9).
+- Seller can delete a customer and all their requests from the app.
+
+## Epic CAPX — Capacity and cutoffs
+
+### CAPX-01 · Day capacity on the calendar
+**Size:** S · **Dep:** ORD-08 · **Refs:** PRD CAPX-1, FE §12.6
+**Acceptance criteria**
+- Optional max orders per day (settings); per-day fill computed from product capacities and order counts; calendar fill bar and "Full" stamp; widget + golden tests.
+
+### CAPX-02 · Closed dates, notice and cutoffs (shared rules)
+**Size:** M · **Dep:** CAPX-01 · **Refs:** PRD CAPX-2, ARCH §16.5
+**Acceptance criteria**
+- Settings: closed dates/ranges, minimum notice days, next-day cutoff time, season cutoffs ("Eid orders close on …").
+- One rule set implemented in Dart and Deno, verified by shared JSON test vectors (Asia/Karachi, DST-free).
+- Manual order form and review warn (don't block) for the seller; the order page never offers closed/full/past slots.
+
+## Epic GROW — Growth tools
+
+### GROW-01 · Menu card image/PDF
+**Size:** M · **Dep:** WEB-01 · **Refs:** PRD GROW-1, FE §12.5
+**Acceptance criteria**
+- Portrait card rendered from catalogue (public products), EN/UR, with QR to the order page; share as PNG or PDF; golden tests both languages.
+
+### GROW-02 · Receipt image
+**Size:** S · **Dep:** PSEC-06 · **Refs:** PRD GROW-2
+**Acceptance criteria**
+- Parchi as an image with active payment details; share then click-to-chat; golden test.
+
+### GROW-03 · Win-back lists
+**Size:** M · **Dep:** CUS-02, MSG-02 · **Refs:** PRD GROW-3
+**Acceptance criteria**
+- Segments: chosen date range (e.g. last Eid), regulars (≥ 3 orders), not seen 60 days; counts; new templates; click-to-chat queue with "Next"; message log entries. Domain tests for segments.
+
+### GROW-04 · Polite balance reminders
+**Size:** S · **Dep:** PSEC-04 · **Refs:** PRD GROW-4
+**Acceptance criteria**
+- Khata action with gentle EN/Roman Urdu/Urdu templates using verified balance only; 3-day throttle per customer from the message log.
+
+## Epic P6QA — Phase 6 security and release gate
+
+### P6QA-01 · Phase 6 security test suite
+**Size:** L · **Dep:** WEB-07, PSEC-06 · **Refs:** SEC §11.9
+**Acceptance criteria**
+- SQL suite extended (anon grants, payment_events immutability, duplicate indexes, request RLS); Deno tests for all public functions; page header/CSP and XSS checks automated in CI.
+- Every SEC §11.9 item checked off in `docs/security-review.md` with evidence.
+
+### P6QA-02 · Abuse and load test
+**Size:** M · **Dep:** P6QA-01 · **Refs:** SEC §11.3
+**Acceptance criteria**
+- Scripted test (k6 free or a Deno script) against a staging project: rate limits and circuit breaker trip as configured; `public-menu` served from cache at 50 req/s; results recorded.
+
+### P6QA-03 · External review
+**Size:** S · **Dep:** P6QA-01
+**Acceptance criteria**
+- One independent person spends an afternoon trying to break the page and payment flows; findings logged and fixed or ticketed before the page goes public.
+
+## Epic PLAN — Plans (only if Pally becomes a business)
+
+> Blocked on PRD open question 4. Don't start without the decision.
+
+### PLAN-01 · Entitlements
+**Size:** M · **Refs:** PRD PLAN-1, PLAN-2
+**Acceptance criteria**
+- Server-side `business_plans` (free/paid, limits); limits enforced in functions (page orders/month, AI quota); app shows usage; "Order page by Pally" footer on free.
+
+### PLAN-02 · Manual plan payments
+**Size:** M · **Dep:** PLAN-01
+**Acceptance criteria**
+- Seller pays by JazzCash/Easypaisa/bank and submits the reference in the app; a Pally admin (separate admin role, MFA, audited) confirms; plan extended. Pally never handles customer order money.
+
+---
+
 ## Ticket count summary
 | Phase | Tickets |
 |---|---|
@@ -876,5 +1059,6 @@ Kotlin `NotificationListenerService` exposed via platform channel / event channe
 | 2. Core loop | 29 |
 | 3. Run the day | 23 |
 | 4. Polish & launch | 22 |
-| 5. v2 | 21 |
-| **Total** | **129** |
+| 5. v2 | 21 (V2-B's 3 moved into Phase 6) |
+| 6. Customer side & trust | 25 |
+| **Total** | **151** (the 3 superseded V2-B tickets not counted) |

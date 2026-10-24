@@ -552,7 +552,7 @@ Note the quantity/variant ambiguity in examples like "2 pound chocolate cake": t
    - Generic fallback: largest currency-like amount; longest alphanumeric ID of 8–20 chars near "ID/Ref".
 3. Date parsing for common formats (`17 Oct 2026`, `17/10/2026`, `2026-10-17 16:12`).
 4. Results pre-fill the payment form with confidence markers; seller confirms.
-5. Duplicate check: local query for same `transaction_ref` in the business → warning dialog with the existing payment.
+5. Duplicate check: local query for the same **normalised** `transaction_ref` in the business → **blocking** dialog showing the existing payment (Phase 6, PAY-7; was a warning). A server unique index enforces it too (§16.2).
 6. Image compressed to max 1280 px long edge, JPEG q≈70 (~100–200 KB), uploaded to `payment-proofs/{business_id}/{payment_id}.jpg` during sync. Kept locally until upload succeeds. Local copies live in the app's private support folder `proofs/` (not the cache, which Android may clear); a shared screenshot's cache copy is deleted once stored, and a screenshot attached to a payment that is never saved is deleted.
 
 Parsers live in `features/payments/domain/ocr/` with unit tests using recorded OCR text fixtures (no images in tests).
@@ -635,3 +635,143 @@ Coverage goal: ≥ 80% for `domain/` and `core/sync/`.
 | 7 | Click-to-chat instead of WhatsApp API | Free; no Meta verification; seller stays in control. |
 | 8 | Money as integer paisa on device | No floating point errors. |
 | 9 | LWW per row, not CRDT | Single editor per business in MVP; simple and predictable. |
+
+## 16. Phase 6 — Customer side and trust
+
+Requirements: PRD §6.12. Security: SEC §11 (release gate). Screens: FE §11–12.
+
+### 16.1 Overview
+
+```
+ Customer's phone browser                     Seller's phone (Pally app)
+ ┌──────────────────────────┐                 ┌───────────────────────────┐
+ │ Order page (static site) │                 │ Requests inbox → accept → │
+ │ Cloudflare Pages, free   │                 │ normal order (OrderService)│
+ └────────────┬─────────────┘                 └─────────────▲─────────────┘
+              │ HTTPS, JSON only                            │ sync pull (RLS)
+              ▼                                             │
+ ┌───────────────────────────────────────────────────────────┴───────────┐
+ │ Supabase edge functions (public, no JWT, service role inside):        │
+ │   public-menu    GET  menu + open dates for a slug (cached 60 s)      │
+ │   public-order   POST order request (bot check, rate limits)          │
+ │   public-proof   POST signed upload URL for one payment screenshot    │
+ │   order-status   GET  status for an unguessable token                 │
+ │ Postgres: order_requests, request_proofs (storage), rate_limits,      │
+ │           payment_events; anon role has NO table access               │
+ └───────────────────────────────────────────────────────────────────────┘
+```
+
+- The page is a **static site** (plain TypeScript + a tiny view layer, no framework, target < 60 KB JS gzipped) in `web/order-page/`, deployed to Cloudflare Pages (free). It holds no secrets; it talks only to the four public functions.
+- The customer never gets a Supabase key with table access. The anon key is **not used** by the page; functions are called with no auth header and do their own checks (SEC §11).
+- Orders don't enter `orders` directly: they land in `order_requests`, the seller's app pulls them (read-only to the seller through RLS) and **accepting** converts a request into a normal order through `OrderService` on the phone, keeping local-first and the outbox as the single write path for orders.
+
+### 16.2 Data model additions (migrations in Phase 6)
+
+```sql
+-- Payment integrity (PAY-7..10)
+alter table public.payments
+  add column transaction_ref_norm text generated always as
+    (nullif(upper(regexp_replace(coalesce(transaction_ref, ''), '[\s\-]', '', 'g')), '')) stored,
+  add column proof_sha256 text,
+  add column verification text not null default 'verified'
+    check (verification in ('verified', 'unverified', 'rejected')),
+  add column source text not null default 'seller' check (source in ('seller', 'customer'));
+create unique index payments_txref_uq on public.payments(business_id, transaction_ref_norm)
+  where transaction_ref_norm is not null and deleted_at is null
+    and verification <> 'rejected';
+create unique index payments_proof_hash_uq on public.payments(business_id, proof_sha256)
+  where proof_sha256 is not null and deleted_at is null and verification <> 'rejected';
+
+create table public.payment_events (        -- append-only (PAY-10)
+  id bigint generated always as identity primary key,
+  business_id uuid not null references public.businesses(id) on delete cascade,
+  payment_id uuid not null,
+  actor uuid,                               -- auth.uid(); null for customer/system
+  kind text not null,                       -- created|edited|verified|rejected|deleted|details_changed
+  before jsonb, after jsonb,                -- amounts, refs, verification; no images
+  at timestamptz not null default now()
+);
+-- written only by an AFTER trigger on payments (security definer); no
+-- insert/update/delete grants to authenticated or anon.
+
+-- Order page (WEB-1..10)
+alter table public.businesses
+  add column public_slug text unique check (public_slug ~ '^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$'),
+  add column page_enabled boolean not null default false,
+  add column page_paused_until timestamptz,
+  add column page_settings jsonb not null default '{}';   -- intro, shown payment methods, min notice, cutoffs
+alter table public.products add column is_public boolean not null default false;
+
+create table public.payment_accounts (      -- what customers are told to pay to (PAY-11)
+  id uuid primary key,
+  business_id uuid not null references public.businesses(id) on delete cascade,
+  method public.payment_method not null,
+  account_title text not null, account_number text not null,  -- IBAN / wallet number
+  active_from timestamptz not null,         -- now() + notice delay on change
+  created_at timestamptz not null default now(), deleted_at timestamptz
+);
+
+create table public.order_requests (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references public.businesses(id) on delete cascade,
+  request_number int not null,              -- per business, server-side sequence
+  status text not null default 'new' check (status in ('new','accepted','declined','expired','spam')),
+  customer_name text not null check (char_length(customer_name) between 1 and 60),
+  customer_phone text not null,             -- E.164, normalised server-side
+  delivery_type public.delivery_type not null,
+  delivery_date date not null, window_start time, window_end time,
+  address_text text check (char_length(address_text) <= 300),
+  items jsonb not null,                     -- [{productId, variantId, qty, note}] validated server-side
+  priced jsonb not null,                    -- server-computed lines and totals (paisa as numeric)
+  customer_note text check (char_length(customer_note) <= 500),
+  status_token_hash text not null unique,   -- sha256 of the 128-bit token in the status link
+  accepted_order_id uuid references public.orders(id) on delete set null,
+  decline_reason text,
+  consent_at timestamptz not null,
+  created_at timestamptz not null default now(), server_updated_at timestamptz not null default now()
+);
+
+create table public.rate_limits (           -- server-only, sliding window counters
+  key text not null,                        -- 'ip:<hash>' | 'slug:<id>' | 'phone:<hash>'
+  window_start timestamptz not null,
+  count int not null default 0,
+  primary key (key, window_start)
+);
+```
+
+- RLS: `order_requests` select/update for members of the business (accept/decline only via RPC `resolve_order_request` that also writes `accepted_order_id`); `payment_accounts` readable by members, written only through RPC `set_payment_account` (re-auth check, see SEC §11.4); `rate_limits` and `payment_events` server-only. `anon` has **no** grants on any of them.
+- Drift: `payments` gains `transaction_ref_norm` (computed in Dart with the same rule), `proof_sha256`, `verification`, `source`; local unique index on `(business_id, transaction_ref_norm)` where not deleted and not rejected. New synced, read-mostly tables `order_requests`, `payment_accounts`; `payment_events` pulled read-only.
+- Sync conflict: if the server rejects a payment push with the unique violation (`23505`), the outbox marks it failed with code `duplicate_reference`; the app shows it in Settings → Sync and on the order ("This payment's transaction ID was already used on #1012"). It is never retried blindly.
+- Balance rule (PAY-9): `paid` = sum of **verified** payments only; unverified customer claims show separately ("Rs 1,000 claimed, not checked").
+
+### 16.3 Public functions
+
+| Function | Method | Input | Output (allow-listed fields only) |
+|---|---|---|---|
+| `public-menu` | GET `?slug=` | slug | business display name, intro, theme colours, public products (name, name_ur, description, variants, price, image URL), open dates/slots for the next 30 days, accepted payment methods (titles only, numbers after ordering), paused flag. `Cache-Control: public, max-age=60`. |
+| `public-order` | POST | slug, items, delivery, customer name/phone/address, note, consent, bot token | `{requestNumber, statusToken, total, paymentAccounts}` |
+| `public-proof` | POST | status token, content type, size | one-time signed upload URL to `request-proofs/{business_id}/{request_id}/{uuid}.jpg` (5 min) |
+| `order-status` | GET `?t=` | status token | request/order number, items, total, verified paid, status, seller name |
+
+`public-order` steps: method/size guard (≤ 16 KB) → JSON schema → bot check (Cloudflare Turnstile, free) → rate limits (IP 10/hour, phone 5/day, slug 200/day, global circuit breaker) → load business by slug (enabled, not paused) → validate every item against **public, active** products and variants → recompute prices and totals → re-check date/slot against capacity and cutoffs in Asia/Karachi → normalise phone → insert `order_requests` with a fresh status token (store only its hash) → push notification to the seller via the existing sync pull + local notification. Errors use the stable code list (SEC §5) plus `not_found`, `paused`, `slot_full`, `rate_limited`, `bot_check_failed`.
+
+### 16.4 Page delivery and caching
+- Static assets are content-hashed and cached forever; `index.html` short-cached. The page shell loads first, then `public-menu`; skeleton while loading; works on 3G (< 150 KB total first load excluding product images).
+- Product images: served from a **public** `product-images` bucket (catalogue photos only, never proofs), resized on upload to 800 px WebP/JPEG, EXIF stripped.
+- The page keeps the basket in `sessionStorage` only; nothing about the customer is stored in the browser after the order is placed except the status link (which the customer can bookmark).
+
+### 16.5 Growth tools and capacity
+- Menu card and receipt image: rendered on the phone with the same widgets as the parchi (`RepaintBoundary` → PNG), shared through the share sheet; QR generated locally.
+- Capacity: `CapacityChecker` (ORD-8) gains per-day max orders and closed dates/cutoffs from `businesses.settings`; the same rules are implemented in the `public-order` function (shared test vectors in `supabase/functions/_shared/capacity_test_vectors.json`, run by both Dart and Deno tests so they can't drift).
+
+### 16.6 Free-tier fit
+Edge functions: 500k invocations/month free — `public-menu` is cached, so a seller with 1,000 page views a day uses ~30k/month. Cloudflare Pages and Turnstile are free. Storage for request proofs is compressed (~150 KB) and purged with the retention rules (SEC §11.6). If Pally becomes a business (PRD PLAN-1) the free tiers are revisited.
+
+### 16.7 ADRs (Phase 6)
+| # | Decision | Why |
+|---|---|---|
+| 10 | Order requests, not direct orders | Seller stays in control; local-first write path and outbox stay the only way orders are created; spam never pollutes real data. |
+| 11 | Public functions with service role, no anon table access | One audited choke point; RLS stays simple; no chance of an over-broad anon policy leaking customer data. |
+| 12 | Prices and capacity recomputed server-side | Browser input is untrusted; a customer can't order at Rs 0 or into a full day. |
+| 13 | Duplicate transaction IDs blocked by a DB unique index | App checks can be bypassed (two phones, offline, crafted requests); the database can't. |
+| 14 | Pally never handles order money | No payment licensing, no card data, no chargebacks; customers pay sellers directly. |
