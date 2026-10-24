@@ -20,6 +20,7 @@ DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 # background so the adaptive icon looks identical to the original artwork.
 CREAM = (254, 247, 231)
 DARK_PAPER = (23, 17, 14)  # FE §2.1 dark `paper`
+BODY = 0  # width of the P in the cut-out logo, set in main()
 
 
 def cutout(src: Image.Image) -> Image.Image:
@@ -38,13 +39,36 @@ def cutout(src: Image.Image) -> Image.Image:
     return out.crop(out.getbbox())
 
 
+def body_width(logo: Image.Image) -> int:
+    """Width of the main mark (the P), i.e. up to the first clear vertical
+    gap of 8+ px; the sparkle lines after it hang off to the right."""
+    alpha = logo.getchannel('A')
+    filled = [any(alpha.getpixel((x, y)) > 40 for y in range(0, logo.height, 2))
+              for x in range(logo.width)]
+    x = 0
+    while x < logo.width:
+        if filled[x]:
+            x += 1
+            continue
+        run = x
+        while run < logo.width and not filled[run]:
+            run += 1
+        if run - x >= 8:
+            return x
+        x = run
+    return logo.width
+
+
 def fit(logo: Image.Image, canvas: int, share: float, bg=None) -> Image.Image:
-    """[logo] scaled so its longer side is [share] of a square [canvas]."""
+    """[logo] scaled so its longer side is [share] of a square [canvas],
+    with the P (not the whole mark incl. sparkle) centred horizontally."""
     side = round(canvas * share)
     scale = side / max(logo.size)
     art = logo.resize((max(1, round(logo.width * scale)), max(1, round(logo.height * scale))), Image.LANCZOS)
     img = Image.new('RGBA', (canvas, canvas), bg + (255,) if bg else (0, 0, 0, 0))
-    img.alpha_composite(art, ((canvas - art.width) // 2, (canvas - art.height) // 2))
+    body = round(BODY * scale)
+    x = min(canvas // 2 - body // 2, canvas - art.width)  # never crop the sparkle
+    img.alpha_composite(art, (x, (canvas - art.height) // 2))
     return img
 
 
@@ -57,7 +81,9 @@ def monochrome(logo: Image.Image) -> Image.Image:
 
 
 def main() -> None:
+    global BODY
     logo = cutout(Image.open(SRC))
+    BODY = body_width(logo)
     logo.save(APP / 'assets' / 'brand' / 'pally_logo.png', optimize=True)
     mono = monochrome(logo)
 
