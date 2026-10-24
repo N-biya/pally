@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:parchi/core/utils/contact_launcher.dart';
 import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/settings/ai_settings.dart';
 import 'package:parchi/core/settings/whatsapp_settings.dart';
@@ -108,5 +109,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(prefs.getBool(AiReadingEnabled.key), isFalse);
     expect(find.textContaining('fill them in yourself'), findsOneWidget);
+  });
+
+  testWidgets('Privacy: policy link only when hosted, opens it', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    final overrides = [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      contactLauncherProvider.overrideWithValue(
+        ContactLauncher(
+          open: (u) async {
+            opened.add(u);
+            return true;
+          },
+        ),
+      ),
+    ];
+    await pumpRouted(
+      tester,
+      const PrivacySettingsScreen(),
+      overrides: overrides,
+    );
+    expect(find.text('Privacy policy'), findsNothing);
+
+    await pumpRouted(
+      tester,
+      const PrivacySettingsScreen(policyUrl: 'https://pally.example/privacy'),
+      overrides: overrides,
+    );
+    await tester.ensureVisible(find.text('Privacy policy'));
+    await tester.tap(find.text('Privacy policy'));
+    expect(opened.single.toString(), 'https://pally.example/privacy');
   });
 }

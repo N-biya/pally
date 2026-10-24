@@ -1,0 +1,15 @@
+/* Pally legal pages: Kitchen Ledger paper and ink, no external fonts. */
+:root { --paper:#fbf6ef; --raised:#fffdf9; --ink:#2b1d16; --muted:#6f5a4d; --rule:#eadccd; --stamp:#c2410c; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+header { display:flex; align-items:center; gap:12px; margin-bottom: 8px; }
+header img { width:48px; height:48px; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; margin: 0; }
+h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; margin-top: 2rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+.updated { color: var(--muted); }
+table { width:100%; border-collapse: collapse; background: var(--raised); }
+th, td { text-align: start; vertical-align: top; padding: 8px; border: 1px solid var(--rule); }
+a { color: var(--stamp); }
+.box { background: var(--raised); border: 1px solid var(--rule); border-radius: 14px; padding: 16px; }
+[lang="ur"] { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif; line-height: 2.2; }

@@ -2,16 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/core/config/links.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/settings/ai_settings.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
+import 'package:parchi/core/utils/contact_launcher.dart';
+import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// `/settings/privacy` (SET-04, PRD SET-10, SEC §6): the same honest
 /// explanation as onboarding, and the "Use AI to read orders" toggle.
 class PrivacySettingsScreen extends ConsumerWidget {
-  const PrivacySettingsScreen({super.key});
+  const PrivacySettingsScreen({super.key, this.policyUrl = privacyPolicyUrl});
+
+  /// The privacy policy page; hidden when empty (not hosted yet).
+  final String policyUrl;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,6 +55,18 @@ class PrivacySettingsScreen extends ConsumerWidget {
               ref.read(aiReadingEnabledProvider.notifier).set(enabled: v),
             ),
           ),
+          if (policyUrl.isNotEmpty)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ParchiButton(
+                label: l10n.privacyPolicyLink,
+                variant: ParchiButtonVariant.text,
+                icon: const Icon(PhosphorIconsRegular.arrowSquareOut),
+                onPressed: () => unawaited(
+                  ref.read(contactLauncherProvider).openUrl(policyUrl),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -418,7 +418,7 @@ Per-business incrementing integer, assigned on the device as `max(order_number) 
 - One WorkManager dispatcher (`lib/background.dart`, Android allows one) runs both background jobs: `parchi.capture.queue` (CAP-03) and the periodic `parchi.sync`. The last successful sync time is kept in shared preferences for Settings → Sync.
 
 ### Deletes
-Soft delete only (`deleted_at`). UI queries filter `deleted_at is null`. A server cron (pg_cron is available on Supabase; otherwise skip in MVP) can purge tombstones older than 90 days.
+Soft delete only (`deleted_at`). UI queries filter `deleted_at is null`. A daily pg_cron job (`public.purge_expired()`, migration `20261024000100_retention.sql`) hard-deletes tombstones older than 90 days and AI metadata older than 30 days, as the privacy policy promises. A phone that hasn't synced for over 90 days never receives a purged tombstone, so that row lingers only on that phone.
 
 ### Not synced
 Voice note audio files, product photos (MVP), `capture_drafts`, `prep_checks`, and settings that are device-specific (app lock).

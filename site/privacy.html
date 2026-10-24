@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pally privacy policy</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><img src="logo.png" alt=""><h1>Privacy policy</h1></header>
+<p class="updated">Pally (Android app) · Last updated 24 October 2026</p>
+
+<p>Pally helps home sellers turn WhatsApp orders into organised orders, and track preparation, payments and delivery. This policy explains what Pally stores, why, who it is shared with, and how to delete it. In short: <strong>Pally keeps only what is needed to run your orders, never sells data, has no ads or analytics, and lets you delete everything at any time.</strong></p>
+
+<h2>Who is responsible</h2>
+<p>Pally is operated by its developer (contact below). You, the seller, decide what customer information to enter; for your customers' details you are responsible for having a reason to keep them (running their orders), and Pally processes them on your behalf.</p>
+
+<h2>What we collect</h2>
+<table>
+<tr><th>Data</th><th>Why</th></tr>
+<tr><td>Your account: name, email address, and your Google identity if you sign in with Google</td><td>To sign you in and keep your data yours</td></tr>
+<tr><td>Your business details: name, type, WhatsApp number, delivery charges, settings</td><td>To run the app for your business</td></tr>
+<tr><td>Your catalogue: products, prices, photos</td><td>To build orders and price them</td></tr>
+<tr><td>Your customers' names, phone numbers and addresses that you enter or share into the app</td><td>To make, deliver and message about their orders</td></tr>
+<tr><td>Orders, payments, payment screenshots you attach, and notes</td><td>To track what is owed and paid</td></tr>
+<tr><td>WhatsApp messages and voice notes you choose to share into Pally</td><td>To read the order (see "AI reading" below)</td></tr>
+</table>
+<p>Pally does <strong>not</strong> read your WhatsApp by itself, does not access your contacts list (you pick a contact through Android's own picker), your location, SMS or files beyond what you share into it. There are no advertising or analytics SDKs.</p>
+
+<h2>AI reading of orders</h2>
+<p>When you share or paste an order and AI reading is on, the message text (or voice note) is sent over an encrypted connection to Pally's server, which asks an AI service to turn it into a structured order. <strong>Phone numbers are removed on your phone before sending.</strong> The AI services used are Google Gemini and, as a backup, Groq. Pally uses their free tiers; under Google's terms for the free tier, Google may use the content sent to improve its products. Voice notes are not stored on Pally's servers; they are discarded after the order is read. The AI never saves anything by itself — you always review the order first. You can turn AI reading off at any time in Settings → Privacy &amp; AI; orders are then entered by hand.</p>
+
+<h2>Payment screenshots</h2>
+<p>Text in payment screenshots is read <strong>on your phone</strong> (Google ML Kit, on-device). Screenshots you attach to a payment are compressed, stripped of photo metadata, and stored in a private storage area only your business can access. Deleting a payment deletes its screenshot.</p>
+
+<h2>Where data is stored and how it is protected</h2>
+<ul>
+<li>On your phone: in an encrypted database; you can add an app lock (fingerprint, face or PIN).</li>
+<li>In the cloud: Supabase (database, sign-in and file storage), region Mumbai (ap-south-1). Every record is restricted to the business it belongs to.</li>
+<li>All connections use HTTPS. Secret keys never reach the app. Logs never contain message text, phone numbers or addresses.</li>
+</ul>
+
+<h2>Sharing</h2>
+<p>Pally does not sell or rent data and shares it with no one except the services above, which process it only to provide Pally (Supabase for storage and sign-in, Google and Groq for AI reading when it is on). Messages you send to customers go through your own WhatsApp; Pally only prepares the text.</p>
+
+<h2>How long we keep data</h2>
+<table>
+<tr><th>Data</th><th>Kept</th></tr>
+<tr><td>Orders, customers, payments</td><td>Until you delete them or your account</td></tr>
+<tr><td>Deleted items</td><td>Removed for good after 90 days</td></tr>
+<tr><td>Payment screenshots</td><td>Until the payment or account is deleted</td></tr>
+<tr><td>Voice notes</td><td>Not kept on the server; the copy on your phone is deleted once the order is saved or discarded</td></tr>
+<tr><td>AI usage records (no message content)</td><td>30 days</td></tr>
+<tr><td>Encrypted backups</td><td>30 days</td></tr>
+</table>
+
+<h2>Your choices and rights</h2>
+<ul>
+<li><strong>Export</strong> your orders, customers and payments as CSV files: Settings → Export to CSV.</li>
+<li><strong>Delete your account and all data</strong> from inside the app: Settings → Account → Delete account. See <a href="delete-account.html">how to delete your account</a>.</li>
+<li>Turn AI reading off: Settings → Privacy &amp; AI.</li>
+<li>Customers who want their details removed can ask the seller, who can delete them in the app, or contact us.</li>
+</ul>
+
+<h2>Children</h2>
+<p>Pally is a business tool and is not meant for children under 13.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the date above changes and the app will point you to it.</p>
+
+<h2>Contact</h2>
+<p class="box">Questions or requests: <strong>[contact email to be added]</strong></p>
+</main>
+</body>
+</html>

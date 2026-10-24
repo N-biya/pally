@@ -275,6 +275,28 @@ select rls_test.must_count($$select used from public.use_ai_quota((select biz_b 
 select rls_test.must_count($$select quota from public.use_ai_quota((select biz_a from rls_test.ids), '2026-10-21')$$,
   60, 'returns the business quota');
 
+-- 11. Retention (REL-02, SEC §9): purge after 90 / 30 days, server-only ---
+select rls_test.act_as(user_a) from rls_test.ids;
+select rls_test.must_fail($$select public.purge_expired()$$, 'seller runs the purge');
+select rls_test.as_admin();
+insert into customers (id, business_id, name, created_at, updated_at, deleted_at)
+  values ('b0000000-0000-4000-8000-000000000391', (select biz_b from rls_test.ids), 'Old', now(), now(), now() - interval '91 days'),
+         ('b0000000-0000-4000-8000-000000000389', (select biz_b from rls_test.ids), 'Recent', now(), now(), now() - interval '89 days');
+insert into ai_parse_log (business_id, input_type, model, latency_ms, status, created_at)
+  values ((select biz_b from rls_test.ids), 'text', 'test', 1, 'ok', now() - interval '31 days'),
+         ((select biz_b from rls_test.ids), 'text', 'test', 1, 'ok', now() - interval '1 day');
+select public.purge_expired();
+select rls_test.must_count($$select count(*) from customers where id = 'b0000000-0000-4000-8000-000000000391'$$,
+  0, 'deleted 91 days ago is purged');
+select rls_test.must_count($$select count(*) from customers where id = 'b0000000-0000-4000-8000-000000000389'$$,
+  1, 'deleted 89 days ago is kept');
+select rls_test.must_count($$select count(*) from customers where id = 'a0000000-0000-4000-8000-000000000301'$$,
+  1, 'live rows are never purged');
+select rls_test.must_count($$select count(*) from ai_parse_log where business_id = (select biz_b from rls_test.ids)$$,
+  1, 'AI log older than 30 days is purged');
+select rls_test.must_count($$select count(*) from cron.job where jobname = 'parchi-purge-expired'$$,
+  1, 'daily purge job scheduled');
+
 select rls_test.as_admin();
 select 'ALL SECURITY TESTS PASSED' as result;
 rollback;

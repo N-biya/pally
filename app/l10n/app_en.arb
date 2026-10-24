@@ -1184,6 +1184,7 @@
   "remindCapture": "Shared orders",
   "remindCaptureHelp": "When a shared order has been read",
   "remindTimingNote": "Summaries can arrive a few minutes late, more on battery saver.",
+  "privacyPolicyLink": "Privacy policy",
   "privacyIntro": "What is sent to AI, and why",
   "privacyOffNote": "With AI off, shared orders wait for you to fill them in yourself.",
   "privacyAiOn": "AI on",
