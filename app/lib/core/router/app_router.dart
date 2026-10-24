@@ -36,6 +36,7 @@ import 'package:parchi/features/onboarding/presentation/ai_privacy_screen.dart';
 import 'package:parchi/features/onboarding/presentation/business_details_screen.dart';
 import 'package:parchi/features/onboarding/presentation/look_screen.dart';
 import 'package:parchi/features/onboarding/presentation/starter_products_screen.dart';
+import 'package:parchi/features/order_page/presentation/order_page_screen.dart';
 import 'package:parchi/features/orders/presentation/order_detail_screen.dart';
 import 'package:parchi/features/orders/presentation/order_form_screen.dart';
 import 'package:parchi/features/orders/presentation/orders_calendar_screen.dart';
@@ -335,6 +336,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: Routes.settingsSecurity.substring(Routes.settings.length + 1),
             builder: (_, _) => const SecuritySettingsScreen(),
+          ),
+          GoRoute(
+            path: Routes.settingsOrderPage.substring(
+              Routes.settings.length + 1,
+            ),
+            builder: (_, _) => const OrderPageScreen(),
           ),
           GoRoute(
             path: Routes.settingsExport.substring(Routes.settings.length + 1),

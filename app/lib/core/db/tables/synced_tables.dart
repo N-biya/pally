@@ -39,6 +39,14 @@ class Businesses extends Table with SyncedColumns {
   TextColumn get settings =>
       text().map(const JsonMapConverter()).withDefault(const Constant('{}'))();
   IntColumn get aiDailyQuota => integer().withDefault(const Constant(60))();
+
+  /// Order page (WEB-01). The slug is set only by `set_public_slug` on the
+  /// server, so it is pulled but never pushed.
+  TextColumn get publicSlug => text().nullable()();
+  BoolColumn get pageEnabled => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get pagePausedUntil => dateTime().nullable()();
+  TextColumn get pageSettings =>
+      text().map(const JsonMapConverter()).withDefault(const Constant('{}'))();
 }
 
 @DataClassName('ProductRow')
@@ -58,6 +66,9 @@ class Products extends Table with SyncedColumns, BusinessScoped {
   TextColumn get imagePath => text().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// Shown on the order page (WEB-01); hidden by default.
+  BoolColumn get isPublic => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('ProductVariantRow')

@@ -197,7 +197,7 @@ void main() {
       await shoot(
         tester,
         'prep_list_${v.name}',
-        PrepListScreen(day: tuesday),
+        PrepListScreen(day: tuesday, now: now),
         [
           ...await appOverrides(),
           prepListProvider.overrideWith((ref, q) => AsyncData(groups)),
@@ -214,7 +214,7 @@ void main() {
       await shoot(
         tester,
         'delivery_list_${v.name}',
-        DeliveryListScreen(day: tuesday),
+        DeliveryListScreen(day: tuesday, now: now),
         [
           ...await appOverrides(),
           orderEntriesProvider.overrideWithValue(

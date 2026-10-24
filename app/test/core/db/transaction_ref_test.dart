@@ -155,6 +155,19 @@ void main() {
       await db.customStatement('DROP TABLE expenses');
       await db.customStatement('DROP TABLE ingredients');
       await db.customStatement('DROP TABLE recipe_lines');
+      await db.customStatement(
+        'ALTER TABLE businesses DROP COLUMN public_slug',
+      );
+      await db.customStatement(
+        'ALTER TABLE businesses DROP COLUMN page_enabled',
+      );
+      await db.customStatement(
+        'ALTER TABLE businesses DROP COLUMN page_paused_until',
+      );
+      await db.customStatement(
+        'ALTER TABLE businesses DROP COLUMN page_settings',
+      );
+      await db.customStatement('ALTER TABLE products DROP COLUMN is_public');
       await db.customStatement('DROP INDEX IF EXISTS payments_txref_norm_idx');
       await db.customStatement(
         'ALTER TABLE payments DROP COLUMN transaction_ref_norm',

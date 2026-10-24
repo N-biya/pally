@@ -139,6 +139,9 @@ class SupabaseSyncRemote implements SyncRemote {
     'timezone',
     'default_delivery_charge',
     'settings',
+    'page_enabled',
+    'page_paused_until',
+    'page_settings',
     'updated_at',
     'deleted_at',
   ];

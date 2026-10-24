@@ -64,6 +64,16 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           SettingsGroup(
+            title: l10n.pageGroup,
+            rows: [
+              SettingsRow(
+                icon: PhosphorIconsRegular.storefront,
+                title: l10n.pageTitle,
+                path: Routes.settingsOrderPage,
+              ),
+            ],
+          ),
+          SettingsGroup(
             title: l10n.settingsGroupMessages,
             rows: [
               SettingsRow(

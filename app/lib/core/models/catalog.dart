@@ -22,6 +22,9 @@ abstract class Product with _$Product implements SyncedModel {
     String? imagePath,
     @Default(true) bool isActive,
     @Default(0) int sortOrder,
+
+    /// Shown on the order page (WEB-01).
+    @Default(false) bool isPublic,
     DateTime? serverUpdatedAt,
     DateTime? deletedAt,
   }) = _Product;

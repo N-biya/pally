@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   /// Synced tables in pull/dependency order (ARCH §5).
   static const syncedTables = [
@@ -79,6 +79,14 @@ class AppDatabase extends _$AppDatabase {
       await m.createTable(db.ingredients);
       await m.createTable(db.recipeLines);
       await m.createIndex(db.recipeLinesProductIdx);
+    },
+    // v7 (WEB-01): order page settings and product visibility.
+    6: (m, db) async {
+      await m.addColumn(db.businesses, db.businesses.publicSlug);
+      await m.addColumn(db.businesses, db.businesses.pageEnabled);
+      await m.addColumn(db.businesses, db.businesses.pagePausedUntil);
+      await m.addColumn(db.businesses, db.businesses.pageSettings);
+      await m.addColumn(db.products, db.products.isPublic);
     },
   };
 

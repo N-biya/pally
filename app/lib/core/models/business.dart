@@ -19,6 +19,14 @@ abstract class Business with _$Business implements SyncedModel {
     @Default(0) int defaultDeliveryChargePaisa,
     @Default(<String, Object?>{}) Map<String, Object?> settings,
     @Default(60) int aiDailyQuota,
+
+    /// Order page (WEB-01): `…/<publicSlug>`; set via `set_public_slug`.
+    String? publicSlug,
+    @Default(false) bool pageEnabled,
+    DateTime? pagePausedUntil,
+
+    /// `intro` (≤140 chars), `minNoticeHours`, `cutoff` ("HH:MM").
+    @Default(<String, Object?>{}) Map<String, Object?> pageSettings,
     DateTime? serverUpdatedAt,
     DateTime? deletedAt,
   }) = _Business;

@@ -24,10 +24,10 @@ void main() {
           .map((r) => r.read<String>('name'))
           .toSet();
 
-  test('schema version 6', () async {
-    expect(db.schemaVersion, 6);
+  test('schema version 7', () async {
+    expect(db.schemaVersion, 7);
     final v = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(v.read<int>('user_version'), 6);
+    expect(v.read<int>('user_version'), 7);
   });
 
   test('v1 → v2 adds capture_drafts.source, keeping old drafts', () async {
@@ -51,6 +51,8 @@ void main() {
             "VALUES ('d1', 'text', 'hi', '2026-10-19T00:00:00.000Z')",
           )
           ..execute(_paymentsV3)
+          ..execute(_businessesV6)
+          ..execute(_productsV6)
           ..execute('PRAGMA user_version = 1'),
       ),
     );
@@ -119,6 +121,8 @@ void main() {
             "VALUES ('orders', 'o1', 'upsert', '{}', '2026-10-20T00:00:00.000Z')",
           )
           ..execute(_paymentsV3)
+          ..execute(_businessesV6)
+          ..execute(_productsV6)
           ..execute('PRAGMA user_version = 2'),
       ),
     );
@@ -135,6 +139,15 @@ void main() {
     await v4.customStatement('DROP TABLE expenses');
     await v4.customStatement('DROP TABLE ingredients');
     await v4.customStatement('DROP TABLE recipe_lines');
+    await v4.customStatement('ALTER TABLE businesses DROP COLUMN public_slug');
+    await v4.customStatement('ALTER TABLE businesses DROP COLUMN page_enabled');
+    await v4.customStatement(
+      'ALTER TABLE businesses DROP COLUMN page_paused_until',
+    );
+    await v4.customStatement(
+      'ALTER TABLE businesses DROP COLUMN page_settings',
+    );
+    await v4.customStatement('ALTER TABLE products DROP COLUMN is_public');
     await v4.customStatement('PRAGMA user_version = 4');
     await v4.close();
     final db = AppDatabase(NativeDatabase(file));
@@ -166,17 +179,21 @@ const _paymentsV3 =
     'CREATE TABLE payments (id TEXT NOT NULL PRIMARY KEY, '
     'business_id TEXT NOT NULL, transaction_ref TEXT, deleted_at TEXT)';
 
-/// A pretend v6 file opened by a v7 app with no v4→v5 step registered.
+/// The tables the v6 → v7 step (WEB-01) adds columns to, as above.
+const _businessesV6 = 'CREATE TABLE businesses (id TEXT NOT NULL PRIMARY KEY)';
+const _productsV6 = 'CREATE TABLE products (id TEXT NOT NULL PRIMARY KEY)';
+
+/// A pretend v7 file opened by a v8 app with no v4→v5 step registered.
 class _FutureDatabase extends AppDatabase {
   _FutureDatabase()
     : super(
         NativeDatabase.memory(
           setup: (raw) {
-            raw.execute('PRAGMA user_version = 6');
+            raw.execute('PRAGMA user_version = 7');
           },
         ),
       );
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 }

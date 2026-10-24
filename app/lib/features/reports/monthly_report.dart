@@ -212,7 +212,7 @@ Future<pw.Widget> _shapedText(
         )
         ..pushStyle(
           ui.TextStyle(
-            color: const ui.Color.fromARGB(255, 0, 0, 0),
+            color: ui.Color(PdfColors.black.toInt()),
             fontFamilyFallback: const ['InstrumentSans'],
           ),
         )

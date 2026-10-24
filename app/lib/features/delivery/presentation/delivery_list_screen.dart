@@ -30,11 +30,15 @@ class DeliveryListScreen extends ConsumerStatefulWidget {
     required this.day,
     this.onDelivered,
     this.footer,
+    this.now,
     super.key,
   });
 
   /// Karachi day as UTC midnight.
   final DateTime day;
+
+  /// Fixed clock for tests (the day strip's "Today").
+  final DateTime? now;
 
   /// "✓ Delivered" for an order (DLV-02); hidden when null.
   final void Function(BuildContext context, WidgetRef ref, OrderEntry order)?
@@ -67,6 +71,7 @@ class _State extends ConsumerState<DeliveryListScreen> {
             padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s8),
             child: DayStrip(
               selected: _day,
+              today: widget.now,
               onSelected: (d) => setState(() => _day = d),
             ),
           ),

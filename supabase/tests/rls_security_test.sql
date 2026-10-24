@@ -228,6 +228,35 @@ select rls_test.must_fail('select count(*) from ai_parse_log', 'A reads ai_parse
 select rls_test.must_fail($$select * from public.use_ai_quota((select biz_a from rls_test.ids), current_date)$$,
   'A bumps own AI quota counter');
 
+-- 6b. Order page (WEB-01): slug via RPC only, page switches by the owner,
+-- order_requests read-only, server-only tables closed --------------------
+select rls_test.must_count($$select count(*) from (select public.set_public_slug('bia-bakes') as r) x where r is null$$,
+  1, 'A sets own slug');
+select rls_test.must_count($$select count(*) from (select public.check_public_slug('admin') as r) x where r = 'reserved'$$,
+  1, 'reserved slug refused');
+select rls_test.must_count($$select count(*) from (select public.check_public_slug('Bad Slug!') as r) x where r = 'invalid'$$,
+  1, 'malformed slug refused');
+select rls_test.must_fail($$update businesses set public_slug = 'sneaky' where id = (select biz_a from rls_test.ids)$$,
+  'A sets slug without the RPC');
+select rls_test.must_count($$with u as (update businesses set page_enabled = true, updated_at = now()
+  where id = (select biz_a from rls_test.ids) returning 1) select count(*) from u$$, 1, 'A turns on own page');
+select rls_test.must_fail($$insert into order_requests (business_id, request_number, customer_name, customer_phone,
+  delivery_type, delivery_date, items, priced, status_token_hash, consent_at)
+  select biz_a, 1, 'X', '+923001234567', 'pickup', current_date, '[]', '{}', 'h', now() from rls_test.ids$$,
+  'A inserts an order request');
+select rls_test.must_count('select count(*) from order_requests', 0, 'A reads own (empty) order requests');
+select rls_test.must_fail('select count(*) from rate_limits', 'A reads rate_limits');
+select rls_test.must_fail('select count(*) from slug_holds', 'A reads slug_holds');
+-- Changing the slug keeps the old one held for 30 days.
+select rls_test.must_count($$select count(*) from (select public.set_public_slug('bia-bakes-2') as r) x where r is null$$,
+  1, 'A changes own slug');
+select rls_test.act_as(user_b) from rls_test.ids;
+select rls_test.must_count($$select count(*) from (select public.set_public_slug('bia-bakes-2') as r) x where r = 'taken'$$,
+  1, 'B takes A''s slug');
+select rls_test.must_count($$select count(*) from (select public.set_public_slug('bia-bakes') as r) x where r = 'taken'$$,
+  1, 'B takes A''s held old slug');
+select rls_test.act_as(user_a) from rls_test.ids;
+
 -- 7. Last-write-wins and pull cursor ----------------------------------------
 select rls_test.must_count($$with u as (update products set name = 'Stale', updated_at = now() - interval '1 day'
   where id = 'a0000000-0000-4000-8000-000000000101' returning name) select count(*) from u where name = 'Stale'$$,
@@ -241,6 +270,11 @@ select rls_test.must_fail('select count(*) from businesses', 'anon reads busines
 select rls_test.must_fail('select count(*) from orders', 'anon reads orders');
 select rls_test.must_fail($$select public.create_business(gen_random_uuid(), 'Anon', 'other')$$,
   'anon creates a business');
+select rls_test.must_fail('select count(*) from order_requests', 'anon reads order_requests');
+select rls_test.must_fail('select count(*) from rate_limits', 'anon reads rate_limits');
+select rls_test.must_fail('select count(*) from slug_holds', 'anon reads slug_holds');
+select rls_test.must_fail($$select public.check_public_slug('x-y-z')$$, 'anon checks a slug');
+select rls_test.must_fail($$select public.set_public_slug('x-y-z')$$, 'anon sets a slug');
 
 -- 9. Storage path isolation --------------------------------------------------
 select rls_test.act_as(user_a) from rls_test.ids;

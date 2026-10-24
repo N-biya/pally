@@ -88,5 +88,6 @@ abstract final class Routes {
   static const settingsSync = '$settings/sync';
   static const settingsExport = '$settings/export';
   static const settingsAccount = '$settings/account';
+  static const settingsOrderPage = '$settings/order-page';
   static const settingsAccountDelete = '$settingsAccount/delete';
 }

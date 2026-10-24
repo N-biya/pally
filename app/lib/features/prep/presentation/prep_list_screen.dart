@@ -24,10 +24,18 @@ typedef PrepShown = ({DateTime day, List<PrepGroup> groups, bool byWindow});
 /// `/today/prep/:date` (PRP-02, FE §5.12): what to make for a day, with
 /// tick-off, NEW stamps, notes, and grouping/new-order toggles.
 class PrepListScreen extends ConsumerStatefulWidget {
-  const PrepListScreen({required this.day, this.footer, super.key});
+  const PrepListScreen({
+    required this.day,
+    this.footer,
+    this.now,
+    super.key,
+  });
 
   /// Karachi day as UTC midnight.
   final DateTime day;
+
+  /// Fixed clock for tests (the day strip's "Today").
+  final DateTime? now;
 
   /// Bottom bar (PRP-03 share), given what is shown.
   final Widget Function(PrepShown shown)? footer;
@@ -66,6 +74,7 @@ class _PrepListScreenState extends ConsumerState<PrepListScreen> {
             padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s8),
             child: DayStrip(
               selected: _day,
+              today: widget.now,
               onSelected: (d) => setState(() => _day = d),
             ),
           ),

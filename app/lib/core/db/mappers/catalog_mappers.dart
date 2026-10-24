@@ -17,6 +17,7 @@ extension ProductRowMapper on ProductRow {
     aliases: aliases,
     dailyCapacity: dailyCapacity,
     imagePath: imagePath,
+    isPublic: isPublic,
     isActive: isActive,
     sortOrder: sortOrder,
     createdAt: createdAt,
@@ -39,6 +40,7 @@ extension ProductMapper on Product {
     aliases: aliases,
     dailyCapacity: dailyCapacity,
     imagePath: imagePath,
+    isPublic: isPublic,
     isActive: isActive,
     sortOrder: sortOrder,
     createdAt: createdAt,
@@ -62,6 +64,7 @@ extension ProductMapper on Product {
     // image_path is local-only in MVP (photos are not uploaded).
     'is_active': isActive,
     'sort_order': sortOrder,
+    'is_public': isPublic,
   };
 }
 
@@ -80,6 +83,7 @@ Product productFromWire(WireRow j, {String? localImagePath}) => Product(
       : quantityFromWire(j['daily_capacity']),
   imagePath: localImagePath,
   isActive: j.boolean('is_active'),
+  isPublic: j['is_public'] as bool? ?? false,
   sortOrder: j.integer('sort_order'),
   createdAt: j.ts('created_at'),
   updatedAt: j.ts('updated_at'),
