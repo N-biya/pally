@@ -126,6 +126,7 @@ Bundle fonts in `assets/fonts/` (no runtime fetching — offline). Load the Urdu
 - The logo is always full colour (never theme-tinted) and appears on the splash and sign-in screens via `AppLogo`. Splash: cream in light mode, dark `paper` in dark mode.
 
 ### 2.7 Illustrations
+- **Status (REL-04, 2026-10-24):** the 14 files in `app/assets/illustrations/` are interim line art drawn to this spec (consistent strokes, ground line, one accent). The owner will supply final drawings later: replace the SVG files keeping the names, the 120×96 viewBox, `#0000FF` for brand strokes and `#FF0000` for the single accent (see `TokenColorMapper`), then run `./tool/dev.ps1 goldens`.
 - Small **hand-drawn line illustrations** (single-weight 2 px strokes, `brand` colour, one `stamp` accent) for empty states and onboarding: a rolling pin, a stack of parchis on a spike, a delivery bike, a cash box, a wilting phone signal (offline).
 - Provided as SVG in `assets/illustrations/` (120×96 artboard), drawn with placeholder colours `#0000FF` (strokes → `brand`) and `#FF0000` (the one accent → `stamp`); `AppIllustration` swaps them via a flutter_svg `ColorMapper`, so art follows custom themes. Final art must keep the same two placeholder colours.
 - Commission or draw them; placeholder simple line SVGs are acceptable for alpha but must be replaced before the portfolio release.
