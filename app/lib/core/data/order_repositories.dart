@@ -10,6 +10,7 @@ import 'package:parchi/core/db/tables/synced_tables.dart';
 import 'package:parchi/core/domain/pricing.dart';
 import 'package:parchi/core/models/order.dart';
 import 'package:parchi/core/models/payment.dart';
+import 'package:parchi/core/models/transaction_ref.dart';
 
 /// Recomputes the local-only `orders.payment_status` cache (DB-04). Writes
 /// only that column: no `updated_at` change and no outbox entry, since it
@@ -167,6 +168,15 @@ class PaymentRepository
   /// status is recomputed too.
   @override
   Future<Payment> upsert(Payment model) => db.transaction(() async {
+    // PSEC-01: a transaction ID is used once per business, whatever the UI
+    // does; the server enforces the same with a unique index.
+    if (model.deletedAt == null && model.transactionRef != null) {
+      final dup = await findByTransactionRef(
+        model.transactionRef!,
+        excludeId: model.id,
+      );
+      if (dup != null) throw DuplicateTransactionRefException(dup.id);
+    }
     final before = await getById(model.id);
     final saved = await super.upsert(model);
     if (before != null && before.orderId != saved.orderId) {
@@ -191,13 +201,13 @@ class PaymentRepository
           .watch()
           .map((rows) => [for (final r in rows) r.toDomain()]);
 
-  /// Another live payment with the same transaction reference (PAY-3),
-  /// ignoring case and surrounding spaces; null if none or [ref] is blank.
+  /// Another live payment with the same transaction ID (PAY-7), compared
+  /// with [normalizeTransactionRef]; null if none or [ref] is blank.
   Future<Payment?> findByTransactionRef(String ref, {String? excludeId}) async {
-    final key = ref.trim().toLowerCase();
-    if (key.isEmpty) return null;
+    final key = normalizeTransactionRef(ref);
+    if (key == null) return null;
     final q = live()
-      ..where((p) => p.transactionRef.trim().lower().equals(key))
+      ..where((p) => p.transactionRefNorm.equals(key))
       ..limit(1);
     if (excludeId != null) q.where((p) => p.id.equals(excludeId).not());
     return (await q.getSingleOrNull())?.toDomain();

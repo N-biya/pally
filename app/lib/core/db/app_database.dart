@@ -3,6 +3,8 @@ import 'package:parchi/core/db/converters.dart';
 import 'package:parchi/core/db/tables/local_tables.dart';
 import 'package:parchi/core/db/tables/synced_tables.dart';
 import 'package:parchi/core/models/enums.dart';
+// Used by the generated code (Payments.transactionRefNorm).
+import 'package:parchi/core/models/transaction_ref.dart';
 
 part 'app_database.g.dart';
 
@@ -35,7 +37,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// Synced tables in pull/dependency order (ARCH §5).
   static const syncedTables = [
@@ -58,6 +60,9 @@ class AppDatabase extends _$AppDatabase {
     1: (m, db) => m.addColumn(db.captureDrafts, db.captureDrafts.source),
     // v3 (SYNC-01): server-rejected outbox entries.
     2: (m, db) => m.addColumn(db.outbox, db.outbox.failed),
+    // v4 (PSEC-01): normalised transaction ID (its lookup index is made in
+    // beforeOpen).
+    3: (m, db) => m.addColumn(db.payments, db.payments.transactionRefNorm),
   };
 
   @override
@@ -75,6 +80,20 @@ class AppDatabase extends _$AppDatabase {
         await step(m, this);
       }
     },
+    beforeOpen: (_) => ensureTransactionRefIndex(),
+  );
+
+  /// Lookup index for PSEC-01's duplicate check. Deliberately **not**
+  /// unique: the phone never creates duplicates (every write goes through
+  /// `PaymentRepository.upsert`, which refuses them) and the server's unique
+  /// index is the authority. A unique local index would break sync when
+  /// two phones record the same ID offline — the pull of the other phone's
+  /// payment would be refused forever — whereas now the losing payment's
+  /// push fails with `23505` and is shown in Settings → Sync.
+  Future<void> ensureTransactionRefIndex() => customStatement(
+    'CREATE INDEX IF NOT EXISTS payments_txref_norm_idx '
+    'ON payments (business_id, transaction_ref_norm) '
+    'WHERE transaction_ref_norm IS NOT NULL AND deleted_at IS NULL',
   );
 
   /// Indexes Drift annotations can't express (partial, mirrors Postgres).

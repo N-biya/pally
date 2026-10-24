@@ -133,6 +133,10 @@ class _FailedTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // PSEC-01: another phone already saved this transaction ID; the server's
+    // unique index refused it, so retrying can never work.
+    final duplicateRef =
+        entry.targetTable == 'payments' && entry.lastError == '23505';
     return ListTile(
       contentPadding: EdgeInsetsDirectional.zero,
       leading: Icon(
@@ -142,12 +146,14 @@ class _FailedTile extends ConsumerWidget {
       title: Text(syncTableLabel(entry.targetTable, l10n)),
       subtitle: Text(
         '${relativeDayLabel(entry.createdAt, l10n)} · '
-        '${l10n.syncErrorCode(entry.lastError ?? '?')}',
+        '${duplicateRef ? l10n.syncDuplicatePaymentRef : l10n.syncErrorCode(entry.lastError ?? '?')}',
       ),
-      trailing: TextButton(
-        onPressed: () => unawaited(_retry(ref, [entry.id])),
-        child: Text(l10n.syncRetry),
-      ),
+      trailing: duplicateRef
+          ? null
+          : TextButton(
+              onPressed: () => unawaited(_retry(ref, [entry.id])),
+              child: Text(l10n.syncRetry),
+            ),
     );
   }
 }

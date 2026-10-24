@@ -7,6 +7,9 @@ import 'package:parchi/core/data/order_repositories.dart';
 import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/models/enums.dart';
+import 'package:parchi/core/models/payment.dart';
+import 'package:parchi/core/models/transaction_ref.dart';
+import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/utils/money_input.dart';
 import 'package:parchi/core/widgets/ai_field.dart';
@@ -19,7 +22,7 @@ import 'package:parchi/features/payments/application/payment_form.dart';
 import 'package:parchi/features/payments/data/proof_images.dart';
 import 'package:parchi/features/payments/domain/ocr/payment_ocr.dart';
 import 'package:parchi/features/payments/presentation/proof_order_chooser.dart';
-import 'package:parchi/features/payments/presentation/widgets/duplicate_payment_dialog.dart';
+import 'package:parchi/features/payments/presentation/widgets/duplicate_payment_sheet.dart';
 import 'package:parchi/features/payments/presentation/widgets/payment_fields.dart';
 import 'package:parchi/features/payments/presentation/widgets/payment_proof_section.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -107,19 +110,28 @@ class _PaymentEditorState extends ConsumerState<_PaymentEditor> {
       ..touch();
   }
 
-  /// PAY-3: a reused transaction ID needs an explicit "Save anyway".
-  Future<bool> _duplicateOk() async {
+  /// PAY-7: a transaction ID already used in the business blocks saving.
+  /// True when it's free; otherwise shows the payment that has it.
+  Future<bool> _idIsFree() async {
     final dup = await ref
         .read(paymentRepositoryProvider)
         .findByTransactionRef(form.transactionRef, excludeId: form.id);
-    if (dup == null || !mounted) return true;
+    if (dup == null) return true;
+    if (mounted) await _showDuplicate(dup);
+    return false;
+  }
+
+  Future<void> _showDuplicate(Payment dup) async {
     final other = await ref.read(orderRepositoryProvider).getById(dup.orderId);
-    if (!mounted) return false;
-    return confirmDuplicatePayment(
+    if (!mounted) return;
+    final choice = await showDuplicatePayment(
       context,
       duplicate: dup,
       orderNumber: other?.orderNumber ?? 0,
     );
+    if (choice == DuplicateChoice.openExisting && mounted) {
+      unawaited(context.push(Routes.order(dup.orderId)));
+    }
   }
 
   /// The screenshot filled the form: show its values in the text fields.
@@ -152,10 +164,19 @@ class _PaymentEditorState extends ConsumerState<_PaymentEditor> {
     if (!form.isValid || _saving) return;
     setState(() => _saving = true);
     try {
-      if (!await _duplicateOk()) return;
-      await ref
-          .read(paymentRepositoryProvider)
-          .upsert(form.build(now: DateTime.now().toUtc()));
+      if (!await _idIsFree()) return;
+      try {
+        await ref
+            .read(paymentRepositoryProvider)
+            .upsert(form.build(now: DateTime.now().toUtc()));
+      } on DuplicateTransactionRefException catch (e) {
+        // Saved elsewhere between the check and the save.
+        final dup = await ref
+            .read(paymentRepositoryProvider)
+            .getById(e.existingPaymentId);
+        if (dup != null && mounted) await _showDuplicate(dup);
+        return;
+      }
       _saved = true;
       if (!mounted) return;
       ScaffoldMessenger.of(

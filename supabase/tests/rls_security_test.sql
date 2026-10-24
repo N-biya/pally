@@ -275,6 +275,27 @@ select rls_test.must_count($$select used from public.use_ai_quota((select biz_b 
 select rls_test.must_count($$select quota from public.use_ai_quota((select biz_a from rls_test.ids), '2026-10-21')$$,
   60, 'returns the business quota');
 
+-- 12. Duplicate transaction IDs (PSEC-01): same normalisation as the app --
+select rls_test.as_admin();
+select rls_test.must_count($$select count(*) from (values
+    ('TX-123', 'TX123'), ('tx 123', 'TX123'), (' Tx123 ', 'TX123'),
+    ('tx' || chr(9) || '12-3' || chr(10), 'TX123'), ('53941835885', '53941835885')) v(raw, norm)
+  where upper(regexp_replace(coalesce(raw, ''), '[ \t\r\n-]', '', 'g')) <> norm$$,
+  0, 'normalisation matches the app vectors');
+select rls_test.act_as(user_a) from rls_test.ids;
+update payments set transaction_ref = 'TX-123' where id = 'a0000000-0000-4000-8000-000000000701';
+select rls_test.must_fail($$insert into payments (id, business_id, order_id, amount, method, kind, transaction_ref, paid_at, created_at, updated_at)
+  values ('a0000000-0000-4000-8000-000000000702', (select biz_a from rls_test.ids),
+          'a0000000-0000-4000-8000-000000000501', 500, 'jazzcash', 'partial', 'tx 123', now(), now(), now())$$,
+  'second payment with the same transaction ID');
+select rls_test.as_admin();
+select rls_test.must_fail($$insert into payments (id, business_id, order_id, amount, method, kind, transaction_ref, paid_at, created_at, updated_at)
+  values ('a0000000-0000-4000-8000-000000000703', (select biz_a from rls_test.ids),
+          'a0000000-0000-4000-8000-000000000501', 500, 'jazzcash', 'partial', 'TX123', now(), now(), now())$$,
+  'not even the service role can save a duplicate');
+select rls_test.must_count($$select count(*) from payments where transaction_ref_norm = 'TX123'$$,
+  1, 'only the first payment kept');
+
 -- 11. Retention (REL-02, SEC §9): purge after 90 / 30 days, server-only ---
 select rls_test.act_as(user_a) from rls_test.ids;
 select rls_test.must_fail($$select public.purge_expired()$$, 'seller runs the purge');

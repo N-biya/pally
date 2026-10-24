@@ -79,6 +79,7 @@ void main() {
       RecordPaymentScreen(orderId: 'o1', paymentId: edit?.id),
       pushed: true,
       locale: locale,
+      stubs: ['/orders/:id'],
       overrides: [
         ...await appOverrides(),
         paymentSeedProvider.overrideWith(
@@ -135,7 +136,9 @@ void main() {
     expect(payments.saved, isEmpty);
   });
 
-  testWidgets('reused transaction ID asks first (PAY-3)', (tester) async {
+  testWidgets('reused transaction ID is blocked, no way to save (PAY-7)', (
+    tester,
+  ) async {
     await pump(tester);
     payments.duplicate = existing().copyWith(amountPaisa: 200000);
     await tester.enterText(find.byType(TextField).first, '500');
@@ -144,15 +147,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Transaction ID already used'), findsOneWidget);
     expect(find.textContaining('order #1011 (Rs 2,000'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    expect(find.text('Save anyway'), findsNothing);
+
+    // Change the ID: back to the form, still nothing saved.
+    await tester.tap(find.text('Change the ID'));
     await tester.pumpAndSettle();
     expect(payments.saved, isEmpty);
 
+    // Open that order: goes to the order holding the payment.
     await tester.tap(find.text('Save payment'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save anyway'));
+    await tester.tap(find.text('Open that order'));
     await tester.pumpAndSettle();
-    expect(payments.saved.single.amountPaisa, 50000);
+    expect(find.text('stub:/orders/${existing().orderId}'), findsOneWidget);
+    expect(payments.saved, isEmpty);
   });
 
   testWidgets('edit: prefilled, delete asks twice', (tester) async {

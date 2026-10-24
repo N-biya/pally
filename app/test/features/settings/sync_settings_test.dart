@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parchi/core/db/app_database.dart';
@@ -112,6 +113,21 @@ void main() {
     });
     await tester.pump();
     expect(syncs, 1);
+  });
+
+  testWidgets('duplicate transaction ID: explained, no retry (PSEC-01)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      counts: (pending: 0, failed: 1),
+      failed: [entry(1, 'payments').copyWith(lastError: const Value('23505'))],
+    );
+    expect(
+      find.textContaining('Transaction ID already used on another payment'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsNothing);
   });
 
   testWidgets('renders in Urdu', (tester) async {

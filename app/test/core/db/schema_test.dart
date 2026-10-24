@@ -20,10 +20,10 @@ void main() {
           .map((r) => r.read<String>('name'))
           .toSet();
 
-  test('schema version 3', () async {
-    expect(db.schemaVersion, 3);
+  test('schema version 4', () async {
+    expect(db.schemaVersion, 4);
     final v = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(v.read<int>('user_version'), 3);
+    expect(v.read<int>('user_version'), 4);
   });
 
   test('v1 → v2 adds capture_drafts.source, keeping old drafts', () async {
@@ -46,6 +46,7 @@ void main() {
             'INSERT INTO capture_drafts (id, input_type, text, created_at) '
             "VALUES ('d1', 'text', 'hi', '2026-10-19T00:00:00.000Z')",
           )
+          ..execute(_paymentsV3)
           ..execute('PRAGMA user_version = 1'),
       ),
     );
@@ -73,6 +74,7 @@ void main() {
         'order_items_order_idx',
         'payments_order_idx',
         'payments_txref_idx',
+        'payments_txref_norm_idx',
         'customers_business_phone_uq',
       ]),
     );
@@ -111,6 +113,7 @@ void main() {
             'INSERT INTO outbox (table_name, row_id, op, payload_json, created_at) '
             "VALUES ('orders', 'o1', 'upsert', '{}', '2026-10-20T00:00:00.000Z')",
           )
+          ..execute(_paymentsV3)
           ..execute('PRAGMA user_version = 2'),
       ),
     );
@@ -130,17 +133,23 @@ void main() {
   });
 }
 
-/// A pretend v3 file opened by a v4 app with no v3→v4 step registered.
+/// The payments columns that the v3 → v4 step (PSEC-01) builds on; old
+/// partial test schemas include it because every real phone has it.
+const _paymentsV3 =
+    'CREATE TABLE payments (id TEXT NOT NULL PRIMARY KEY, '
+    'business_id TEXT NOT NULL, transaction_ref TEXT, deleted_at TEXT)';
+
+/// A pretend v4 file opened by a v5 app with no v4→v5 step registered.
 class _FutureDatabase extends AppDatabase {
   _FutureDatabase()
     : super(
         NativeDatabase.memory(
           setup: (raw) {
-            raw.execute('PRAGMA user_version = 3');
+            raw.execute('PRAGMA user_version = 4');
           },
         ),
       );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 }

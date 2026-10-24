@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:parchi/core/db/converters.dart';
 import 'package:parchi/core/models/enums.dart';
+import 'package:parchi/core/models/transaction_ref.dart';
 
 /// Columns every synced table shares (ARCH §4). Money columns are `int`
 /// paisa; quantities are `real` rounded to 2 dp. No local foreign keys:
@@ -159,6 +160,12 @@ class Payments extends Table with SyncedColumns, BusinessScoped {
   TextColumn get kind =>
       text().map(const DbEnumConverter(PaymentKind.values))();
   TextColumn get transactionRef => text().nullable()();
+
+  /// [normalizeTransactionRef] of [transactionRef], computed by SQLite
+  /// (virtual, never written or synced); unique per business (PSEC-01).
+  TextColumn get transactionRefNorm => text().nullable().generatedAs(
+    const CustomExpression<String>(transactionRefNormSqlite),
+  )();
   DateTimeColumn get paidAt => dateTime()();
   TextColumn get proofPath => text().nullable()();
   TextColumn get ocrText => text().nullable()();

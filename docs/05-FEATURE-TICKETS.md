@@ -882,7 +882,7 @@ Refs: PRD §6.12, ARCH §16, SEC §11, FE §11–12. Order: **PSEC first** (it f
 **Size:** M · **Dep:** PAY-02, SYNC-02 · **Refs:** PRD PAY-7, ARCH §16.2, SEC §11.5
 **Acceptance criteria**
 - Shared normalisation (trim, upper-case, remove spaces and dashes) in Dart and SQL, with shared test vectors.
-- Migration: `transaction_ref_norm` generated column + unique partial index per business (not deleted, not rejected). Drift: same column and a local unique index; schema migration with a pre-check that reports (doesn't silently drop) existing duplicates.
+- Migration: `transaction_ref_norm` generated column + unique partial index per business (not deleted; "not rejected" added with PSEC-04). Drift: same column (schema v4) with a non-unique lookup index (see ARCH §16.2 for why); repository refuses duplicates; phones holding old duplicates upgrade without errors. Existing server duplicates resolved before the index (owner chose: soft-delete the newer copy).
 - Record payment: duplicate → blocking sheet (FE §12.3) with "Open that payment" / "Change the ID"; **"Save anyway" removed**.
 - Sync: a server `23505` on push → outbox entry failed with `duplicate_reference`, shown on the order and in Settings → Sync; never retried blindly.
 - Tests: unit (normalisation), repository (local block), widget (no save path), sync (server conflict), SQL suite (two inserts with refs `TX-123` and `tx 123` → second fails).

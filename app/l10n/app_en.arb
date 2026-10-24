@@ -766,6 +766,7 @@
     }
   },
   "syncFailedBody": "The server didn't accept these. They're still saved on this phone. Try again; if it keeps failing, contact support.",
+  "syncDuplicatePaymentRef": "Transaction ID already used on another payment. Open the order and change or delete this payment.",
   "syncErrorCode": "Error {code}",
   "@syncErrorCode": {
     "placeholders": {
@@ -829,7 +830,9 @@
   "payDeleteTitle": "Delete this payment?",
   "payDeleteBody": "The order's balance will go back up.",
   "payDuplicateTitle": "Transaction ID already used",
-  "payDuplicateBody": "This transaction ID was already used for order #{number} ({amount}, {date}). Save anyway?",
+  "payDuplicateBody": "This transaction ID was already used for order #{number} ({amount}, {date}). The same payment can't be recorded twice.",
+  "payDuplicateOpen": "Open that order",
+  "payDuplicateChange": "Change the ID",
   "@payDuplicateBody": {
     "placeholders": {
       "number": {
@@ -843,7 +846,6 @@
       }
     }
   },
-  "paySaveAnyway": "Save anyway",
   "payNotFound": "This order or payment no longer exists.",
   "payScreenshot": "Screenshot",
   "payAddScreenshot": "Add screenshot",
