@@ -53,7 +53,17 @@ class MainActivity : FlutterFragmentActivity() {
                     result.notImplemented()
                 }
             }
-        channel =MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
+        // Home screen widget content (V2-F); Dart sends it after changes.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WIDGET_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "update" -> TodayWidget.save(applicationContext, call.arguments as? Map<*, *>)
+                    "clear" -> TodayWidget.save(applicationContext, null)
+                    else -> return@setMethodCallHandler result.notImplemented()
+                }
+                result.success(null)
+            }
+        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "initialShare" -> {
@@ -295,6 +305,7 @@ class MainActivity : FlutterFragmentActivity() {
     companion object {
         private const val CHANNEL = "parchi/intake"
         private const val WINDOW_CHANNEL = "parchi/window"
+        private const val WIDGET_CHANNEL = "parchi/widget"
         private const val PICK_AUDIO = 4201
         private const val REQ_MIC = 4202
         // Mirrors maxSharedTextChars / maxSharedTexts in intake_channel.dart.
