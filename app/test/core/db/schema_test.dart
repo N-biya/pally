@@ -6,6 +6,7 @@ import 'package:parchi/core/db/app_database.dart';
 import 'package:parchi/core/db/database_opener.dart';
 import 'package:parchi/core/db/mappers/customer_mappers.dart';
 import 'package:parchi/core/db/mappers/expense_mappers.dart';
+import 'package:parchi/core/db/mappers/recipe_mappers.dart';
 
 import '../../helpers/sample_models.dart';
 
@@ -23,10 +24,10 @@ void main() {
           .map((r) => r.read<String>('name'))
           .toSet();
 
-  test('schema version 5', () async {
-    expect(db.schemaVersion, 5);
+  test('schema version 6', () async {
+    expect(db.schemaVersion, 6);
     final v = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(v.read<int>('user_version'), 5);
+    expect(v.read<int>('user_version'), 6);
   });
 
   test('v1 → v2 adds capture_drafts.source, keeping old drafts', () async {
@@ -127,11 +128,13 @@ void main() {
     expect(row.failed, isFalse);
   });
 
-  test('v4 → v5 creates the expenses table and index', () async {
+  test('v4 → v6 creates the expenses, ingredients and recipe tables', () async {
     final dir = await Directory.systemTemp.createTemp('v4');
     final file = File('${dir.path}/app.db');
     final v4 = AppDatabase(NativeDatabase(file));
     await v4.customStatement('DROP TABLE expenses');
+    await v4.customStatement('DROP TABLE ingredients');
+    await v4.customStatement('DROP TABLE recipe_lines');
     await v4.customStatement('PRAGMA user_version = 4');
     await v4.close();
     final db = AppDatabase(NativeDatabase(file));
@@ -144,6 +147,7 @@ void main() {
         )
         .get();
     expect(idx, hasLength(1));
+    await db.into(db.recipeLines).insert(fullRecipeLine().toRow());
   });
 
   test('upgrading with no registered step fails loudly', () async {
@@ -162,17 +166,17 @@ const _paymentsV3 =
     'CREATE TABLE payments (id TEXT NOT NULL PRIMARY KEY, '
     'business_id TEXT NOT NULL, transaction_ref TEXT, deleted_at TEXT)';
 
-/// A pretend v5 file opened by a v6 app with no v4→v5 step registered.
+/// A pretend v6 file opened by a v7 app with no v4→v5 step registered.
 class _FutureDatabase extends AppDatabase {
   _FutureDatabase()
     : super(
         NativeDatabase.memory(
           setup: (raw) {
-            raw.execute('PRAGMA user_version = 5');
+            raw.execute('PRAGMA user_version = 6');
           },
         ),
       );
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 }

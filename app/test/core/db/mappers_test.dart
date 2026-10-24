@@ -8,6 +8,7 @@ import 'package:parchi/core/db/mappers/customer_mappers.dart';
 import 'package:parchi/core/db/mappers/expense_mappers.dart';
 import 'package:parchi/core/db/mappers/order_mappers.dart';
 import 'package:parchi/core/db/mappers/payment_messaging_mappers.dart';
+import 'package:parchi/core/db/mappers/recipe_mappers.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/sync/wire.dart';
 
@@ -245,6 +246,28 @@ void main() {
         (r) => r.toDomain(),
         (m) => m.toWire(),
         expenseFromWire,
+      ),
+    );
+    test(
+      'ingredient',
+      () => roundTrip(
+        db.ingredients,
+        fullIngredient(),
+        (m) => m.toRow(),
+        (r) => r.toDomain(),
+        (m) => m.toWire(),
+        ingredientFromWire,
+      ),
+    );
+    test(
+      'recipe line',
+      () => roundTrip(
+        db.recipeLines,
+        fullRecipeLine(),
+        (m) => m.toRow(),
+        (r) => r.toDomain(),
+        (m) => m.toWire(),
+        recipeLineFromWire,
       ),
     );
 

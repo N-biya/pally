@@ -730,5 +730,22 @@
   "expensesEmptyBody": "سامان، پیکنگ اور ڈیلیوری کا خرچہ لکھیں تاکہ اصل منافع نظر آئے۔",
   "insightsProfit": "ماہانہ منافع",
   "insightsProfitLine": "منافع",
-  "insightsLoss": "نقصان"
+  "insightsLoss": "نقصان",
+  "recipeOpen": "ترکیب",
+  "recipeTitle": "ترکیب: {name}",
+  "recipeAddLine": "سامان شامل کریں",
+  "recipeIngredient": "سامان",
+  "recipeNewIngredient": "نیا سامان",
+  "recipeIngredientName": "سامان کا نام",
+  "recipeForSize": "سائز",
+  "recipeAllSizes": "تمام سائز",
+  "recipePerUnit": "ایک کے لیے مقدار ({unit})",
+  "recipeLineInvalid": "سامان چنیں اور مقدار لکھیں، جیسے 250",
+  "recipeEmptyTitle": "ابھی کوئی ترکیب نہیں",
+  "recipeEmptyBody": "ایک چیز میں کیا لگتا ہے لکھیں، Pally آپ کی خریداری کی فہرست بنا دے گا۔",
+  "unitGram": "گرام",
+  "unitKg": "کلو",
+  "unitMl": "ملی لیٹر",
+  "unitLitre": "لیٹر",
+  "unitPieces": "عدد"
 }

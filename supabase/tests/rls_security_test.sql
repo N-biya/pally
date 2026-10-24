@@ -103,6 +103,9 @@ insert into message_log (id, business_id, order_id, opened_at, created_at, updat
 insert into expenses (id, business_id, date, category, amount, created_at, updated_at)
   values ('a0000000-0000-4000-8000-000000000901', (select biz_a from rls_test.ids),
           current_date, 'ingredients', 1500, now(), now());
+insert into ingredients (id, business_id, name, unit, created_at, updated_at)
+  values ('a0000000-0000-4000-8000-000000000a01', (select biz_a from rls_test.ids),
+          'Flour', 'kg', now(), now());
 
 -- 1. Onboarding RPC --------------------------------------------------------
 select rls_test.must_count(
@@ -133,7 +136,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['products','product_variants','customers','customer_addresses',
-    'orders','order_items','payments','message_templates','message_log','expenses'] loop
+    'orders','order_items','payments','message_templates','message_log','expenses','ingredients','recipe_lines'] loop
     perform rls_test.must_count(
       format('select count(*) from %I where business_id = (select biz_a from rls_test.ids)', t),
       0, 'B reads A''s ' || t);
@@ -165,6 +168,8 @@ select rls_test.must_fail($$insert into message_templates (id, business_id, kind
   select gen_random_uuid(), biz_a, 'custom', 'en', 'x', 'x', now(), now() from rls_test.ids$$, 'B inserts A template');
 select rls_test.must_fail($$insert into message_log (id, business_id, opened_at, created_at, updated_at)
   select gen_random_uuid(), biz_a, now(), now(), now() from rls_test.ids$$, 'B inserts A message log');
+select rls_test.must_fail($$insert into ingredients (id, business_id, name, unit, created_at, updated_at)
+  select gen_random_uuid(), biz_a, 'Flour', 'kg', now(), now() from rls_test.ids$$, 'B inserts A ingredient');
 select rls_test.must_fail($$insert into expenses (id, business_id, date, category, amount, created_at, updated_at)
   select gen_random_uuid(), biz_a, current_date, 'other', 10, now(), now() from rls_test.ids$$, 'B inserts A expense');
 
@@ -173,7 +178,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['products','product_variants','customers','customer_addresses',
-    'orders','order_items','payments','message_templates','message_log','expenses'] loop
+    'orders','order_items','payments','message_templates','message_log','expenses','ingredients','recipe_lines'] loop
     perform rls_test.must_count(
       format('with u as (update %I set updated_at = now() where business_id = (select biz_a from rls_test.ids) returning 1)
               select count(*) from u', t),

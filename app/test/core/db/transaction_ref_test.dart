@@ -153,6 +153,8 @@ void main() {
       final db = AppDatabase(NativeDatabase(file));
       // Later versions' tables didn't exist yet either (v5: expenses).
       await db.customStatement('DROP TABLE expenses');
+      await db.customStatement('DROP TABLE ingredients');
+      await db.customStatement('DROP TABLE recipe_lines');
       await db.customStatement('DROP INDEX IF EXISTS payments_txref_norm_idx');
       await db.customStatement(
         'ALTER TABLE payments DROP COLUMN transaction_ref_norm',

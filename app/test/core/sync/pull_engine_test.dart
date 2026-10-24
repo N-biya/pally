@@ -9,6 +9,7 @@ import 'package:parchi/core/db/mappers/customer_mappers.dart';
 import 'package:parchi/core/db/mappers/expense_mappers.dart';
 import 'package:parchi/core/db/mappers/order_mappers.dart';
 import 'package:parchi/core/db/mappers/payment_messaging_mappers.dart';
+import 'package:parchi/core/db/mappers/recipe_mappers.dart';
 import 'package:parchi/core/models/customer.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/sync/pull_engine.dart';
@@ -51,7 +52,12 @@ void main() {
         fullTemplate().copyWith(deletedAt: null).toWire(),
       )
       ..seed('message_log', fullLog().toWire())
-      ..seed('expenses', fullExpense().copyWith(deletedAt: null).toWire());
+      ..seed('expenses', fullExpense().copyWith(deletedAt: null).toWire())
+      ..seed('ingredients', fullIngredient().copyWith(deletedAt: null).toWire())
+      ..seed(
+        'recipe_lines',
+        fullRecipeLine().copyWith(deletedAt: null).toWire(),
+      );
   }
 
   Future<Customer?> customer(String id) async => (await (db.select(
@@ -61,7 +67,7 @@ void main() {
   test('a fresh install restores every table', () async {
     seedAll();
     final r = await pull.pull();
-    expect(r, (applied: 11, skipped: 0));
+    expect(r, (applied: 13, skipped: 0));
     for (final t in AppDatabase.syncedTables) {
       final n = await db
           .customSelect('SELECT count(*) AS n FROM "$t"')
@@ -90,7 +96,7 @@ void main() {
   test('cursor: the next pull only brings new changes', () async {
     seedAll();
     await pull.pull();
-    expect(await pull.pull(), (applied: 0, skipped: 11));
+    expect(await pull.pull(), (applied: 0, skipped: 13));
     remote.seed(
       'customers',
       fullCustomer().copyWith(id: 'c2', phone: null, deletedAt: null).toWire(),

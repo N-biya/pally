@@ -32,13 +32,15 @@ part 'app_database.g.dart';
     CaptureDrafts,
     PrepChecks,
     Expenses,
+    Ingredients,
+    RecipeLines,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   /// Synced tables in pull/dependency order (ARCH §5).
   static const syncedTables = [
@@ -53,6 +55,8 @@ class AppDatabase extends _$AppDatabase {
     'message_templates',
     'message_log',
     'expenses',
+    'ingredients',
+    'recipe_lines',
   ];
 
   /// Upgrade steps keyed by the version being upgraded *from*.
@@ -69,6 +73,12 @@ class AppDatabase extends _$AppDatabase {
     4: (m, db) async {
       await m.createTable(db.expenses);
       await m.createIndex(db.expensesBusinessDateIdx);
+    },
+    // v6 (V2-C-01): ingredients and recipes.
+    5: (m, db) async {
+      await m.createTable(db.ingredients);
+      await m.createTable(db.recipeLines);
+      await m.createIndex(db.recipeLinesProductIdx);
     },
   };
 

@@ -43,6 +43,7 @@ import 'package:parchi/features/orders/presentation/orders_screen.dart';
 import 'package:parchi/features/payments/presentation/record_payment_screen.dart';
 import 'package:parchi/features/prep/presentation/prep_list_screen.dart';
 import 'package:parchi/features/prep/presentation/prep_share_bar.dart';
+import 'package:parchi/features/recipes/presentation/recipe_screen.dart';
 import 'package:parchi/features/settings/presentation/account_screen.dart';
 import 'package:parchi/features/settings/presentation/appearance_screen.dart';
 import 'package:parchi/features/settings/presentation/business_profile_screen.dart';
@@ -258,6 +259,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) => ProductEditorScreen(
               productId: state.pathParameters['productId']!,
             ),
+            routes: [
+              GoRoute(
+                path: 'recipe',
+                builder: (_, state) => RecipeScreen(
+                  productId: state.pathParameters['productId']!,
+                ),
+              ),
+            ],
           ),
         ],
       ),

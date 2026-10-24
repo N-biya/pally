@@ -8,6 +8,7 @@ import 'package:parchi/core/db/mappers/customer_mappers.dart';
 import 'package:parchi/core/db/mappers/expense_mappers.dart';
 import 'package:parchi/core/db/mappers/order_mappers.dart';
 import 'package:parchi/core/db/mappers/payment_messaging_mappers.dart';
+import 'package:parchi/core/db/mappers/recipe_mappers.dart';
 import 'package:parchi/core/db/mappers/wire_base.dart';
 import 'package:parchi/core/db/outbox_dao.dart';
 import 'package:parchi/core/models/enums.dart';
@@ -160,6 +161,10 @@ class PullEngine {
         ),
         'message_log' => fullRow<MessageLogRow>(messageLogFromWire(j).toRow()),
         'expenses' => fullRow<ExpenseRow>(expenseFromWire(j).toRow()),
+        'ingredients' => fullRow<IngredientRow>(ingredientFromWire(j).toRow()),
+        'recipe_lines' => fullRow<RecipeLineRow>(
+          recipeLineFromWire(j).toRow(),
+        ),
         _ => throw ArgumentError.value(table, 'table', 'not synced'),
       };
 

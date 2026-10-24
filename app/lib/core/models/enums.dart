@@ -182,3 +182,17 @@ enum ExpenseCategory implements DbEnum {
   @override
   final String dbValue;
 }
+
+/// Ingredient units (V2-C-01); the shopping list adds kg to g and l to ml.
+enum IngredientUnit implements DbEnum {
+  g('g'),
+  kg('kg'),
+  ml('ml'),
+  l('l'),
+  pcs('pcs')
+  ;
+
+  const IngredientUnit(this.dbValue);
+  @override
+  final String dbValue;
+}

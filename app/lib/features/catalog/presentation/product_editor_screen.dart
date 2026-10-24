@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/models/enums.dart';
+import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/widgets/confirm_destructive_sheet.dart';
@@ -104,6 +105,13 @@ class _EditorState extends ConsumerState<_Editor> {
       appBar: AppBar(
         title: Text(f.isNew ? l10n.productNew : l10n.productEdit),
         actions: [
+          if (!f.isNew)
+            IconButton(
+              tooltip: l10n.recipeOpen,
+              icon: const Icon(PhosphorIconsRegular.cookingPot),
+              onPressed: () =>
+                  unawaited(context.push(Routes.recipe(f.original!.id))),
+            ),
           if (!f.isNew)
             IconButton(
               tooltip: l10n.productDelete,

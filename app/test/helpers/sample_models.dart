@@ -6,6 +6,7 @@ import 'package:parchi/core/models/expense.dart';
 import 'package:parchi/core/models/messaging.dart';
 import 'package:parchi/core/models/order.dart';
 import 'package:parchi/core/models/payment.dart';
+import 'package:parchi/core/models/recipe.dart';
 
 const bizId = '01900000-0000-7000-8000-000000000001';
 final t0 = DateTime.utc(2026, 10, 17, 9, 30, 12, 345);
@@ -190,6 +191,30 @@ Expense fullExpense() => Expense(
   amountPaisa: 125050,
   note: 'Cake boxes',
   receiptPath: '$bizId/e1.jpg',
+  createdAt: t0,
+  updatedAt: t1,
+  serverUpdatedAt: t1,
+  deletedAt: t1,
+);
+
+Ingredient fullIngredient() => Ingredient(
+  id: 'i1',
+  businessId: bizId,
+  name: 'Flour',
+  unit: IngredientUnit.kg,
+  createdAt: t0,
+  updatedAt: t1,
+  serverUpdatedAt: t1,
+  deletedAt: t1,
+);
+
+RecipeLine fullRecipeLine() => RecipeLine(
+  id: 'r1',
+  businessId: bizId,
+  productId: 'p1',
+  variantId: 'v1',
+  ingredientId: 'i1',
+  quantity: 0.25,
   createdAt: t0,
   updatedAt: t1,
   serverUpdatedAt: t1,

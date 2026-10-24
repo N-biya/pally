@@ -204,3 +204,22 @@ class Expenses extends Table with SyncedColumns, BusinessScoped {
   TextColumn get note => text().nullable()();
   TextColumn get receiptPath => text().nullable()();
 }
+
+/// Ingredients (V2-C-01).
+@DataClassName('IngredientRow')
+class Ingredients extends Table with SyncedColumns, BusinessScoped {
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get unit =>
+      text().map(const DbEnumConverter(IngredientUnit.values))();
+}
+
+/// How much of an ingredient one unit of a product takes (V2-C-01), in the
+/// ingredient's unit; [variantId] null = every variant.
+@DataClassName('RecipeLineRow')
+@TableIndex(name: 'recipe_lines_product_idx', columns: {#productId})
+class RecipeLines extends Table with SyncedColumns, BusinessScoped {
+  TextColumn get productId => text()();
+  TextColumn get variantId => text().nullable()();
+  TextColumn get ingredientId => text()();
+  RealColumn get quantity => real()();
+}
