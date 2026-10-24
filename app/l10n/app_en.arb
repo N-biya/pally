@@ -1220,5 +1220,8 @@
   "expenseDelivery": "Delivery",
   "expenseOther": "Other",
   "expensesEmptyTitle": "No expenses yet",
-  "expensesEmptyBody": "Log what you spend on ingredients, packaging and delivery to see your real profit."
+  "expensesEmptyBody": "Log what you spend on ingredients, packaging and delivery to see your real profit.",
+  "insightsProfit": "Profit by month",
+  "insightsProfitLine": "Profit",
+  "insightsLoss": "Loss"
 }

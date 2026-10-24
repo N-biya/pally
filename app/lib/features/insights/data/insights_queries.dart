@@ -64,6 +64,20 @@ SELECT CAST(strftime('%w', $_day) AS INTEGER) AS dow, COUNT(*) AS orders
 FROM orders o WHERE $_inRange GROUP BY dow
 ''';
 
+  static const _revenueByMonthSql =
+      '''
+SELECT substr($_day, 1, 7) AS month, SUM(o.total) AS revenue
+FROM orders o WHERE $_inRange AND o.status = 'delivered' GROUP BY month
+''';
+
+  static const _expensesByMonthSql = '''
+SELECT substr(e.date, 1, 7) AS month, SUM(e.amount) AS spent
+FROM expenses e
+WHERE e.business_id = ?1 AND e.deleted_at IS NULL
+  AND e.date BETWEEN ?2 AND ?3
+GROUP BY month
+''';
+
   List<Variable<Object>> _vars(DayRange r, [int? limit]) {
     const d = DateOnlyConverter();
     return [
@@ -126,6 +140,38 @@ FROM orders o WHERE $_inRange GROUP BY dow
     );
   }
 
+  /// Revenue and expenses for the [months] months up to [today]'s
+  /// (V2-G-03), oldest first.
+  Future<List<MonthProfit>> loadProfit(DateTime today, {int months = 6}) async {
+    final range = (
+      from: DateTime.utc(today.year, today.month - months + 1),
+      to: DateTime.utc(today.year, today.month + 1, 0),
+    );
+    return profitMonths(
+      today,
+      count: months,
+      revenue: {
+        for (final r in await _rows(_revenueByMonthSql, range))
+          r.read<String>('month'): r.read<int>('revenue'),
+      },
+      expenses: {
+        for (final r in await _rows(_expensesByMonthSql, range))
+          r.read<String>('month'): r.read<int>('spent'),
+      },
+    );
+  }
+
+  /// Re-runs [loadProfit] whenever an order or expense changes.
+  Stream<List<MonthProfit>> watchProfit(DateTime today) async* {
+    yield await loadProfit(today);
+    final changes = db.tableUpdates(
+      TableUpdateQuery.onAllTables([db.orders, db.expenses]),
+    );
+    await for (final _ in changes) {
+      yield await loadProfit(today);
+    }
+  }
+
   /// Re-runs [load] whenever an order, item, payment or customer changes.
   Stream<Insights> watch(DayRange range) async* {
     yield await load(range);
@@ -149,4 +195,13 @@ final StreamProviderFamily<Insights, DayRange> insightsProvider =
         ref.watch(appDatabaseProvider),
         businessId: requireBusinessId(ref),
       ).watch(range),
+    );
+
+/// Keyed by today's Karachi day (UTC midnight).
+final StreamProviderFamily<List<MonthProfit>, DateTime> profitProvider =
+    StreamProvider.family<List<MonthProfit>, DateTime>(
+      (ref, today) => InsightsQueries(
+        ref.watch(appDatabaseProvider),
+        businessId: requireBusinessId(ref),
+      ).watchProfit(today),
     );

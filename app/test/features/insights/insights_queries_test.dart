@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:parchi/core/db/app_database.dart';
 import 'package:parchi/core/db/database_opener.dart';
 import 'package:parchi/core/db/mappers/customer_mappers.dart';
+import 'package:parchi/core/db/mappers/expense_mappers.dart';
 import 'package:parchi/core/db/mappers/order_mappers.dart';
 import 'package:parchi/core/db/mappers/payment_messaging_mappers.dart';
 import 'package:parchi/core/models/customer.dart';
@@ -211,5 +212,73 @@ void main() {
       from: DateTime.utc(2026, 10),
       to: thu,
     ));
+  });
+
+  group('profit by month (V2-G-03)', () {
+    Future<void> spend(
+      String id,
+      DateTime day,
+      int paisa, {
+      bool gone = false,
+    }) => db
+        .into(db.expenses)
+        .insert(
+          fullExpense()
+              .copyWith(
+                id: id,
+                date: day,
+                amountPaisa: paisa,
+                deletedAt: gone ? t1 : null,
+              )
+              .toRow(),
+        );
+
+    test('revenue of delivered orders minus expenses, six months', () async {
+      final today = DateTime.utc(2026, 10, 24);
+      await order(
+        'a',
+        date: DateTime.utc(2026, 10, 3),
+        total: 500000,
+        status: OrderStatus.delivered,
+      );
+      await order('b', date: DateTime.utc(2026, 10, 4), total: 900000);
+      await order(
+        'c',
+        date: DateTime.utc(2026, 8, 31),
+        total: 100000,
+        status: OrderStatus.delivered,
+      );
+      // Before the six-month window.
+      await order(
+        'd',
+        date: DateTime.utc(2026, 4, 30),
+        total: 700000,
+        status: OrderStatus.delivered,
+      );
+      await spend('e1', DateTime.utc(2026, 10), 120000);
+      await spend('e2', DateTime.utc(2026, 9, 15), 30000);
+      await spend('e3', DateTime.utc(2026, 10, 2), 99900, gone: true);
+
+      final months = await q.loadProfit(today);
+      expect(months.map((m) => m.month), [
+        for (var m = 5; m <= 10; m++) DateTime.utc(2026, m),
+      ]);
+      expect(months.last.revenuePaisa, 500000);
+      expect(months.last.expensesPaisa, 120000);
+      expect(months.last.profitPaisa, 380000);
+      expect(months[4].profitPaisa, -30000, reason: 'September: a loss');
+      expect(months[3].revenuePaisa, 100000);
+      expect(months.first.revenuePaisa, 0);
+    });
+
+    test('months roll over the new year', () {
+      final months = profitMonths(
+        DateTime.utc(2027, 2),
+        revenue: const {'2026-12': 5},
+        expenses: const {},
+      );
+      expect(months.first.month, DateTime.utc(2026, 9));
+      expect(months[3].revenuePaisa, 5);
+    });
   });
 }

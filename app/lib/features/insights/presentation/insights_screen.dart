@@ -17,9 +17,10 @@ import 'package:parchi/features/insights/data/insights_queries.dart';
 import 'package:parchi/features/insights/domain/insights.dart';
 import 'package:parchi/features/insights/presentation/widgets/insights_charts.dart';
 import 'package:parchi/features/insights/presentation/widgets/ledger_line.dart';
+import 'package:parchi/features/insights/presentation/widgets/profit_section.dart';
 
 /// `/insights` (INS-02, FE §5.16): a ledger summary for the period, best
-/// sellers, busiest days and top customers.
+/// sellers, busiest days, profit by month (V2-G-03) and top customers.
 class InsightsScreen extends ConsumerStatefulWidget {
   const InsightsScreen({super.key, this.now});
 
@@ -140,6 +141,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         value: MoneyText(i.outstandingPaisa, tone: MoneyTone.due),
         onTap: () => context.go(Routes.customers),
       ),
+      const SizedBox(height: AppSpace.s32),
+      ProfitSection(today: _today),
       const SizedBox(height: AppSpace.s32),
       if (i.orderCount == 0)
         EmptyState(

@@ -727,5 +727,8 @@
   "expenseDelivery": "ڈیلیوری",
   "expenseOther": "دیگر",
   "expensesEmptyTitle": "ابھی کوئی خرچہ نہیں",
-  "expensesEmptyBody": "سامان، پیکنگ اور ڈیلیوری کا خرچہ لکھیں تاکہ اصل منافع نظر آئے۔"
+  "expensesEmptyBody": "سامان، پیکنگ اور ڈیلیوری کا خرچہ لکھیں تاکہ اصل منافع نظر آئے۔",
+  "insightsProfit": "ماہانہ منافع",
+  "insightsProfitLine": "منافع",
+  "insightsLoss": "نقصان"
 }

@@ -5,6 +5,7 @@ import 'package:parchi/features/insights/data/insights_queries.dart';
 import 'package:parchi/features/insights/domain/insights.dart';
 import 'package:parchi/features/insights/presentation/insights_screen.dart';
 import 'package:parchi/features/insights/presentation/widgets/insights_charts.dart';
+import 'package:parchi/features/insights/presentation/widgets/profit_section.dart';
 
 import '../../helpers/pump_widget.dart';
 
@@ -43,6 +44,16 @@ void main() {
       locale: locale ?? const Locale('en'),
       stubs: [Routes.customers, Routes.customer('c1')],
       overrides: [
+        profitProvider.overrideWith(
+          (ref, today) => Stream.value([
+            for (var m = 5; m <= 10; m++)
+              (
+                month: DateTime.utc(2026, m),
+                revenuePaisa: 100000 * m,
+                expensesPaisa: m == 9 ? 1500000 : 200000,
+              ),
+          ]),
+        ),
         insightsProvider.overrideWith((ref, range) {
           asked.add(range);
           return Stream.value(sample(range));
@@ -64,6 +75,7 @@ void main() {
     expect(find.text('54'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('By quantity'), 200);
     BestSeller first() => tester
         .widget<BestSellerBars>(find.byType(BestSellerBars))
         .sellers
@@ -98,5 +110,17 @@ void main() {
       Directionality.of(tester.element(find.byType(BusiestDaysChart))),
       TextDirection.rtl,
     );
+  });
+
+  testWidgets('profit by month: chart and this month ledger', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.scrollUntilVisible(find.byType(ProfitChart), 300);
+    expect(find.text('Profit by month'), findsOneWidget);
+    expect(find.text('October 2026'), findsOneWidget);
+    expect(find.text('Rs 8,000'), findsOneWidget, reason: '10,000 − 2,000');
+    final chart = tester.widget<ProfitChart>(find.byType(ProfitChart));
+    expect(chart.months[4].profitPaisa, -600000);
   });
 }
