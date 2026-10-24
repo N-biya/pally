@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:parchi/core/utils/contact_launcher.dart';
 import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/settings/ai_settings.dart';
 import 'package:parchi/core/settings/whatsapp_settings.dart';
+import 'package:parchi/core/utils/contact_launcher.dart';
 import 'package:parchi/features/reminders/reminder_settings.dart';
 import 'package:parchi/features/reminders/reminder_settings_controller.dart';
 import 'package:parchi/features/settings/presentation/privacy_settings_screen.dart';
