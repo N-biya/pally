@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +20,8 @@ import 'package:parchi/features/insights/domain/insights.dart';
 import 'package:parchi/features/insights/presentation/widgets/insights_charts.dart';
 import 'package:parchi/features/insights/presentation/widgets/ledger_line.dart';
 import 'package:parchi/features/insights/presentation/widgets/profit_section.dart';
+import 'package:parchi/features/reports/monthly_report.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// `/insights` (INS-02, FE §5.16): a ledger summary for the period, best
 /// sellers, busiest days, profit by month (V2-G-03) and top customers.
@@ -55,6 +59,38 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     });
   }
 
+  /// Monthly report (V2-E-01): pick one of the last six months, then share.
+  Future<void> _report() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final today = _today;
+    final month = await showModalBottomSheet<DateTime>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(title: Text(l10n.reportPickMonth)),
+            for (var i = 0; i < 6; i++)
+              () {
+                final m = DateTime.utc(today.year, today.month - i);
+                return ListTile(
+                  title: Text(DateFormat.yMMMM(l10n.localeName).format(m)),
+                  onTap: () => Navigator.of(sheet).pop(m),
+                );
+              }(),
+          ],
+        ),
+      ),
+    );
+    if (month == null) return;
+    try {
+      await ref.read(reportSharerProvider)(month, l10n);
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.reportFailed)));
+    }
+  }
+
   String _heading(DayRange range) {
     final l10n = context.l10n;
     return switch (_period) {
@@ -75,7 +111,16 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     final range = rangeFor(_period, _today, custom: _custom);
     final insights = ref.watch(insightsProvider(range)).value;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.moreInsights)),
+      appBar: AppBar(
+        title: Text(l10n.moreInsights),
+        actions: [
+          IconButton(
+            tooltip: l10n.reportTitle,
+            icon: const Icon(PhosphorIconsRegular.filePdf),
+            onPressed: () => unawaited(_report()),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpace.screen),
         children: [

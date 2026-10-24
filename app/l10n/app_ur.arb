@@ -757,5 +757,10 @@
   "dlvJustChat": "صرف چیٹ کھولیں",
   "recipeEditButton": "ترکیب (ایک کے لیے سامان)",
   "shoppingSetUpRecipes": "ترکیبیں لکھیں",
-  "shoppingNoRecipeHint": "کسی پر ٹیپ کریں اور اس کا سامان لکھیں:"
+  "shoppingNoRecipeHint": "کسی پر ٹیپ کریں اور اس کا سامان لکھیں:",
+  "reportTitle": "ماہانہ رپورٹ",
+  "reportFor": "{month} کی رپورٹ",
+  "reportOutstanding": "باقی رقم",
+  "reportPickMonth": "کون سا مہینہ؟",
+  "reportFailed": "رپورٹ نہیں بن سکی۔ دوبارہ کوشش کریں۔"
 }

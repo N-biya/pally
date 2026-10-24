@@ -1252,5 +1252,11 @@
   "dlvJustChat": "Just open chat",
   "recipeEditButton": "Recipe (ingredients for one)",
   "shoppingSetUpRecipes": "Set up recipes",
-  "shoppingNoRecipeHint": "Tap one to add what it takes:"
+  "shoppingNoRecipeHint": "Tap one to add what it takes:",
+  "reportTitle": "Monthly report",
+  "reportFor": "Report for {month}",
+  "@reportFor": {"placeholders": {"month": {"type": "String"}}},
+  "reportOutstanding": "Still owed",
+  "reportPickMonth": "Which month?",
+  "reportFailed": "Couldn't make the report. Try again."
 }
