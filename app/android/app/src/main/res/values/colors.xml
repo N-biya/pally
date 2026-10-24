@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The logo's own cream background (REL-01). -->
+    <color name="ic_launcher_background">#FEF7E7</color>
+    <color name="splash_background">#FEF7E7</color>
+</resources>

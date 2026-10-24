@@ -8,7 +8,7 @@ import 'package:parchi/core/l10n/locale_controller.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
-import 'package:parchi/core/widgets/app_illustration.dart';
+import 'package:parchi/core/widgets/app_logo.dart';
 import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:parchi/core/widgets/parchi_input.dart';
 import 'package:parchi/features/auth/data/auth_repository.dart';
@@ -99,7 +99,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return AuthScaffold(
       showBack: false,
       actions: const [_LanguageToggle()],
-      illustration: const AppIllustration(Illustration.emptyOrders),
+      illustration: const AppLogo(size: 120),
       children: [
         Text(l10n.authHeadline, style: context.type.displayL),
         const SizedBox(height: AppSpace.s24),

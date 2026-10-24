@@ -121,6 +121,10 @@ Bundle fonts in `assets/fonts/` (no runtime fetching — offline). Load the Urdu
 - Size 20 in lists, 24 in nav/app bar.
 - Directional icons (arrows, chevrons, send) mirror in RTL; non-directional (clock, cake) do not.
 
+### 2.6a Logo and app icon (REL-01)
+- The Pally logo (coral P with a striped awning, a smile and a sparkle; owner-supplied) lives in `app/assets/brand/`. `pally_logo_source.jpg` is the master; `tools/make_icons.py` builds the in-app `pally_logo.png`, launcher icons (legacy, adaptive with the logo's cream `#FEF7E7` background, Android 13 monochrome), the notification icon, splash images and the 512 px Play Store icon. Re-run it after any logo change.
+- The logo is always full colour (never theme-tinted) and appears on the splash and sign-in screens via `AppLogo`. Splash: cream in light mode, dark `paper` in dark mode.
+
 ### 2.7 Illustrations
 - Small **hand-drawn line illustrations** (single-weight 2 px strokes, `brand` colour, one `stamp` accent) for empty states and onboarding: a rolling pin, a stack of parchis on a spike, a delivery bike, a cash box, a wilting phone signal (offline).
 - Provided as SVG in `assets/illustrations/` (120×96 artboard), drawn with placeholder colours `#0000FF` (strokes → `brand`) and `#FF0000` (the one accent → `stamp`); `AppIllustration` swaps them via a flutter_svg `ColorMapper`, so art follows custom themes. Final art must keep the same two placeholder colours.

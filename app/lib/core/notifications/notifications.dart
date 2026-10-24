@@ -51,7 +51,7 @@ class AppNotifications {
   /// [onTap] gets the tapped notification's route (app in memory).
   Future<void> init({ValueChanged<String>? onTap}) => _plugin.initialize(
     settings: const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('@drawable/ic_notification'),
     ),
     onDidReceiveNotificationResponse: (r) {
       final route = r.payload;
