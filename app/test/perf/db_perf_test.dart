@@ -22,7 +22,7 @@ import '../helpers/sample_models.dart';
 /// micro-regressions. Timings are printed for docs/performance.md.
 void main() {
   late AppDatabase db;
-  final day0 = DateTime.utc(2026, 7, 1);
+  final day0 = DateTime.utc(2026, 7);
 
   setUpAll(() async {
     db = inMemoryDatabase();
@@ -34,7 +34,7 @@ void main() {
             id: 'c$c',
             businessId: bizId,
             name: 'Customer $c',
-            phone: '+92300${(1000000 + c).toString()}',
+            phone: '+92300${1000000 + c}',
             createdAt: t0,
             updatedAt: t0,
           ).toRow(),
