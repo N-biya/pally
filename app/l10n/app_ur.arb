@@ -747,5 +747,11 @@
   "unitKg": "کلو",
   "unitMl": "ملی لیٹر",
   "unitLitre": "لیٹر",
-  "unitPieces": "عدد"
+  "unitPieces": "عدد",
+  "shoppingTitle": "خریداری کی فہرست",
+  "shoppingDates": "تاریخیں چنیں",
+  "shoppingShare": "فہرست بھیجیں",
+  "shoppingEmptyTitle": "کچھ خریدنا نہیں",
+  "shoppingEmptyBody": "اپنی چیزوں کی ترکیب لکھیں، آنے والے آرڈرز کا سامان یہاں نظر آئے گا۔",
+  "shoppingNoRecipe": "ابھی ترکیب نہیں"
 }

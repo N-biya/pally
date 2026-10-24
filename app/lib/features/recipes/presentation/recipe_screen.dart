@@ -46,7 +46,7 @@ class RecipeScreen extends ConsumerWidget {
             ? null
             : Ltr(
                 child: Text(
-                  '${formatAmount(line.quantity)} ${i.unit.label(l10n)}',
+                  '${formatQuantity(line.quantity)} ${i.unit.label(l10n)}',
                 ),
               ),
         trailing: IconButton(

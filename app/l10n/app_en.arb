@@ -1242,5 +1242,11 @@
   "unitLitre": "L",
   "unitPieces": "pcs",
   "@recipeTitle": {"placeholders": {"name": {"type": "String"}}},
-  "@recipePerUnit": {"placeholders": {"unit": {"type": "String"}}}
+  "@recipePerUnit": {"placeholders": {"unit": {"type": "String"}}},
+  "shoppingTitle": "Shopping list",
+  "shoppingDates": "Choose dates",
+  "shoppingShare": "Share list",
+  "shoppingEmptyTitle": "Nothing to buy",
+  "shoppingEmptyBody": "Add recipes to your products and the ingredients for upcoming orders show here.",
+  "shoppingNoRecipe": "No recipe yet"
 }

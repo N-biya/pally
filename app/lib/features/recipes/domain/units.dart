@@ -28,7 +28,7 @@ import 'package:parchi/core/models/enums.dart';
 };
 
 /// `1.5`, `250`, `0.25`: at most two decimals, no trailing zeros.
-String formatAmount(double v) {
+String formatQuantity(double v) {
   final s = v.toStringAsFixed(2);
   return s.contains('.') ? s.replaceFirst(RegExp(r'\.?0+$'), '') : s;
 }
