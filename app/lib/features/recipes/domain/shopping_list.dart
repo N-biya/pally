@@ -14,7 +14,7 @@ typedef ShoppingList = ({
   List<ShoppingItem> items,
 
   /// Prep lines with no recipe (custom items included), by name.
-  List<String> withoutRecipe,
+  List<({String label, String? productId})> withoutRecipe,
 });
 
 /// Multiplies [prep] quantities by their recipe lines and adds them up per
@@ -27,7 +27,7 @@ ShoppingList shoppingList(
   required Map<String, Ingredient> ingredients,
 }) {
   final totals = <String, double>{};
-  final missing = <String>{};
+  final missing = <String, String?>{};
   for (final p in prep) {
     final parts = p.key.split(':');
     final productId = parts.first == 'custom' ? null : parts.first;
@@ -47,9 +47,8 @@ ShoppingList shoppingList(
               if (r.variantId == null) r,
           ];
     if (lines.isEmpty) {
-      missing.add(
-        p.variantName == null ? p.name : '${p.name} (${p.variantName})',
-      );
+      missing[p.variantName == null ? p.name : '${p.name} (${p.variantName})'] =
+          productId;
       continue;
     }
     for (final r in lines) {
@@ -72,5 +71,11 @@ ShoppingList shoppingList(
           b.ingredient.name.toLowerCase(),
         ),
       );
-  return (items: items, withoutRecipe: missing.toList()..sort());
+  final names = missing.keys.toList()..sort();
+  return (
+    items: items,
+    withoutRecipe: [
+      for (final n in names) (label: n, productId: missing[n]),
+    ],
+  );
 }

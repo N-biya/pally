@@ -1248,5 +1248,9 @@
   "shoppingShare": "Share list",
   "shoppingEmptyTitle": "Nothing to buy",
   "shoppingEmptyBody": "Add recipes to your products and the ingredients for upcoming orders show here.",
-  "shoppingNoRecipe": "No recipe yet"
+  "shoppingNoRecipe": "No recipe yet",
+  "dlvJustChat": "Just open chat",
+  "recipeEditButton": "Recipe (ingredients for one)",
+  "shoppingSetUpRecipes": "Set up recipes",
+  "shoppingNoRecipeHint": "Tap one to add what it takes:"
 }

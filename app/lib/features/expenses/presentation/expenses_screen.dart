@@ -10,6 +10,7 @@ import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/widgets/empty_state.dart';
 import 'package:parchi/core/widgets/money_text.dart';
+import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:parchi/core/widgets/section_header.dart';
 import 'package:parchi/features/expenses/data/expense_repository.dart';
 import 'package:parchi/features/expenses/domain/expense_totals.dart';
@@ -37,6 +38,11 @@ class ExpensesScreen extends ConsumerWidget {
               icon: PhosphorIconsRegular.receipt,
               headline: l10n.expensesEmptyTitle,
               message: l10n.expensesEmptyBody,
+              action: ParchiButton(
+                label: l10n.expenseAdd,
+                icon: const Icon(PhosphorIconsBold.plus),
+                onPressed: () => unawaited(ExpenseSheet.show(context)),
+              ),
             ),
           ],
         ),

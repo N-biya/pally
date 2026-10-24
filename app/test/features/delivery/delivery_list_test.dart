@@ -138,6 +138,11 @@ void main() {
     await tester.tap(find.text('Map').first);
     await tester.tap(find.text('Call'));
     await tester.tap(find.text('WhatsApp'));
+    await tester.pumpAndSettle();
+    // A message choice first; "Just open chat" opens the plain chat.
+    expect(find.text('Out for delivery'), findsOneWidget);
+    await tester.tap(find.text('Just open chat'));
+    await tester.pumpAndSettle();
     expect(opened.map((u) => u.scheme), ['https', 'tel', 'https']);
     expect(opened.last.host, 'wa.me');
     await tester.tap(find.text('#1024  Customer 1024'));

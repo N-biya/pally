@@ -70,7 +70,8 @@ void main() {
   testWidgets('empty state offers to add', (tester) async {
     await pump(tester, const []);
     expect(find.text('No expenses yet'), findsOneWidget);
-    await tester.tap(find.text('Add expense'));
+    expect(find.text('Add expense'), findsNWidgets(2));
+    await tester.tap(find.text('Add expense').first);
     await tester.pumpAndSettle();
     expect(find.text('Category'), findsOneWidget);
     await tester.tap(find.text('Save'));

@@ -17,6 +17,7 @@ import 'package:parchi/core/widgets/money_text.dart';
 import 'package:parchi/core/widgets/section_header.dart';
 import 'package:parchi/core/widgets/status_stamp.dart';
 import 'package:parchi/features/delivery/application/delivery_list.dart';
+import 'package:parchi/features/delivery/presentation/delivery_whatsapp_sheet.dart';
 import 'package:parchi/features/orders/application/orders_feed.dart';
 import 'package:parchi/features/orders/domain/time_windows.dart';
 import 'package:parchi/features/today/application/today.dart';
@@ -204,7 +205,16 @@ class DeliveryRow extends ConsumerWidget {
                       action(
                         PhosphorIconsRegular.whatsappLogo,
                         l10n.dlvWhatsApp,
-                        () => unawaited(launcher.whatsApp(phone)),
+                        () => unawaited(
+                          showDeliveryWhatsApp(
+                            context,
+                            ref,
+                            orderId: o.id,
+                            phone: phone,
+                            delivered: delivered,
+                            owes: collect > 0,
+                          ),
+                        ),
                       ),
                     ],
                     if (!delivered && onDelivered != null)

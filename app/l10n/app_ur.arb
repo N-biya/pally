@@ -753,5 +753,9 @@
   "shoppingShare": "فہرست بھیجیں",
   "shoppingEmptyTitle": "کچھ خریدنا نہیں",
   "shoppingEmptyBody": "اپنی چیزوں کی ترکیب لکھیں، آنے والے آرڈرز کا سامان یہاں نظر آئے گا۔",
-  "shoppingNoRecipe": "ابھی ترکیب نہیں"
+  "shoppingNoRecipe": "ابھی ترکیب نہیں",
+  "dlvJustChat": "صرف چیٹ کھولیں",
+  "recipeEditButton": "ترکیب (ایک کے لیے سامان)",
+  "shoppingSetUpRecipes": "ترکیبیں لکھیں",
+  "shoppingNoRecipeHint": "کسی پر ٹیپ کریں اور اس کا سامان لکھیں:"
 }

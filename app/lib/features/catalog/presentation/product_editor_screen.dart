@@ -186,6 +186,17 @@ class _EditorState extends ConsumerState<_Editor> {
             controller: f.description,
             maxLines: 3,
           ),
+          if (!f.isNew) ...[
+            const SizedBox(height: AppSpace.s16),
+            ParchiButton(
+              label: l10n.recipeEditButton,
+              variant: ParchiButtonVariant.secondary,
+              expand: true,
+              icon: const Icon(PhosphorIconsRegular.cookingPot),
+              onPressed: () =>
+                  unawaited(context.push(Routes.recipe(f.original!.id))),
+            ),
+          ],
           const SizedBox(height: AppSpace.s24),
           SectionHeader(l10n.productVariants),
           Text(l10n.productVariantsHelp, style: context.type.bodyM),

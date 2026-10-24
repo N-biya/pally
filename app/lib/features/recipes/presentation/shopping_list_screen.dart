@@ -2,14 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:parchi/core/l10n/formatters.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/models/recipe.dart';
+import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/utils/share.dart';
 import 'package:parchi/core/widgets/empty_state.dart';
 import 'package:parchi/core/widgets/ltr.dart';
+import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:parchi/core/widgets/section_header.dart';
 import 'package:parchi/features/orders/application/orders_feed.dart';
 import 'package:parchi/features/prep/data/prep_checks_repository.dart';
@@ -121,6 +124,11 @@ class _ShoppingListState extends ConsumerState<ShoppingListScreen> {
                     icon: PhosphorIconsRegular.shoppingCart,
                     headline: l10n.shoppingEmptyTitle,
                     message: l10n.shoppingEmptyBody,
+                    action: ParchiButton(
+                      label: l10n.shoppingSetUpRecipes,
+                      variant: ParchiButtonVariant.secondary,
+                      onPressed: () => unawaited(context.push(Routes.catalog)),
+                    ),
                   ),
                 for (final i in list.items)
                   CheckboxListTile(
@@ -142,9 +150,21 @@ class _ShoppingListState extends ConsumerState<ShoppingListScreen> {
                   ),
                 if (list.withoutRecipe.isNotEmpty) ...[
                   SectionHeader(l10n.shoppingNoRecipe),
-                  Text(
-                    list.withoutRecipe.join(', '),
-                    style: context.type.caption,
+                  Text(l10n.shoppingNoRecipeHint, style: context.type.caption),
+                  Wrap(
+                    spacing: AppSpace.s8,
+                    children: [
+                      for (final m in list.withoutRecipe)
+                        ActionChip(
+                          avatar: const Icon(PhosphorIconsRegular.cookingPot),
+                          label: Text(m.label),
+                          onPressed: m.productId == null
+                              ? null
+                              : () => unawaited(
+                                  context.push(Routes.recipe(m.productId!)),
+                                ),
+                        ),
+                    ],
                   ),
                 ],
               ],

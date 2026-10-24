@@ -56,7 +56,7 @@ void main() {
       'Flour 1.75 kg', // 2 × 0.5 + 3 × 0.25
       'Sugar 500 g',
     ]);
-    expect(list.withoutRecipe, ['Hamper']);
+    expect(list.withoutRecipe, [(label: 'Hamper', productId: null)]);
   });
 
   test('base units: kg + g combine; small amounts stay in g', () {

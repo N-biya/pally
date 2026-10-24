@@ -10,9 +10,11 @@ import 'package:parchi/core/theme/app_typography.dart';
 import 'package:parchi/core/widgets/money_text.dart';
 import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:parchi/core/widgets/section_header.dart';
+import 'package:parchi/features/expenses/presentation/widgets/expense_sheet.dart';
 import 'package:parchi/features/insights/data/insights_queries.dart';
 import 'package:parchi/features/insights/domain/insights.dart';
 import 'package:parchi/features/insights/presentation/widgets/ledger_line.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// Profit by month (V2-G-03): revenue − expenses for the last six months,
 /// a bar per month and this month's ledger.
@@ -53,6 +55,15 @@ class ProfitSection extends ConsumerWidget {
         LedgerLine(
           label: l10n.moreExpenses,
           value: MoneyText(current.expensesPaisa),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ParchiButton(
+            variant: ParchiButtonVariant.text,
+            label: l10n.expenseAdd,
+            icon: const Icon(PhosphorIconsBold.plus),
+            onPressed: () => ExpenseSheet.show(context),
+          ),
         ),
         LedgerLine(
           label: current.profitPaisa < 0
