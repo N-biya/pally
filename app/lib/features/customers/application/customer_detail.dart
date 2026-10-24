@@ -45,6 +45,11 @@ final StreamProviderFamily<List<OrderView>, String> customerOrdersProvider =
           );
     });
 
+/// The order "Same as last time" copies (V2-G-01): the newest one that
+/// wasn't cancelled. [orders] is newest first.
+OrderView? lastOrderOf(List<OrderView> orders) =>
+    orders.where((v) => v.order.status != OrderStatus.cancelled).firstOrNull;
+
 /// Khata panel figures (FE §5.14) and the orders still owing (PAY-05).
 typedef Khata = ({
   int outstandingPaisa,

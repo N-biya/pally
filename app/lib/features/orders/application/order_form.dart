@@ -60,6 +60,17 @@ class OrderLine {
     step: step,
   );
 
+  OrderLine withoutId() => OrderLine(
+    productId: productId,
+    variantId: variantId,
+    name: name,
+    variantName: variantName,
+    quantity: quantity,
+    unitPricePaisa: unitPricePaisa,
+    note: note,
+    step: step,
+  );
+
   ItemDraft toDraft() => (
     id: id,
     productId: productId,
@@ -182,6 +193,24 @@ class OrderForm extends ChangeNotifier {
   void setWindow(int? start, int? end) {
     windowStart = start;
     windowEnd = end;
+    notifyListeners();
+  }
+
+  /// "Same as last time" (V2-G-01): the lines, delivery type, window,
+  /// address and charge of [last]; the date stays as it is. Lines are new
+  /// (no ids) so saving never touches the old order.
+  void repeat(Order last, List<OrderItem> items) {
+    lines
+      ..clear()
+      ..addAll([
+        for (final i in items) OrderLine.fromItem(i).withoutId(),
+      ]);
+    deliveryType = last.deliveryType;
+    windowStart = last.windowStart;
+    windowEnd = last.windowEnd;
+    address = last.addressText ?? '';
+    deliveryChargePaisa = last.deliveryChargePaisa;
+    chargeInvalid = false;
     notifyListeners();
   }
 

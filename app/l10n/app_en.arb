@@ -604,6 +604,7 @@
   },
   "dayEmptyBody": "Add one, or pick another day.",
   "todayAddOrder": "Add order",
+  "orderSameAsLast": "Same as last time",
   "orderDuplicate": "Duplicate",
   "orderDuplicateDate": "Date for the new order",
   "orderDuplicated": "Order #{number} created",

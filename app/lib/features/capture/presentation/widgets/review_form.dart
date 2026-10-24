@@ -10,10 +10,12 @@ import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/router/routes.dart';
 import 'package:parchi/core/utils/phone.dart';
 import 'package:parchi/core/widgets/ai_field.dart';
+import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:parchi/features/capture/application/review_seed.dart';
 import 'package:parchi/features/capture/data/capture_draft_repository.dart';
 import 'package:parchi/features/capture/presentation/widgets/review_panels.dart';
 import 'package:parchi/features/capture/presentation/widgets/voice_note_player.dart';
+import 'package:parchi/features/customers/application/customer_detail.dart';
 import 'package:parchi/features/messages/application/order_messages.dart';
 import 'package:parchi/features/messages/presentation/confirmation_snack_bar.dart';
 import 'package:parchi/features/orders/application/order_form.dart';
@@ -23,6 +25,7 @@ import 'package:parchi/features/orders/presentation/widgets/item_picker_sheet.da
 import 'package:parchi/features/orders/presentation/widgets/order_editor.dart';
 import 'package:parchi/features/orders/presentation/widgets/order_money_panel.dart';
 import 'package:parchi/features/reminders/reminders_setup.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// The review form (CAP-04, FE §5.8): the order form prefilled from the
 /// AI, with confidence highlights, the original message, unmatched items,
@@ -125,6 +128,31 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
     );
   }
 
+  /// "Same as last time" (V2-G-01) once a known customer is picked.
+  Widget _sameAsLast() => ListenableBuilder(
+    listenable: form,
+    builder: (context, _) {
+      final id = form.customer?.id;
+      if (id == null) return const SizedBox.shrink();
+      final last = lastOrderOf(
+        ref.watch(customerOrdersProvider(id)).value ?? const [],
+      );
+      if (last == null) return const SizedBox.shrink();
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ParchiButton(
+          label: context.l10n.orderSameAsLast,
+          variant: ParchiButtonVariant.text,
+          icon: const Icon(PhosphorIconsRegular.arrowsClockwise),
+          onPressed: () {
+            form.repeat(last.order, last.items);
+            setState(_unmatched.clear);
+          },
+        ),
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -153,6 +181,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
                   AiField(confidence: _field(field), child: child),
         wrapLine: h == null ? null : _wrapLine,
         afterItems: [
+          _sameAsLast(),
           for (final u in _unmatched)
             UnmatchedItemNotice(
               item: u,

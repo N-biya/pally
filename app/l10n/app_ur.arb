@@ -361,6 +361,7 @@
   "dayEmptyTitle": "{date} کو کوئی آرڈر نہیں",
   "dayEmptyBody": "ایک شامل کریں، یا کوئی اور دن چنیں۔",
   "todayAddOrder": "آرڈر شامل کریں",
+  "orderSameAsLast": "پچھلی بار جیسا",
   "orderDuplicate": "دوبارہ بنائیں",
   "orderDuplicateDate": "نئے آرڈر کی تاریخ",
   "orderDuplicated": "آرڈر #{number} بن گیا",

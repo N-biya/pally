@@ -51,6 +51,26 @@ void main() {
       expect(f.problems.contains(OrderFormProblem.money), isFalse);
     });
 
+    test('repeat copies the last order but keeps the date (V2-G-01)', () {
+      final last = fullOrder().copyWith(
+        deliveryType: DeliveryType.pickup,
+        windowStart: 600,
+        windowEnd: 720,
+        addressText: 'Gate 2',
+        deliveryChargePaisa: 0,
+      );
+      final f = OrderForm(defaultDate: day)
+        ..addLine(cake)
+        ..repeat(last, [fullItem()]);
+      expect(f.lines.single.name, fullItem().itemName);
+      expect(f.lines.single.id, isNull, reason: 'a new line, not the old');
+      expect(f.lines.single.quantity, fullItem().quantity);
+      expect(f.deliveryType, DeliveryType.pickup);
+      expect((f.windowStart, f.windowEnd), (600, 720));
+      expect(f.address, 'Gate 2');
+      expect(f.date, day);
+    });
+
     test('quantity changes keep the line', () {
       final f = OrderForm()
         ..addLine(cake)

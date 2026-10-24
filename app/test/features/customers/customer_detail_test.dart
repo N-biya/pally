@@ -63,6 +63,13 @@ OrderView view({
 );
 
 void main() {
+  test('lastOrderOf skips cancelled orders (V2-G-01)', () {
+    final cancelled = view(status: OrderStatus.cancelled);
+    final done = view(status: OrderStatus.delivered);
+    expect(lastOrderOf([cancelled, done]), same(done));
+    expect(lastOrderOf([cancelled]), isNull);
+  });
+
   group('slipFromOrder', () {
     test('items, window, due and payment come from the order', () {
       final s = slipFromOrder(
@@ -220,6 +227,11 @@ void main() {
       await tester.tap(find.text('Record payment'));
       await tester.pumpAndSettle();
       expect(find.text('stub:/payments/new?orderId=o1'), findsOneWidget);
+    });
+
+    testWidgets('offers "Same as last time"', (tester) async {
+      await pump(tester);
+      expect(find.text('Same as last time'), findsOneWidget);
     });
 
     testWidgets('"New order for Sana" carries the customer', (tester) async {

@@ -19,6 +19,7 @@ import 'package:parchi/features/customers/application/customer_detail.dart';
 import 'package:parchi/features/customers/presentation/widgets/address_sheet.dart';
 import 'package:parchi/features/customers/presentation/widgets/khata_panel.dart';
 import 'package:parchi/features/orders/presentation/slip_mapping.dart';
+import 'package:parchi/features/orders/presentation/widgets/order_actions.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// `/customers/:id` (CUS-04, FE §5.14).
@@ -58,6 +59,7 @@ class _Detail extends ConsumerWidget {
         ref.watch(customerAddressesProvider(c.id)).value ?? const [];
     final orders = ref.watch(customerOrdersProvider(c.id)).value ?? const [];
     final khata = khataFrom(ref.watch(customerSummaryProvider(c.id)), orders);
+    final last = lastOrderOf(orders);
     final place = addresses.where((a) => a.isDefault).firstOrNull?.area;
 
     return Scaffold(
@@ -120,6 +122,17 @@ class _Detail extends ConsumerWidget {
             onPressed: () =>
                 unawaited(context.push(Routes.newOrderFor(customerId: c.id))),
           ),
+          if (last != null) ...[
+            const SizedBox(height: AppSpace.s8),
+            ParchiButton(
+              label: l10n.orderSameAsLast,
+              variant: ParchiButtonVariant.secondary,
+              expand: true,
+              icon: const Icon(PhosphorIconsRegular.arrowsClockwise),
+              onPressed: () =>
+                  unawaited(OrderActions.duplicate(context, ref, last.order)),
+            ),
+          ],
           const SizedBox(height: AppSpace.s16),
           SectionHeader(
             l10n.customerAddresses,
