@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,38 +58,49 @@ Future<MonthlyReportData> loadMonthlyReport(
 }
 
 /// The PDF: business header, ledger summary with profit, best sellers as
-/// bars, top customers and the outstanding list. Urdu is laid out RTL with
-/// Noto Nastaliq embedded; Latin text uses Instrument Sans.
+/// bars, top customers and the outstanding list. Urdu is laid out RTL.
+///
+/// The pdf package can't shape Nastaliq (no OpenType GSUB), so any text
+/// with Arabic-script letters is laid out by Flutter's own text engine and
+/// embedded as a crisp image ([_shapedText]); Latin text and numbers stay
+/// real PDF text in Instrument Sans.
 Future<Uint8List> buildMonthlyReportPdf(
   MonthlyReportData d,
   AppLocalizations l10n,
 ) async {
-  Future<pw.Font> font(String name) async =>
-      pw.Font.ttf(await rootBundle.load('assets/fonts/$name.ttf'));
-  final urdu = await font('NotoNastaliqUrdu');
-  final latin = await font('InstrumentSans');
+  final latin = pw.Font.ttf(
+    await rootBundle.load('assets/fonts/InstrumentSans.ttf'),
+  );
   final rtl = l10n.localeName.startsWith('ur');
   final doc = pw.Document(
     title: l10n.reportTitle,
-    theme: pw.ThemeData.withFont(
-      base: rtl ? urdu : latin,
-      bold: rtl ? urdu : latin,
-      fontFallback: [if (rtl) latin else urdu],
-    ),
+    theme: pw.ThemeData.withFont(base: latin, bold: latin),
   );
   final i = d.insights;
-  pw.Widget row(String label, String value) => pw.Padding(
+  Future<pw.Widget> text(String s, {double size = 11}) async =>
+      _arabicScript.hasMatch(s)
+      ? _shapedText(s, size: size, rtl: true)
+      : pw.Text(s, style: pw.TextStyle(fontSize: size));
+  Future<pw.Widget> row(String label, String value) async => pw.Padding(
     padding: const pw.EdgeInsets.symmetric(vertical: 3),
     child: pw.Row(
       children: [
-        pw.Expanded(child: pw.Text(label)),
+        pw.Expanded(
+          child: pw.Align(
+            alignment: pw.AlignmentDirectional.centerStart,
+            child: await text(label),
+          ),
+        ),
         pw.Text(value, textDirection: pw.TextDirection.ltr),
       ],
     ),
   );
-  pw.Widget heading(String text) => pw.Padding(
-    padding: const pw.EdgeInsets.only(top: 16, bottom: 6),
-    child: pw.Text(text, style: const pw.TextStyle(fontSize: 14)),
+  Future<pw.Widget> heading(String s) async => pw.Padding(
+    padding: const pw.EdgeInsets.symmetric(vertical: 8),
+    child: pw.Align(
+      alignment: pw.AlignmentDirectional.centerStart,
+      child: await text(s, size: 14),
+    ),
   );
   final topSeller = i.bestSellers.fold<double>(
     0,
@@ -96,76 +108,129 @@ Future<Uint8List> buildMonthlyReportPdf(
   );
   final profit = d.profit.profitPaisa;
 
+  final content = <pw.Widget>[
+    pw.Align(
+      alignment: pw.AlignmentDirectional.centerStart,
+      child: await text(d.businessName, size: 22),
+    ),
+    pw.Align(
+      alignment: pw.AlignmentDirectional.centerStart,
+      child: await text(
+        l10n.reportFor(DateFormat.yMMMM(l10n.localeName).format(d.month)),
+      ),
+    ),
+    pw.Divider(),
+    await row(l10n.insightsRevenue, formatMoney(i.revenuePaisa)),
+    await row(l10n.moreExpenses, formatMoney(d.profit.expensesPaisa)),
+    await row(
+      profit < 0 ? l10n.insightsLoss : l10n.insightsProfitLine,
+      formatMoney(profit),
+    ),
+    await row(l10n.insightsOrders, '${i.orderCount}'),
+    await row(l10n.insightsAverageOrder, formatMoney(i.averageOrderPaisa)),
+    await row(l10n.insightsOutstanding, formatMoney(i.outstandingPaisa)),
+    if (i.bestSellers.isNotEmpty) ...[
+      await heading(l10n.insightsBestSellers),
+      for (final s in i.bestSellers.take(8))
+        pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(vertical: 2),
+          child: pw.Row(
+            children: [
+              pw.SizedBox(
+                width: 150,
+                child: pw.Align(
+                  alignment: pw.AlignmentDirectional.centerStart,
+                  child: await text(
+                    s.variantName == null
+                        ? s.name
+                        : '${s.name} (${s.variantName})',
+                  ),
+                ),
+              ),
+              pw.Expanded(
+                child: pw.Align(
+                  alignment: pw.AlignmentDirectional.centerStart,
+                  child: pw.Container(
+                    height: 10,
+                    width: 220 * s.quantity / topSeller,
+                    color: PdfColors.blueGrey400,
+                  ),
+                ),
+              ),
+              pw.SizedBox(width: 8),
+              pw.Text(
+                NumberFormat.decimalPattern('en').format(s.quantity),
+                textDirection: pw.TextDirection.ltr,
+              ),
+            ],
+          ),
+        ),
+    ],
+    if (i.topCustomers.isNotEmpty) ...[
+      await heading(l10n.insightsTopCustomers),
+      for (final c in i.topCustomers)
+        await row(
+          '${c.name} · ${l10n.ordersCount(c.orderCount)}',
+          formatMoney(c.spentPaisa),
+        ),
+    ],
+    if (d.outstanding.isNotEmpty) ...[
+      await heading(l10n.reportOutstanding),
+      for (final o in d.outstanding.take(30))
+        await row(o.name, formatMoney(o.paisa)),
+    ],
+  ];
+
   doc.addPage(
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
-      build: (_) => [
-        pw.Text(d.businessName, style: const pw.TextStyle(fontSize: 22)),
-        pw.Text(
-          l10n.reportFor(DateFormat.yMMMM(l10n.localeName).format(d.month)),
-        ),
-        pw.Divider(),
-        row(l10n.insightsRevenue, formatMoney(i.revenuePaisa)),
-        row(l10n.moreExpenses, formatMoney(d.profit.expensesPaisa)),
-        row(
-          profit < 0 ? l10n.insightsLoss : l10n.insightsProfitLine,
-          formatMoney(profit),
-        ),
-        row(l10n.insightsOrders, '${i.orderCount}'),
-        row(l10n.insightsAverageOrder, formatMoney(i.averageOrderPaisa)),
-        row(l10n.insightsOutstanding, formatMoney(i.outstandingPaisa)),
-        if (i.bestSellers.isNotEmpty) ...[
-          heading(l10n.insightsBestSellers),
-          for (final s in i.bestSellers.take(8))
-            pw.Padding(
-              padding: const pw.EdgeInsets.symmetric(vertical: 2),
-              child: pw.Row(
-                children: [
-                  pw.SizedBox(
-                    width: 150,
-                    child: pw.Text(
-                      s.variantName == null
-                          ? s.name
-                          : '${s.name} (${s.variantName})',
-                    ),
-                  ),
-                  pw.Expanded(
-                    child: pw.Align(
-                      alignment: pw.AlignmentDirectional.centerStart,
-                      child: pw.Container(
-                        height: 10,
-                        width: 220 * s.quantity / topSeller,
-                        color: PdfColors.blueGrey400,
-                      ),
-                    ),
-                  ),
-                  pw.SizedBox(width: 8),
-                  pw.Text(
-                    NumberFormat.decimalPattern('en').format(s.quantity),
-                    textDirection: pw.TextDirection.ltr,
-                  ),
-                ],
-              ),
-            ),
-        ],
-        if (i.topCustomers.isNotEmpty) ...[
-          heading(l10n.insightsTopCustomers),
-          for (final c in i.topCustomers)
-            row(
-              '${c.name} · ${l10n.ordersCount(c.orderCount)}',
-              formatMoney(c.spentPaisa),
-            ),
-        ],
-        if (d.outstanding.isNotEmpty) ...[
-          heading(l10n.reportOutstanding),
-          for (final o in d.outstanding.take(30))
-            row(o.name, formatMoney(o.paisa)),
-        ],
-      ],
+      build: (_) => content,
     ),
   );
   return doc.save();
+}
+
+final _arabicScript = RegExp('[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
+
+/// [s] shaped by Flutter (Noto Nastaliq, Latin fallback) and drawn at 4×
+/// into a PNG shown at [size] pt.
+Future<pw.Widget> _shapedText(
+  String s, {
+  required double size,
+  required bool rtl,
+}) async {
+  const scale = 4.0;
+  final builder =
+      ui.ParagraphBuilder(
+          ui.ParagraphStyle(
+            textDirection: rtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+            textAlign: ui.TextAlign.left,
+            fontFamily: 'NotoNastaliqUrdu',
+            fontSize: size * scale,
+          ),
+        )
+        ..pushStyle(
+          ui.TextStyle(
+            color: const ui.Color.fromARGB(255, 0, 0, 0),
+            fontFamilyFallback: const ['InstrumentSans'],
+          ),
+        )
+        ..addText(s);
+  final paragraph = builder.build()
+    ..layout(const ui.ParagraphConstraints(width: 4000));
+  final width = paragraph.longestLine.ceil().clamp(1, 4000);
+  final height = paragraph.height.ceil().clamp(1, 4000);
+  final recorder = ui.PictureRecorder();
+  ui.Canvas(recorder).drawParagraph(paragraph, ui.Offset.zero);
+  final image = await recorder.endRecording().toImage(width, height);
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return pw.Image(
+    pw.MemoryImage(png!.buffer.asUint8List()),
+    width: width / scale,
+    height: height / scale,
+  );
 }
 
 /// Builds [month]'s report and opens the share sheet (save to Files,
