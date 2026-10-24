@@ -350,5 +350,5 @@ Portfolio project, so metrics are for the case study:
 1. Should "New" orders be included in the prep list by default, or only Confirmed?
 2. Do sellers want Urdu digits (۱۲۳) as an option?
 3. Is a per-day AI quota of 60 parses enough for the busiest sellers?
-4. Is Pally a portfolio project or a business? Decides PLAN-1/PLAN-2, paid infrastructure, and case study vs launch plan.
-5. Order-page address: a custom domain (e.g. `pally.pk`, small yearly cost) or a free `*.pages.dev` address?
+4. Is Pally a portfolio project or a business? **Decided 2026-10-24: free only for now**; paid plans and paid services come later, after the owner approves. PLAN tickets stay on hold.
+5. Order-page address: **decided 2026-10-24: the free `*.pages.dev` address for now**; a custom domain later with the paid step.

@@ -1038,7 +1038,7 @@ Refs: PRD §6.12, ARCH §16, SEC §11, FE §11–12. Order: **PSEC first** (it f
 
 ## Epic PLAN — Plans (only if Pally becomes a business)
 
-> Blocked on PRD open question 4. Don't start without the decision.
+> On hold: the owner decided (2026-10-24) to stay free for now and approve paid plans later. Don't start until approved.
 
 ### PLAN-01 · Entitlements
 **Size:** M · **Refs:** PRD PLAN-1, PLAN-2
