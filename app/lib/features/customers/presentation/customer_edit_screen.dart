@@ -14,6 +14,7 @@ import 'package:parchi/core/widgets/confirm_destructive_sheet.dart';
 import 'package:parchi/core/widgets/parchi_button.dart';
 import 'package:parchi/core/widgets/parchi_input.dart';
 import 'package:parchi/features/customers/application/customer_detail.dart';
+import 'package:parchi/features/requests/data/order_requests.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -159,7 +160,17 @@ class _FormState extends ConsumerState<_Form> {
       message: l10n.customerDeleteBody,
     );
     if (!ok) return;
+    final phone = widget.existing!.phone;
     await ref.read(customerRepositoryProvider).softDelete(widget.existing!.id);
+    // WEB-08: their order-page requests go too (best effort when offline).
+    if (phone != null) {
+      unawaited(
+        ref
+            .read(orderRequestsApiProvider)
+            .deleteForPhone(phone)
+            .catchError((_) {}),
+      );
+    }
     if (mounted) context.go(Routes.customers);
   }
 

@@ -44,6 +44,11 @@ class MoreScreen extends ConsumerWidget {
       body: ListView(
         children: [
           link(
+            PhosphorIconsRegular.tray,
+            l10n.reqTitle,
+            Routes.requests,
+          ),
+          link(
             PhosphorIconsRegular.storefront,
             l10n.moreCatalog,
             Routes.catalog,

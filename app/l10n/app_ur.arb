@@ -790,5 +790,22 @@
   "pageCutoff": "اسی دن کے آرڈر کا آخری وقت",
   "pageCutoffNone": "کوئی نہیں",
   "pageProducts": "پیج پر دکھائی جانے والی چیزیں",
-  "pageProductsHint": "صرف آن کی گئی چیزیں گاہکوں کو نظر آئیں گی۔"
+  "pageProductsHint": "صرف آن کی گئی چیزیں گاہکوں کو نظر آئیں گی۔",
+  "reqTitle": "آرڈر کی درخواستیں",
+  "reqEmptyTitle": "کوئی نئی درخواست نہیں",
+  "reqEmptyBody": "آپ کے آرڈر پیج سے آنے والے آرڈر یہاں منظوری کے لیے آئیں گے۔",
+  "reqOffline": "درخواستیں نہیں کھل سکیں",
+  "reqOfflineBody": "انٹرنیٹ چاہیے۔ نیچے کھینچ کر دوبارہ کوشش کریں۔",
+  "reqStamp": "درخواست",
+  "reqDelivery": "ڈیلیوری",
+  "reqPickup": "خود لے جائیں",
+  "reqAccept": "منظور",
+  "reqDecline": "نامنظور",
+  "reqAccepted": "آرڈر #{number} بن گیا",
+  "reqAlreadyHandled": "دوسرے فون پر پہلے ہی نمٹا دی گئی",
+  "reqClaimed": "{amount} ادائیگی کا دعویٰ · ابھی چیک نہیں",
+  "reqReasonFull": "اس دن بکنگ پوری",
+  "reqReasonArea": "وہاں ڈیلیوری نہیں",
+  "reqReasonUnavailable": "دستیاب نہیں",
+  "reqReasonSpam": "اسپیم / دیگر"
 }
