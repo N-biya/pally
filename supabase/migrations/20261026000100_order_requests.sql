@@ -165,10 +165,13 @@ begin
       and customer_phone <> '';
   -- Declined / expired / spam 30+ days ago: deleted.
   return query
-    delete from public.order_requests
-      where status in ('declined', 'expired', 'spam')
-        and closed_at < now() - interval '30 days'
-      returning proof_path;
+    with gone as (
+      delete from public.order_requests
+        where status in ('declined', 'expired', 'spam')
+          and closed_at < now() - interval '30 days'
+        returning proof_path
+    )
+    select gone.proof_path from gone;
   delete from public.rate_limits where window_start < now() - interval '2 days';
 end $$;
 revoke all on function public.purge_order_requests() from public, anon, authenticated;
@@ -188,9 +191,12 @@ declare
 begin
   if bid is null or phone is null or phone = '' then return; end if;
   return query
-    delete from public.order_requests
-      where business_id = bid and customer_phone = phone
-      returning proof_path;
+    with gone as (
+      delete from public.order_requests r
+        where r.business_id = bid and r.customer_phone = phone
+        returning r.proof_path
+    )
+    select gone.proof_path from gone;
 end $$;
 revoke all on function public.delete_customer_requests(text) from public, anon;
 grant execute on function public.delete_customer_requests(text) to authenticated;
