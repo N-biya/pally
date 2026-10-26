@@ -425,3 +425,20 @@ verify_jwt = false
 
 [functions.delete-account]
 verify_jwt = true
+
+# Phase 6 public order page (SEC §11.3): no JWT, service role inside.
+[functions.public-menu]
+verify_jwt = false
+
+[functions.public-order]
+verify_jwt = false
+
+[functions.public-proof]
+verify_jwt = false
+
+[functions.order-status]
+verify_jwt = false
+
+# Daily retention purge, called by a GitHub cron with CRON_SECRET.
+[functions.purge-requests]
+verify_jwt = false
