@@ -21,6 +21,7 @@ import 'package:parchi/features/orders/presentation/widgets/order_slip_tile.dart
 import 'package:parchi/features/today/application/today.dart';
 import 'package:parchi/features/today/presentation/widgets/needs_attention.dart';
 import 'package:parchi/features/today/presentation/widgets/today_header.dart';
+import 'package:parchi/features/tutorial/tutorial_screen.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// Today tab, the home screen (ORD-06, FE §5.4).
@@ -37,6 +38,14 @@ class TodayScreen extends ConsumerStatefulWidget {
 class _TodayScreenState extends ConsumerState<TodayScreen> {
   DateTime get _now => widget.now ?? DateTime.now();
   late DateTime _day = karachiDay(_now);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeStartTutorial(context, ref);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

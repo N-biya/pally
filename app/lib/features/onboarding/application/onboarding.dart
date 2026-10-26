@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parchi/core/config/preferences.dart';
 import 'package:parchi/core/data/business_repository.dart';
 import 'package:parchi/core/data/current_business.dart';
 import 'package:parchi/core/db/mappers/business_mappers.dart';
 import 'package:parchi/core/models/business.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/router/start_redirect.dart';
+import 'package:parchi/features/tutorial/tutorial_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -104,6 +106,14 @@ class OnboardingService {
 
   /// Last step (ONB-03): leave onboarding for the app.
   void finish() {
+    // The first-run tour opens on Today (tutorial_screen.dart).
+    try {
+      unawaited(
+        _ref.read(sharedPreferencesProvider).setBool(tutorialPendingKey, true),
+      );
+    } on Object {
+      // No prefs in some tests.
+    }
     _ref.read(onboardingInProgressProvider.notifier).end();
     _ref.read(appStartProvider.notifier).set(AppStart.ready);
   }

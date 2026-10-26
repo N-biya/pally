@@ -119,6 +119,11 @@ class SettingsScreen extends ConsumerWidget {
                 path: Routes.settingsExport,
               ),
               SettingsRow(
+                icon: PhosphorIconsRegular.compass,
+                title: l10n.tourReplay,
+                path: Routes.tutorial,
+              ),
+              SettingsRow(
                 icon: PhosphorIconsRegular.userCircle,
                 title: l10n.settingsAccount,
                 path: Routes.settingsAccount,

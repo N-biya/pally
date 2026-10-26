@@ -73,6 +73,7 @@ abstract final class Routes {
   static const insights = '/insights';
   static const expenses = '/expenses';
   static const requests = '/requests';
+  static const tutorial = '/tutorial';
   static const templates = '/templates';
   static String template(String id) => '$templates/$id';
   static String templateNew(String language) =>

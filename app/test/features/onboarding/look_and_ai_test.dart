@@ -113,7 +113,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(onboardingInProgressProvider), isFalse);
       expect(container.read(appStartProvider), AppStart.ready);
-      expect(location(), Routes.today);
+      // Today opens the first-run tour on top.
+      expect(location(), Routes.tutorial);
     });
   });
 }

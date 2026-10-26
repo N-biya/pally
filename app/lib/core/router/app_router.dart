@@ -60,6 +60,7 @@ import 'package:parchi/features/settings/presentation/settings_screen.dart';
 import 'package:parchi/features/settings/presentation/sync_settings_screen.dart';
 import 'package:parchi/features/settings/presentation/whatsapp_settings_screen.dart';
 import 'package:parchi/features/today/presentation/today_screen.dart';
+import 'package:parchi/features/tutorial/tutorial_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -280,6 +281,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.shoppingList,
         builder: (_, _) => const ShoppingListScreen(),
+      ),
+      GoRoute(
+        path: Routes.tutorial,
+        builder: (_, _) => const TutorialScreen(),
       ),
       GoRoute(
         path: Routes.requests,
