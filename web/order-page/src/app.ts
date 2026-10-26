@@ -24,7 +24,8 @@ type Menu = {
   products: Product[];
   days: { date: string; full: boolean }[];
 };
-declare const turnstile: { render(el: HTMLElement, o: Record<string, unknown>): string; getResponse(id: string): string } | undefined;
+type Turnstile = { render(el: HTMLElement, o: Record<string, unknown>): string; reset(id: string): void };
+const turnstileApi = () => (globalThis as unknown as { turnstile?: Turnstile }).turnstile;
 
 const cfg = (globalThis as unknown as { PALLY: Cfg }).PALLY;
 const app = document.getElementById("app")!;
@@ -67,6 +68,32 @@ function setLang(l: "en" | "ur") {
   document.documentElement.dir = l === "ur" ? "rtl" : "ltr";
   document.getElementById("lang")!.textContent = l === "ur" ? "English" : "اردو";
   route();
+}
+
+
+/** Cloudflare's human check in [box]; [onToken] gets "" when it lapses.
+ * Returns a reset for after a failed send (tokens are single use). */
+function humanCheck(box: HTMLElement, onToken: (tok: string) => void, onFail: () => void): () => void {
+  let id = "";
+  const start = Date.now();
+  const tryRender = () => {
+    const ts = turnstileApi();
+    if (!box.isConnected || id) return;
+    if (!ts) {
+      if (Date.now() - start < 15000) setTimeout(tryRender, 200);
+      else onFail();
+      return;
+    }
+    id = ts.render(box, {
+      sitekey: cfg.turnstileSiteKey,
+      language: lang,
+      callback: onToken,
+      "expired-callback": () => onToken(""),
+      "error-callback": () => { onToken(""); onFail(); },
+    });
+  };
+  setTimeout(tryRender, 0);
+  return () => { onToken(""); if (id) turnstileApi()?.reset(id); };
 }
 
 // Screens -----------------------------------------------------------------
@@ -139,9 +166,14 @@ function detailsScreen() {
   const consent = el("input", { type: "checkbox" });
   const error = el("p", { cls: "error" });
   const bot = el("div");
-  let botId = "";
-  if (typeof turnstile !== "undefined" && cfg.turnstileSiteKey) botId = turnstile.render(bot, { sitekey: cfg.turnstileSiteKey });
+  let botToken = "";
   const place = el("button", { cls: "primary", textContent: t("place"), type: "button" });
+  const resetBot = humanCheck(
+    bot,
+    (tok) => { botToken = tok; place.disabled = !tok; },
+    () => { error.textContent = t("err_bot_check_failed"); },
+  );
+  place.disabled = true;
   const addrBox = field(t("address"), address);
   type.onchange = () => { addrBox.hidden = type.value !== "delivery"; };
   place.onclick = async () => {
@@ -160,11 +192,15 @@ function detailsScreen() {
         ...(type.value === "delivery" ? { addressText: address.value } : {}),
         ...(note.value.trim() ? { customerNote: note.value } : {}),
         consent: consent.checked,
-        ...(botId ? { turnstileToken: turnstile!.getResponse(botId) } : {}),
+        ...(botToken ? { turnstileToken: botToken } : {}),
       }),
     });
-    place.disabled = false;
-    if (!ok) { error.textContent = errorText(body.code ?? "internal"); return; }
+    if (!ok) {
+      error.textContent = errorText(body.code ?? "internal");
+      // A used token can't be sent again: get a fresh check.
+      resetBot();
+      return;
+    }
     basket = [];
     save();
     location.hash = `t=${body.statusToken}`;
@@ -206,7 +242,14 @@ function proofForm(token: string) {
   const file = el("input", { type: "file", accept: "image/*" });
   const amount = el("input", { type: "number", min: "1", inputMode: "numeric" });
   const msg = el("p");
-  const send = el("button", { cls: "primary", textContent: t("sendProof"), type: "button" });
+  const send = el("button", { cls: "primary", textContent: t("sendProof"), type: "button", disabled: true });
+  const bot = el("div");
+  let botToken = "";
+  const resetBot = humanCheck(
+    bot,
+    (tok) => { botToken = tok; send.disabled = !tok; },
+    () => { msg.textContent = t("err_bot_check_failed"); },
+  );
   send.onclick = async () => {
     if (!file.files?.[0]) return;
     send.disabled = true;
@@ -214,15 +257,15 @@ function proofForm(token: string) {
     const rupees = Number(amount.value);
     const { ok, body } = await call("public-proof", {
       method: "POST",
-      headers: { "content-type": "image/jpeg", "x-status-token": token, ...(rupees > 0 ? { "x-claimed-paisa": String(Math.round(rupees * 100)) } : {}) },
+      headers: { "content-type": "image/jpeg", "x-status-token": token, "x-turnstile": botToken, ...(rupees > 0 ? { "x-claimed-paisa": String(Math.round(rupees * 100)) } : {}) },
       body: blob,
     });
     msg.textContent = ok ? t("proofSent") : errorText(body.code ?? "internal");
     if (ok) statusScreen(token);
-    send.disabled = false;
+    else resetBot();
   };
   return el("div", { cls: "card" }, el("h2", { textContent: t("proofTitle") }), file,
-    el("label", { textContent: t("amountPaid") }), amount, msg, send);
+    el("label", { textContent: t("amountPaid") }), amount, bot, msg, send);
 }
 
 // Routing -----------------------------------------------------------------
