@@ -9,6 +9,7 @@ import 'package:parchi/core/sync/sync_remote.dart';
 import 'package:parchi/core/sync/sync_scheduler.dart';
 import 'package:parchi/features/capture/application/capture_worker.dart';
 import 'package:parchi/features/reminders/summaries.dart';
+import 'package:parchi/features/requests/data/request_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -50,6 +51,7 @@ void backgroundDispatcher() {
         db,
         SupabaseSyncRemote(Supabase.instance.client),
       );
+      await notifyNewRequests(Supabase.instance.client, prefs);
       if (ok) {
         await prefs.setString(
           SyncController.lastSyncedKey,

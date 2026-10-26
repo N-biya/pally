@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parchi/core/data/current_business.dart';
 import 'package:parchi/core/data/customer_repository.dart';
+import 'package:parchi/core/data/order_repositories.dart';
 import 'package:parchi/core/models/customer.dart';
 import 'package:parchi/core/models/enums.dart';
 import 'package:parchi/core/models/order.dart';
@@ -133,15 +134,23 @@ final FutureProvider<List<OrderRequest>> pendingRequestsProvider =
       (ref) => ref.watch(orderRequestsApiProvider).pending(),
     );
 
-/// Accept (WEB-06): match or create the customer by phone, save a normal
-/// order (source web) through [OrderService], then resolve on the server.
-/// Returns null when another phone resolved the request first.
+/// Accept (WEB-06). The request is claimed on the server first, with the
+/// request's id as the order id, so tapping twice (or two phones) can never
+/// make two orders; then the customer is matched or created by phone and a
+/// normal order (source web) is saved through [OrderService]. Returns null
+/// when the request was already handled differently.
 class RequestAcceptor {
   RequestAcceptor(this.ref);
 
   final Ref ref;
 
   Future<Order?> accept(OrderRequest r) async {
+    final claimed = await ref
+        .read(orderRequestsApiProvider)
+        .resolve(r.id, 'accepted', orderId: r.id);
+    if (!claimed) return null;
+    final existing = await ref.read(orderRepositoryProvider).getById(r.id);
+    if (existing != null) return existing;
     final customers = ref.read(customerRepositoryProvider);
     final now = DateTime.now().toUtc();
     final customer =
@@ -158,7 +167,7 @@ class RequestAcceptor {
         );
     final order = await ref.read(orderServiceProvider).save(
       Order(
-        id: const Uuid().v7(),
+        id: r.id,
         businessId: requireBusinessId(ref),
         orderNumber: 0,
         source: OrderSource.web,
@@ -187,13 +196,6 @@ class RequestAcceptor {
           ),
       ],
     );
-    final ok = await ref
-        .read(orderRequestsApiProvider)
-        .resolve(r.id, 'accepted', orderId: order.id);
-    if (!ok) {
-      await ref.read(orderServiceProvider).delete(order.id);
-      return null;
-    }
     return order;
   }
 }

@@ -225,48 +225,7 @@ async function statusScreen(token: string) {
     ...lines.map((l) => el("div", { cls: "row" }, el("span", { textContent: `${l.qty} × ${l.name}${l.variantName ? ` (${l.variantName})` : ""}` }), el("span", { cls: "money", textContent: money(l.linePaisa) }))),
     el("div", { cls: "row" }, el("strong", { textContent: t("total") }), el("strong", { cls: "money", textContent: money(body.priced?.totalPaisa ?? 0) })),
     el("p", { cls: "muted", textContent: t("bookmark") }));
-  const nodes: Node[] = [card];
-  if (body.status === "new" && !body.hasProof) nodes.push(proofForm(token));
-  show(...nodes);
-}
-
-/** Re-encodes the screenshot through a canvas (strips EXIF), ≤ 1280 px. */
-async function reencode(file: File): Promise<Blob> {
-  const img = await createImageBitmap(file);
-  const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
-  const c = el("canvas", { width: Math.round(img.width * scale), height: Math.round(img.height * scale) });
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  return await new Promise((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.8));
-}
-
-function proofForm(token: string) {
-  const file = el("input", { type: "file", accept: "image/*" });
-  const amount = el("input", { type: "number", min: "1", inputMode: "numeric" });
-  const msg = el("p");
-  const send = el("button", { cls: "primary", textContent: t("sendProof"), type: "button", disabled: true });
-  const bot = el("div");
-  let botToken = "";
-  const resetBot = humanCheck(
-    bot,
-    (tok) => { botToken = tok; send.disabled = !tok; },
-    () => { msg.textContent = t("err_bot_check_failed"); },
-  );
-  send.onclick = async () => {
-    if (!file.files?.[0]) return;
-    send.disabled = true;
-    const blob = await reencode(file.files[0]);
-    const rupees = Number(amount.value);
-    const { ok, body } = await call("public-proof", {
-      method: "POST",
-      headers: { "content-type": "image/jpeg", "x-status-token": token, "x-turnstile": botToken, ...(rupees > 0 ? { "x-claimed-paisa": String(Math.round(rupees * 100)) } : {}) },
-      body: blob,
-    });
-    msg.textContent = ok ? t("proofSent") : errorText(body.code ?? "internal");
-    if (ok) statusScreen(token);
-    else resetBot();
-  };
-  return el("div", { cls: "card" }, el("h2", { textContent: t("proofTitle") }), file,
-    el("label", { textContent: t("amountPaid") }), amount, bot, msg, send);
+  show(card);
 }
 
 // Routing -----------------------------------------------------------------

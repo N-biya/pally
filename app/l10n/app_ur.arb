@@ -807,5 +807,8 @@
   "reqReasonFull": "اس دن بکنگ پوری",
   "reqReasonArea": "وہاں ڈیلیوری نہیں",
   "reqReasonUnavailable": "دستیاب نہیں",
-  "reqReasonSpam": "اسپیم / دیگر"
+  "reqReasonSpam": "اسپیم / دیگر",
+  "notifyRequestTitle": "نئی آرڈر درخواست #{number}",
+  "notifyRequestsTitle": "{count} نئی آرڈر درخواستیں",
+  "notifyRequestBody": "{count} چیزیں · منظور کرنے کے لیے کھولیں"
 }

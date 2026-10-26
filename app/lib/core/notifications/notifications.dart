@@ -30,6 +30,7 @@ abstract final class NotifyIds {
   static const draftsReady = 4201;
   static const draftsFailed = 4202;
   static const orderReminderBase = 100000;
+  static const requestBase = 200000;
 }
 
 /// The app's language from prefs, for background isolates without a

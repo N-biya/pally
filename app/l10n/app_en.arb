@@ -1306,5 +1306,11 @@
   "reqReasonFull": "Full that day",
   "reqReasonArea": "Can't deliver there",
   "reqReasonUnavailable": "Not available",
-  "reqReasonSpam": "Spam / other"
+  "reqReasonSpam": "Spam / other",
+  "notifyRequestTitle": "New order request #{number}",
+  "@notifyRequestTitle": {"placeholders": {"number": {"type": "int"}}},
+  "notifyRequestsTitle": "{count} new order requests",
+  "@notifyRequestsTitle": {"placeholders": {"count": {"type": "int"}}},
+  "notifyRequestBody": "{count, plural, =1{1 item} other{{count} items}} · open to accept",
+  "@notifyRequestBody": {"placeholders": {"count": {"type": "int"}}}
 }
