@@ -39,6 +39,8 @@ class _FakePhotos implements ProductPhotos {
   Future<String?> pick(String productId) async => '/photos/$productId.jpg';
   @override
   Future<void> delete(String path) async {}
+  @override
+  Future<String?> upload(String b, String p, String path) async => null;
 }
 
 ProductWithVariants existing() => (

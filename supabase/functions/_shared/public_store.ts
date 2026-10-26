@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import type { PageSettings } from "./capacity.ts";
 
+const url = () => Deno.env.get("SUPABASE_URL") ?? "";
+
 /** What the public functions may know about a business. */
 export type PublicBusiness = {
   id: string;
@@ -21,6 +23,7 @@ export type PublicProduct = {
   unit: string;
   unitLabel: string | null;
   pricePaisa: number;
+  imageUrl: string | null;
   variants: PublicVariant[];
 };
 
@@ -91,7 +94,7 @@ export const supabasePublicStore = (db: SupabaseClient): PublicStore => ({
   async publicProducts(businessId) {
     const { data, error } = await db.from("products")
       .select(
-        "id, name, name_ur, description, unit, unit_label, base_price, sort_order, product_variants(id, name, price, is_active, sort_order, deleted_at)",
+        "id, name, name_ur, description, unit, unit_label, base_price, sort_order, public_image_path, product_variants(id, name, price, is_active, sort_order, deleted_at)",
       )
       .eq("business_id", businessId).eq("is_public", true)
       .eq("is_active", true).is("deleted_at", null)
@@ -105,6 +108,9 @@ export const supabasePublicStore = (db: SupabaseClient): PublicStore => ({
       unit: p.unit,
       unitLabel: p.unit_label,
       pricePaisa: paisa(p.base_price),
+      imageUrl: p.public_image_path
+        ? `${url()}/storage/v1/object/public/product-images/${p.public_image_path}`
+        : null,
       variants: ((p.product_variants ?? []) as {
         id: string;
         name: string;

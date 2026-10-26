@@ -18,6 +18,7 @@ extension ProductRowMapper on ProductRow {
     dailyCapacity: dailyCapacity,
     imagePath: imagePath,
     isPublic: isPublic,
+    publicImagePath: publicImagePath,
     isActive: isActive,
     sortOrder: sortOrder,
     createdAt: createdAt,
@@ -41,6 +42,7 @@ extension ProductMapper on Product {
     dailyCapacity: dailyCapacity,
     imagePath: imagePath,
     isPublic: isPublic,
+    publicImagePath: publicImagePath,
     isActive: isActive,
     sortOrder: sortOrder,
     createdAt: createdAt,
@@ -65,6 +67,7 @@ extension ProductMapper on Product {
     'is_active': isActive,
     'sort_order': sortOrder,
     'is_public': isPublic,
+    'public_image_path': publicImagePath,
   };
 }
 
@@ -84,6 +87,7 @@ Product productFromWire(WireRow j, {String? localImagePath}) => Product(
   imagePath: localImagePath,
   isActive: j.boolean('is_active'),
   isPublic: j['is_public'] as bool? ?? false,
+  publicImagePath: j.strOrNull('public_image_path'),
   sortOrder: j.integer('sort_order'),
   createdAt: j.ts('created_at'),
   updatedAt: j.ts('updated_at'),

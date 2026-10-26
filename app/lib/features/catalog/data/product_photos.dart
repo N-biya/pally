@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Product photos stay on the phone in MVP (ARCH §4.1 `image_path`): picked
 /// from the gallery, compressed to ≤1280 px JPEG q70 with EXIF removed
@@ -13,6 +14,10 @@ abstract interface class ProductPhotos {
   /// Returns the saved path, or null if the user cancelled.
   Future<String?> pick(String productId);
   Future<void> delete(String path);
+
+  /// Uploads [localPath] as the product's public picture (order page)
+  /// and returns its storage key; null when offline or it fails.
+  Future<String?> upload(String businessId, String productId, String localPath);
 }
 
 class DeviceProductPhotos implements ProductPhotos {
@@ -38,6 +43,32 @@ class DeviceProductPhotos implements ProductPhotos {
     );
     // Clear the image cache entry so a replaced photo shows at once.
     return out?.path;
+  }
+
+  @override
+  Future<String?> upload(
+    String businessId,
+    String productId,
+    String localPath,
+  ) async {
+    final file = File(localPath);
+    if (!file.existsSync()) return null;
+    final key = '$businessId/$productId.jpg';
+    try {
+      await Supabase.instance.client.storage
+          .from('product-images')
+          .uploadBinary(
+            key,
+            await file.readAsBytes(),
+            fileOptions: const FileOptions(
+              contentType: 'image/jpeg',
+              upsert: true,
+            ),
+          );
+      return key;
+    } on Exception {
+      return null;
+    }
   }
 
   @override

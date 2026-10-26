@@ -24,10 +24,10 @@ void main() {
           .map((r) => r.read<String>('name'))
           .toSet();
 
-  test('schema version 7', () async {
-    expect(db.schemaVersion, 7);
+  test('schema version 8', () async {
+    expect(db.schemaVersion, 8);
     final v = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(v.read<int>('user_version'), 7);
+    expect(v.read<int>('user_version'), 8);
   });
 
   test('v1 → v2 adds capture_drafts.source, keeping old drafts', () async {
@@ -148,6 +148,9 @@ void main() {
       'ALTER TABLE businesses DROP COLUMN page_settings',
     );
     await v4.customStatement('ALTER TABLE products DROP COLUMN is_public');
+    await v4.customStatement(
+      'ALTER TABLE products DROP COLUMN public_image_path',
+    );
     await v4.customStatement('PRAGMA user_version = 4');
     await v4.close();
     final db = AppDatabase(NativeDatabase(file));
@@ -183,17 +186,17 @@ const _paymentsV3 =
 const _businessesV6 = 'CREATE TABLE businesses (id TEXT NOT NULL PRIMARY KEY)';
 const _productsV6 = 'CREATE TABLE products (id TEXT NOT NULL PRIMARY KEY)';
 
-/// A pretend v7 file opened by a v8 app with no v4→v5 step registered.
+/// A pretend v8 file opened by a v9 app with no v4→v5 step registered.
 class _FutureDatabase extends AppDatabase {
   _FutureDatabase()
     : super(
         NativeDatabase.memory(
           setup: (raw) {
-            raw.execute('PRAGMA user_version = 7');
+            raw.execute('PRAGMA user_version = 8');
           },
         ),
       );
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 }

@@ -6,6 +6,7 @@ export type Product = {
   nameUr: string | null;
   description: string | null;
   pricePaisa: number;
+  imageUrl?: string | null;
   variants: Variant[];
 };
 export type Line = { productId: string; variantId?: string; qty: number };

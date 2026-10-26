@@ -70,6 +70,15 @@ class _EditorState extends ConsumerState<_Editor> {
         sortOrder: f.isNew ? await repo.nextSortOrder() : 0,
       );
       await repo.saveWithVariants(product, variants);
+      // Order page picture: uploaded when online (best effort).
+      if (product.imagePath != null) {
+        final key = await ref
+            .read(productPhotosProvider)
+            .upload(repo.businessId, product.id, product.imagePath!);
+        if (key != null && key != product.publicImagePath) {
+          await repo.upsert(product.copyWith(publicImagePath: key));
+        }
+      }
       if (mounted) context.pop();
     } finally {
       if (mounted) setState(() => _saving = false);

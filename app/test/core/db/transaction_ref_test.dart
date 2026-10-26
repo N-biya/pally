@@ -168,6 +168,9 @@ void main() {
         'ALTER TABLE businesses DROP COLUMN page_settings',
       );
       await db.customStatement('ALTER TABLE products DROP COLUMN is_public');
+      await db.customStatement(
+        'ALTER TABLE products DROP COLUMN public_image_path',
+      );
       await db.customStatement('DROP INDEX IF EXISTS payments_txref_norm_idx');
       await db.customStatement(
         'ALTER TABLE payments DROP COLUMN transaction_ref_norm',

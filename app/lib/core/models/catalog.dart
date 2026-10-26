@@ -25,6 +25,9 @@ abstract class Product with _$Product implements SyncedModel {
 
     /// Shown on the order page (WEB-01).
     @Default(false) bool isPublic,
+
+    /// Storage key of the uploaded picture (order page).
+    String? publicImagePath,
     DateTime? serverUpdatedAt,
     DateTime? deletedAt,
   }) = _Product;

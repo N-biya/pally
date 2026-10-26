@@ -36,6 +36,7 @@ function backend(over: Partial<PublicBusiness> = {}) {
       unit: "piece",
       unitLabel: null,
       pricePaisa: 0,
+      imageUrl: null,
       variants: [{ id: V1, name: "2 lb", pricePaisa: 300000 }],
     },
     {
@@ -46,6 +47,7 @@ function backend(over: Partial<PublicBusiness> = {}) {
       unit: "box",
       unitLabel: null,
       pricePaisa: 120000,
+      imageUrl: null,
       variants: [],
     },
   ];

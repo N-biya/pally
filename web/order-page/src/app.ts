@@ -111,6 +111,7 @@ function menuScreen() {
       route();
     };
     nodes.push(el("div", { cls: "card" },
+      p.imageUrl ? el("img", { src: p.imageUrl, alt: "", loading: "lazy", cls: "photo" }) : "",
       el("div", { cls: "row" }, el("strong", { textContent: lang === "ur" && p.nameUr ? p.nameUr : p.name }),
         p.variants.length ? "" : el("span", { cls: "money", textContent: money(p.pricePaisa) })),
       p.description ? el("p", { cls: "muted", textContent: p.description }) : "",

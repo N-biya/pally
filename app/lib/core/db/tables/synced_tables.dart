@@ -69,6 +69,10 @@ class Products extends Table with SyncedColumns, BusinessScoped {
 
   /// Shown on the order page (WEB-01); hidden by default.
   BoolColumn get isPublic => boolean().withDefault(const Constant(false))();
+
+  /// Uploaded copy of the photo for the order page:
+  /// `product-images/{business_id}/{product_id}.jpg`.
+  TextColumn get publicImagePath => text().nullable()();
 }
 
 @DataClassName('ProductVariantRow')

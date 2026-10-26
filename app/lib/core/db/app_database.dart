@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   /// Synced tables in pull/dependency order (ARCH §5).
   static const syncedTables = [
@@ -88,6 +88,8 @@ class AppDatabase extends _$AppDatabase {
       await m.addColumn(db.businesses, db.businesses.pageSettings);
       await m.addColumn(db.products, db.products.isPublic);
     },
+    // v8: uploaded product picture for the order page.
+    7: (m, db) => m.addColumn(db.products, db.products.publicImagePath),
   };
 
   @override
