@@ -25,6 +25,7 @@ import 'package:parchi/features/catalog/presentation/product_editor_screen.dart'
 import 'package:parchi/features/customers/presentation/customer_detail_screen.dart';
 import 'package:parchi/features/customers/presentation/customer_edit_screen.dart';
 import 'package:parchi/features/customers/presentation/customers_screen.dart';
+import 'package:parchi/features/customers/presentation/win_back_screen.dart';
 import 'package:parchi/features/delivery/presentation/delivered_sheet.dart';
 import 'package:parchi/features/delivery/presentation/delivery_list_screen.dart';
 import 'package:parchi/features/delivery/presentation/rider_share_bar.dart';
@@ -278,6 +279,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.insights,
         builder: (_, _) => const InsightsScreen(),
+      ),
+      GoRoute(
+        path: Routes.winBack,
+        builder: (_, _) => const WinBackScreen(),
       ),
       GoRoute(
         path: Routes.menuCard,

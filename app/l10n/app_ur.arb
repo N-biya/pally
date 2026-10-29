@@ -837,5 +837,19 @@
   "menuCardEmpty": "یہاں دکھانے کے لیے چیزوں پر \"پیج پر دکھائیں\" آن کریں۔",
   "menuCardScan": "آرڈر کے لیے اسکین کریں",
   "menuCardSharePicture": "تصویر",
-  "menuCardSharePdf": "PDF"
+  "menuCardSharePdf": "PDF",
+  "msgKindWinBack": "واپسی کا پیغام",
+  "winBackTitle": "گاہکوں کو واپس بلائیں",
+  "winBackSeason": "کوئی سیزن (جیسے پچھلی عید)",
+  "winBackSeasonPick": "تاریخیں چنیں",
+  "winBackRegulars": "پکے گاہک (3 یا زیادہ آرڈر)",
+  "winBackNotSeen": "60 دن سے آرڈر نہیں",
+  "winBackCount": "{count, plural, =0{کوئی گاہک نہیں} =1{1 گاہک} other{{count} گاہک}}",
+  "winBackMessage": "پیغام",
+  "winBackStart": "بھیجنا شروع کریں",
+  "winBackProgress": "{total} میں سے {index}",
+  "winBackSend": "واٹس ایپ کھولیں",
+  "winBackSent": "کھل گیا — دوبارہ کھولیں",
+  "winBackNext": "اگلا",
+  "winBackDone": "{count, plural, =0{مکمل۔ کوئی پیغام نہیں کھلا۔} =1{مکمل! 1 پیغام کھلا۔} other{مکمل! {count} پیغامات کھلے۔}}"
 }

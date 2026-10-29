@@ -50,7 +50,16 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     final l10n = context.l10n;
     final rows = ref.watch(customerSummariesProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.customersTitle)),
+      appBar: AppBar(
+        title: Text(l10n.customersTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.winBackTitle,
+            icon: const Icon(PhosphorIconsRegular.megaphone),
+            onPressed: () => _open(Routes.winBack),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.small(
         heroTag: 'add-customer',
         tooltip: l10n.addCustomer,

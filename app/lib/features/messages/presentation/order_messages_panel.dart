@@ -22,6 +22,7 @@ extension TemplateKindLabel on TemplateKind {
     TemplateKind.ready => l10n.msgKindReady,
     TemplateKind.outForDelivery => l10n.msgKindOnTheWay,
     TemplateKind.thankYou => l10n.msgKindThanks,
+    TemplateKind.winBack => l10n.msgKindWinBack,
     TemplateKind.custom => l10n.msgKindCustom,
   };
 }

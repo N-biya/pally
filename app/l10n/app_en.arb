@@ -1339,5 +1339,22 @@
   "menuCardEmpty": "Turn on \"Shown on page\" for products to list them here.",
   "menuCardScan": "Scan to order",
   "menuCardSharePicture": "Picture",
-  "menuCardSharePdf": "PDF"
+  "menuCardSharePdf": "PDF",
+  "msgKindWinBack": "Bring back",
+  "winBackTitle": "Bring customers back",
+  "winBackSeason": "A season (e.g. last Eid)",
+  "winBackSeasonPick": "Choose dates",
+  "winBackRegulars": "Regulars (3+ orders)",
+  "winBackNotSeen": "Not seen in 60 days",
+  "winBackCount": "{count, plural, =0{No customers} =1{1 customer} other{{count} customers}}",
+  "@winBackCount": {"placeholders": {"count": {"type": "int"}}},
+  "winBackMessage": "Message",
+  "winBackStart": "Start sending",
+  "winBackProgress": "{index} of {total}",
+  "@winBackProgress": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "winBackSend": "Open WhatsApp",
+  "winBackSent": "Opened — open again",
+  "winBackNext": "Next",
+  "winBackDone": "{count, plural, =0{All done. No messages opened.} =1{All done! 1 message opened.} other{All done! {count} messages opened.}}",
+  "@winBackDone": {"placeholders": {"count": {"type": "int"}}}
 }

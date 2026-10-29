@@ -49,7 +49,7 @@ void main() {
 
   test('default copy matches the server seed', () {
     final sql = File(
-      '../supabase/migrations/20261021000100_template_items_copy.sql',
+      '../supabase/migrations/20261029000200_win_back_templates.sql',
     ).readAsStringSync();
     for (final d in defaultTemplates) {
       String quoted(String s) =>

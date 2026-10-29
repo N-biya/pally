@@ -169,7 +169,7 @@ create type order_source as enum ('whatsapp_text','whatsapp_voice','paste','manu
 create type delivery_type as enum ('delivery','pickup');
 create type payment_method as enum ('cash','jazzcash','easypaisa','bank_transfer','other');
 create type payment_kind as enum ('advance','partial','final','refund');
-create type template_kind as enum ('confirmation','ask_missing_info','payment_reminder','ready','out_for_delivery','thank_you','custom');
+create type template_kind as enum ('confirmation','ask_missing_info','payment_reminder','ready','out_for_delivery','thank_you','custom','win_back'); -- win_back: GROW-03
 create type product_unit as enum ('piece','kg','lb','dozen','set','suit','box','custom');
 
 create table businesses (

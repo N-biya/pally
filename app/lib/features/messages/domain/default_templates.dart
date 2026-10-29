@@ -9,7 +9,7 @@ typedef DefaultTemplate = ({
 });
 
 /// The copy the server seeds (`default_message_templates()`, latest in
-/// supabase/migrations/20261021000100_template_items_copy.sql). Keep the
+/// supabase/migrations/20261029000200_win_back_templates.sql). Keep the
 /// two in step (a test checks): "Restore defaults" (MSG-04) puts these
 /// back offline. Orders are named by what's in them (`{items_short}`),
 /// not by number: customers don't know the seller's order numbers.
@@ -137,5 +137,26 @@ const defaultTemplates = <DefaultTemplate>[
     title: 'شکریہ',
     body:
         '{customer_name}، {business_name} سے آرڈر کرنے کا شکریہ! بتائیں کیسا لگا ⭐',
+  ),
+  (
+    kind: TemplateKind.winBack,
+    language: 'en',
+    title: 'Come back',
+    body:
+        "Hi {customer_name}! It's been a while 😊 We'd love to have you back — just reply here to order.\n{business_name}",
+  ),
+  (
+    kind: TemplateKind.winBack,
+    language: 'ur_roman',
+    title: 'Dobara order',
+    body:
+        'Assalam o alaikum {customer_name}! Kaafi din ho gaye 😊 Dobara order karna ho to yahin reply kar dein.\n{business_name}',
+  ),
+  (
+    kind: TemplateKind.winBack,
+    language: 'ur',
+    title: 'دوبارہ آرڈر',
+    body:
+        'السلام علیکم {customer_name}! کافی دن ہو گئے 😊 دوبارہ آرڈر کرنا ہو تو یہیں جواب دے دیں۔\n{business_name}',
   ),
 ];

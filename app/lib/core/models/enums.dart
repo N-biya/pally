@@ -96,6 +96,7 @@ enum TemplateKind implements DbEnum {
   ready('ready'),
   outForDelivery('out_for_delivery'),
   thankYou('thank_you'),
+  winBack('win_back'),
   custom('custom')
   ;
 
