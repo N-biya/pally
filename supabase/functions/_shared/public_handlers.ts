@@ -136,13 +136,12 @@ export const order = (req: Request, d: PublicDeps) =>
     if (!(await d.turnstile(o.turnstileToken))) {
       throw new PublicHttpError("bot_check_failed");
     }
-    await limit(d, await ipKey(req, now), 10, 3600);
+    // Mobile networks put many people behind one IP: keep this loose.
+    await limit(d, await ipKey(req, now), 30, 3600);
     await limit(d, "global:public-order", 5000, 3600);
     const b = await liveBusiness(d, o.slug);
     const phone = normalizePkPhone(o.customerPhone);
     if (!phone) throw new PublicHttpError("invalid_input");
-    await limit(d, `phone:${await sha256Hex(`${b.id}|${phone}`)}`, 5, 86400);
-    await limit(d, `slug:${b.id}`, 200, 86400);
     if (b.pausedUntil !== null && b.pausedUntil > now) {
       throw new PublicHttpError("paused");
     }
@@ -186,6 +185,10 @@ export const order = (req: Request, d: PublicDeps) =>
       await d.store.bookings(b.id, o.deliveryDate),
     );
     if (problem) throw new PublicHttpError(problem);
+    // Counted only for requests that would be created, so a customer fixing
+    // a mistake (wrong day, missing address) doesn't use up their tries.
+    await limit(d, `phone:${await sha256Hex(`${b.id}|${phone}`)}`, 10, 86400);
+    await limit(d, `slug:${b.id}`, 200, 86400);
 
     const token = newStatusToken();
     const requestNumber = await d.store.createRequest(b.id, {

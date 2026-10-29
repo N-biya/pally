@@ -350,7 +350,7 @@ Phase 6 is the first time anyone **without an account** can reach Pally, and the
 | Access | `verify_jwt = false` for `public-*` and `order-status` only. Service role used inside; **anon role has zero table grants** on any Phase 6 table (tested). |
 | Origins | CORS allow-list = the order-page origin(s) exactly; no `*`. `OPTIONS` handled; credentials never sent. |
 | Bot check | Cloudflare Turnstile token verified server-side on `public-order` and `public-proof` (secret in function env). Missing/invalid → `bot_check_failed`. |
-| Rate limits | Sliding windows in `rate_limits`, keys hashed (`sha256(ip + daily salt)` — raw IPs never stored): IP 10 requests/hour, phone 5/day, slug 200/day; `public-menu` 120/min per IP. Global circuit breaker disables `public-order` if > 5,000 requests/hour across all sellers. |
+| Rate limits | Sliding windows in `rate_limits`, keys hashed (`sha256(ip + daily salt)` — raw IPs never stored): IP 30 requests/hour (mobile carriers share IPs), phone 10/day, slug 200/day (phone and slug count only requests that pass validation); `public-menu` 120/min per IP. Global circuit breaker disables `public-order` if > 5,000 requests/hour across all sellers. |
 | Input | Body ≤ 16 KB; JSON schema with exact types, max lengths (name 60, address 300, note 500, item note 120, ≤ 30 lines, qty 1–999); unknown fields rejected; phone normalised to E.164 PK numbers. |
 | Business rules | Product/variant must be public, active, of this business; price from DB; date within 60 days, after min notice, not closed, slot not full (Asia/Karachi). |
 | Output | Allow-listed fields only (ARCH §16.3). Never returns other customers' data, internal ids beyond what the page needs, or payment-account numbers before an order exists. |

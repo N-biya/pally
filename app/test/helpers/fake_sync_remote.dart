@@ -86,6 +86,13 @@ class FakeSyncRemote implements SyncRemote {
     proofs[key] = jpeg;
   }
 
+  final productImages = <String, Uint8List>{};
+
+  @override
+  Future<void> uploadProductImage(String key, Uint8List jpeg) async {
+    productImages[key] = jpeg;
+  }
+
   @override
   Future<void> deleteProof(String key) async {
     deletedProofs.add(key);

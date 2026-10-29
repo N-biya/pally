@@ -8,18 +8,21 @@ import 'package:parchi/core/db/app_database.dart';
 import 'package:parchi/core/db/db_providers.dart';
 import 'package:parchi/core/db/outbox_dao.dart';
 import 'package:parchi/core/router/start_redirect.dart';
+import 'package:parchi/core/sync/product_photo_sync.dart';
 import 'package:parchi/core/sync/proof_sync.dart';
 import 'package:parchi/core/sync/pull_engine.dart';
 import 'package:parchi/core/sync/push_engine.dart';
 import 'package:parchi/core/sync/sync_remote.dart';
 
-/// One sync: proof uploads, push, then pull (ARCH §5). Returns whether
+/// One sync: proof and product-picture uploads, push, then pull (ARCH §5). Returns whether
 /// all finished.
 /// Pull is safe after an incomplete push: rows with unpushed edits are
 /// skipped.
 Future<bool> runSync(AppDatabase db, SyncRemote remote) async {
   // Proofs first, so the payment rows push with storage keys.
   final proofs = await ProofSync(db: db, remote: remote).run();
+  // A picture that fails waits for the next run; it never fails the sync.
+  await ProductPhotoSync(db: db, remote: remote).run();
   final pushed = await PushEngine(db: db, remote: remote).push();
   try {
     await PullEngine(db: db, remote: remote).pull();

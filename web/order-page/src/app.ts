@@ -4,12 +4,15 @@
  */
 import {
   addToBasket,
+  detailsProblem,
   type Line,
   lineKey,
   lineLabel,
   money,
   type Product,
+  sentText,
   setQty,
+  statusUrl,
   totals,
   unitPrice,
   waLink,
@@ -51,10 +54,20 @@ const show = (...nodes: Node[]) => app.replaceChildren(...nodes);
 const save = () => sessionStorage.setItem("basket", JSON.stringify(basket));
 
 async function call(path: string, init?: RequestInit) {
-  const res = await fetch(`${cfg.functionsUrl}/${path}`, init);
-  const body = await res.json().catch(() => ({}));
-  return { ok: res.ok, body };
+  try {
+    const res = await fetch(`${cfg.functionsUrl}/${path}`, init);
+    const body = await res.json().catch(() => ({}));
+    return { ok: res.ok, body };
+  } catch {
+    return { ok: false, body: { code: "network" } };
+  }
 }
+
+// The last request's status token, so the customer can find it again.
+// Storage can be blocked; the page still works without it.
+const lastKey = () => `last:${slug}`;
+const lastToken = () => { try { return localStorage.getItem(lastKey()); } catch { return null; } };
+const keepToken = (tok: string) => { try { localStorage.setItem(lastKey(), tok); } catch { /* blocked */ } };
 
 function errorText(code: string) {
   const k = `err_${code}` as keyof typeof STRINGS.en;
@@ -117,6 +130,8 @@ function menuScreen() {
       p.description ? el("p", { cls: "muted", textContent: p.description }) : "",
       p.variants.length ? pick : "", add));
   }
+  const last = lastToken();
+  if (last) nodes.unshift(el("p", { cls: "card" }, el("a", { href: `#t=${last}`, textContent: t("lastOrder") })));
   if (!m.products.length) nodes.push(el("p", { cls: "muted", textContent: t("empty") }));
   if (basket.length) nodes.push(basketView(true));
   show(...nodes);
@@ -178,8 +193,13 @@ function detailsScreen() {
   const addrBox = field(t("address"), address);
   type.onchange = () => { addrBox.hidden = type.value !== "delivery"; };
   place.onclick = async () => {
-    place.disabled = true;
     error.textContent = "";
+    const problem = detailsProblem({
+      name: name.value, phone: phone.value, delivery: type.value === "delivery",
+      address: address.value, consent: consent.checked,
+    });
+    if (problem) { error.textContent = errorText(problem); return; }
+    place.disabled = true;
     const { ok, body } = await call("public-order", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -204,6 +224,8 @@ function detailsScreen() {
     }
     basket = [];
     save();
+    keepToken(body.statusToken);
+    sessionStorage.setItem("sent", JSON.stringify({ n: body.requestNumber, wa: body.whatsappPhone ?? null, seller: m.business.name }));
     location.hash = `t=${body.statusToken}`;
   };
   show(basketView(false),
@@ -217,7 +239,7 @@ function detailsScreen() {
 async function statusScreen(token: string) {
   show(el("p", { cls: "muted", textContent: t("loading") }));
   const { ok, body } = await call("order-status", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token }) });
-  if (!ok) { show(el("p", { cls: "card", textContent: t("err_not_found") })); return; }
+  if (!ok) { show(el("p", { cls: "card", textContent: errorText(body.code ?? "not_found") })); return; }
   const lines = (body.priced?.lines ?? []) as { name: string; variantName: string | null; qty: number; linePaisa: number }[];
   const card = el("div", { cls: "card" },
     el("h2", { textContent: `${t("request")} #${body.requestNumber} · ${body.businessName}` }),
@@ -225,7 +247,37 @@ async function statusScreen(token: string) {
     ...lines.map((l) => el("div", { cls: "row" }, el("span", { textContent: `${l.qty} × ${l.name}${l.variantName ? ` (${l.variantName})` : ""}` }), el("span", { cls: "money", textContent: money(l.linePaisa) }))),
     el("div", { cls: "row" }, el("strong", { textContent: t("total") }), el("strong", { cls: "money", textContent: money(body.priced?.totalPaisa ?? 0) })),
     el("p", { cls: "muted", textContent: t("bookmark") }));
-  show(card);
+  const nodes: Node[] = [card, linkBox(token)];
+  const sent = JSON.parse(sessionStorage.getItem("sent") ?? "null") as { n: number; wa: string | null; seller: string } | null;
+  if (sent && sent.n === body.requestNumber) {
+    nodes.unshift(el("div", { cls: "card done" }, el("h2", { textContent: t("sentTitle") }),
+      el("p", { textContent: t("sentBody").replace("{n}", String(sent.n)).replace("{seller}", sent.seller) })));
+    if (sent.wa) {
+      nodes.push(el("p", {}, el("a", {
+        cls: "button primary", rel: "noopener",
+        href: waLink(sent.wa, sentText(sent.seller, sent.n, statusUrl(location.origin, slug, token))),
+        textContent: t("tellSeller").replace("{seller}", sent.seller),
+      })));
+    }
+  }
+  if (slug) nodes.push(el("p", {}, el("a", { href: "#", textContent: t("backToMenu") })));
+  show(...nodes);
+}
+
+/** The private status link with copy and share, so it isn't lost. */
+function linkBox(token: string): HTMLElement {
+  const link = statusUrl(location.origin, slug, token);
+  const copy = el("button", { textContent: t("copyLink"), type: "button" });
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(link); copy.textContent = t("copied"); } catch { /* the link text stays selectable */ }
+  };
+  const actions = el("div", { cls: "actions" }, copy);
+  if (typeof navigator.share === "function") {
+    const share = el("button", { textContent: t("shareLink"), type: "button" });
+    share.onclick = () => { navigator.share({ url: link }).catch(() => {}); };
+    actions.append(share);
+  }
+  return el("div", { cls: "card" }, el("p", { textContent: t("linkLabel") }), el("p", { cls: "ltr link", textContent: link }), actions);
 }
 
 // Routing -----------------------------------------------------------------

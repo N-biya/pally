@@ -251,11 +251,13 @@ Deno.test("order: every rejection in SEC §11.9", async () => {
 Deno.test("order: per-phone and per-IP rate limits", async () => {
   const b = backend({ settings: {} });
   const codes: number[] = [];
-  for (let i = 0; i < 6; i++) codes.push((await placeOrder(b, goodOrder)).status);
-  assertEquals(codes, [201, 201, 201, 201, 201, 429]);
+  // A rejected try (closed day) doesn't count against the phone.
+  codes.push((await placeOrder(b, { ...goodOrder, deliveryDate: "2020-01-01" })).status);
+  for (let i = 0; i < 11; i++) codes.push((await placeOrder(b, goodOrder)).status);
+  assertEquals(codes, [409, ...Array(10).fill(201), 429]);
   const c = backend({ settings: {} });
   const ip: number[] = [];
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < 31; i++) {
     ip.push((await placeOrder(c, { ...goodOrder, customerPhone: `030012345${String(i).padStart(2, "0")}` })).status);
   }
   assertEquals(ip.at(-1), 429);

@@ -69,3 +69,39 @@ export function whatsappText(
 
 export const waLink = (phone: string, text: string) =>
   `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+
+/** Mirrors the server's Pakistani mobile check (03xx xxxxxxx, +92…). */
+export function isPkMobile(raw: string): boolean {
+  let d = raw.replace(/[\s\-()]/g, "");
+  if (d.startsWith("+")) d = d.slice(1);
+  if (d.startsWith("0092")) d = d.slice(2);
+  if (d.startsWith("92")) d = d.slice(2);
+  else if (d.startsWith("0")) d = d.slice(1);
+  return /^3\d{9}$/.test(d);
+}
+
+export type DetailsProblem = "name" | "phone" | "address" | "consent";
+
+/** First thing to fix before sending, checked in form order. */
+export function detailsProblem(f: {
+  name: string;
+  phone: string;
+  delivery: boolean;
+  address: string;
+  consent: boolean;
+}): DetailsProblem | null {
+  if (!f.name.trim()) return "name";
+  if (!isPkMobile(f.phone)) return "phone";
+  if (f.delivery && !f.address.trim()) return "address";
+  if (!f.consent) return "consent";
+  return null;
+}
+
+/** The customer's private status link for a request. */
+export const statusUrl = (origin: string, slug: string, token: string) =>
+  `${origin}/${slug}#t=${token}`;
+
+/** Message to the seller after a request, carrying the status link so it
+ * also stays in the customer's own chat. */
+export const sentText = (business: string, requestNumber: number, link: string) =>
+  `Hi ${business}, I just sent order request #${requestNumber} from your order page.\n${link}`;

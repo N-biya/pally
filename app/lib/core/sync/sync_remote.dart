@@ -59,6 +59,9 @@ abstract interface class SyncRemote {
 
   /// A short-lived link for viewing a proof on another phone.
   Future<String> proofUrl(String key);
+
+  /// Uploads a public product picture for the order page.
+  Future<void> uploadProductImage(String key, Uint8List jpeg);
 }
 
 /// Sorts any error from a remote call into a [SyncFailure].
@@ -166,6 +169,20 @@ class SupabaseSyncRemote implements SyncRemote {
   Future<void> uploadProof(String key, Uint8List jpeg) => _guard(
     () => _client.storage
         .from(_proofs)
+        .uploadBinary(
+          key,
+          jpeg,
+          fileOptions: const FileOptions(
+            contentType: 'image/jpeg',
+            upsert: true,
+          ),
+        ),
+  );
+
+  @override
+  Future<void> uploadProductImage(String key, Uint8List jpeg) => _guard(
+    () => _client.storage
+        .from('product-images')
         .uploadBinary(
           key,
           jpeg,

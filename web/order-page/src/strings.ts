@@ -18,6 +18,14 @@ const en = {
   err_invalid_input: "Please check your details (name, WhatsApp number, address, consent).",
   err_unavailable: "Ordering is paused. Please try later.", err_unsupported_media: "Please send a photo (JPEG).",
   err_payload_too_large: "That file is too big.", err_internal: "Something went wrong. Please try again.",
+  err_name: "Please write your name.", err_phone: "Please write a Pakistani mobile number, like 0300 1234567.",
+  err_address: "Please write your address for delivery.", err_consent: "Please tick the box to agree.",
+  err_network: "Couldn't reach the shop. Check your internet and try again.",
+  sentTitle: "Order request sent!", sentBody: "Request #{n}. {seller} will confirm on WhatsApp.",
+  linkLabel: "Your order status link. Save it to check your order any time:",
+  copyLink: "Copy link", copied: "Copied!", shareLink: "Share / save link",
+  tellSeller: "Send this link to {seller} on WhatsApp", backToMenu: "Back to menu",
+  lastOrder: "Your last order: check its status",
 };
 
 const ur: typeof en = {
@@ -40,6 +48,14 @@ const ur: typeof en = {
   err_invalid_input: "اپنی تفصیل چیک کریں (نام، واٹس ایپ نمبر، پتہ، رضامندی)۔",
   err_unavailable: "آرڈر ابھی بند ہیں۔ بعد میں کوشش کریں۔", err_unsupported_media: "تصویر (JPEG) بھیجیں۔",
   err_payload_too_large: "فائل بہت بڑی ہے۔", err_internal: "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔",
+  err_name: "اپنا نام لکھیں۔", err_phone: "پاکستانی موبائل نمبر لکھیں، جیسے 0300 1234567۔",
+  err_address: "ڈیلیوری کے لیے اپنا پتہ لکھیں۔", err_consent: "رضامندی کے خانے پر نشان لگائیں۔",
+  err_network: "دکان سے رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔",
+  sentTitle: "آرڈر کی درخواست بھیج دی گئی!", sentBody: "درخواست #{n}۔ {seller} واٹس ایپ پر تصدیق کریں گے۔",
+  linkLabel: "آپ کے آرڈر کا لنک۔ اسے محفوظ کر لیں تاکہ کبھی بھی آرڈر دیکھ سکیں:",
+  copyLink: "لنک کاپی کریں", copied: "کاپی ہو گیا!", shareLink: "لنک شیئر / محفوظ کریں",
+  tellSeller: "یہ لنک {seller} کو واٹس ایپ پر بھیجیں", backToMenu: "مینو پر واپس",
+  lastOrder: "آپ کا پچھلا آرڈر: اس کی صورتحال دیکھیں",
 };
 
 export const STRINGS = { en, ur };

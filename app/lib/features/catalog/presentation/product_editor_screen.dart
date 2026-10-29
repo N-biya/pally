@@ -70,8 +70,9 @@ class _EditorState extends ConsumerState<_Editor> {
         sortOrder: f.isNew ? await repo.nextSortOrder() : 0,
       );
       await repo.saveWithVariants(product, variants);
-      // Order page picture: uploaded when online (best effort).
-      if (product.imagePath != null) {
+      // Order page picture: uploaded when online (best effort; sync
+      // retries). Only for products shown on the page: the bucket is public.
+      if (product.imagePath != null && product.isPublic) {
         final key = await ref
             .read(productPhotosProvider)
             .upload(repo.businessId, product.id, product.imagePath!);
