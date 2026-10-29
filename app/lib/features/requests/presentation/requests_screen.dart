@@ -89,9 +89,9 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
           ),
         ),
       );
-      if (order != null && mounted) {
-        unawaited(context.push(Routes.order(order.id)));
-      }
+      // go, not push: the order lives in the Orders tab, and pushing a tab
+      // route over this root-level screen trips a navigator key assertion.
+      if (order != null && mounted) context.go(Routes.order(order.id));
     } on Exception {
       messenger.showSnackBar(SnackBar(content: Text(l10n.reqOffline)));
     }

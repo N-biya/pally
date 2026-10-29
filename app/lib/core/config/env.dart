@@ -88,9 +88,19 @@ class Env {
   final AppEnv env;
 
   bool get isProd => env == AppEnv.prod;
+
+  /// False until a real Google OAuth client is set; the button stays hidden.
+  bool get googleSignInReady =>
+      googleWebClientId.isNotEmpty &&
+      !googleWebClientId.startsWith('placeholder');
 }
 
 /// The validated [Env]; overridden in `bootstrap()`.
 final envProvider = Provider<Env>(
   (ref) => throw UnimplementedError('envProvider must be overridden'),
+);
+
+/// Whether to show "Continue with Google" (see [Env.googleSignInReady]).
+final googleSignInReadyProvider = Provider<bool>(
+  (ref) => ref.watch(envProvider).googleSignInReady,
 );

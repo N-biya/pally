@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:mocktail/mocktail.dart';
+import 'package:parchi/core/config/env.dart';
 import 'package:parchi/features/auth/data/auth_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,4 +23,5 @@ fakeAuthRepository() {
 /// Provider override list for tests that build auth screens.
 List<Override> authOverrides(MockAuthRepository repo) => [
   authRepositoryProvider.overrideWithValue(repo),
+  googleSignInReadyProvider.overrideWithValue(true),
 ];

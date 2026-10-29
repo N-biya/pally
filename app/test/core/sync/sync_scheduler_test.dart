@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +50,24 @@ void main() {
       addTearDown(s.dispose);
       expect(syncs, 1);
       expect(registered, 1);
+    });
+
+    test('polls for order requests at once and every 2 minutes', () {
+      fakeAsync((async) {
+        var polls = 0;
+        final s = SyncScheduler(
+          sync: () async => syncs++,
+          online: online.stream,
+          pending: pending.stream,
+          poll: () async => polls++,
+        );
+        expect(polls, 1);
+        async.elapse(const Duration(minutes: 4));
+        expect(polls, 3);
+        s.dispose();
+        async.elapse(const Duration(minutes: 4));
+        expect(polls, 3);
+      });
     });
 
     test('back online syncs; staying online does not', () {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:parchi/core/config/env.dart';
 import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/l10n/locale_controller.dart';
 import 'package:parchi/core/router/routes.dart';
@@ -103,31 +104,34 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       children: [
         Text(l10n.authHeadline, style: context.type.displayL),
         const SizedBox(height: AppSpace.s24),
-        ParchiButton(
-          label: l10n.authContinueGoogle,
-          variant: ParchiButtonVariant.secondary,
-          expand: true,
-          loading: _busyGoogle,
-          icon: const Icon(PhosphorIconsRegular.googleLogo),
-          onPressed: _busyEmail ? null : () => unawaited(_google()),
-        ),
-        const SizedBox(height: AppSpace.s16),
-        Row(
-          children: [
-            const Expanded(child: Divider()),
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: AppSpace.s12,
+        // Hidden until a real Google OAuth client is configured.
+        if (ref.watch(googleSignInReadyProvider)) ...[
+          ParchiButton(
+            label: l10n.authContinueGoogle,
+            variant: ParchiButtonVariant.secondary,
+            expand: true,
+            loading: _busyGoogle,
+            icon: const Icon(PhosphorIconsRegular.googleLogo),
+            onPressed: _busyEmail ? null : () => unawaited(_google()),
+          ),
+          const SizedBox(height: AppSpace.s16),
+          Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpace.s12,
+                ),
+                child: Text(
+                  l10n.authOr,
+                  style: context.type.caption.copyWith(color: t.inkMuted),
+                ),
               ),
-              child: Text(
-                l10n.authOr,
-                style: context.type.caption.copyWith(color: t.inkMuted),
-              ),
-            ),
-            const Expanded(child: Divider()),
-          ],
-        ),
-        const SizedBox(height: AppSpace.s16),
+              const Expanded(child: Divider()),
+            ],
+          ),
+          const SizedBox(height: AppSpace.s16),
+        ],
         AutofillGroup(
           child: Column(
             children: [

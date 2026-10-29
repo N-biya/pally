@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:parchi/core/l10n/l10n.dart';
 import 'package:parchi/core/theme/app_tokens.dart';
 import 'package:parchi/core/theme/app_typography.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 /// Text field (FE §3.7): label above (not floating — clearer in Urdu),
 /// filled `paperSunken`, no underline, radius 12. Errors show an icon and
-/// text, never colour alone.
-class ParchiInput extends StatelessWidget {
+/// text, never colour alone. Password fields get a show/hide eye.
+class ParchiInput extends StatefulWidget {
   const ParchiInput({
     required this.label,
     super.key,
@@ -53,7 +54,32 @@ class ParchiInput extends StatelessWidget {
   final TextStyle? style;
 
   @override
+  State<ParchiInput> createState() => _ParchiInputState();
+}
+
+class _ParchiInputState extends State<ParchiInput> {
+  bool _shown = false;
+
+  @override
   Widget build(BuildContext context) {
+    final ParchiInput(
+      :label,
+      :controller,
+      :hint,
+      :helper,
+      :error,
+      :prefixText,
+      :keyboardType,
+      :textInputAction,
+      :onChanged,
+      :onSubmitted,
+      :enabled,
+      :maxLines,
+      :forceLtr,
+      :obscureText,
+      :autofillHints,
+      :style,
+    ) = widget;
     final t = context.tokens;
     final type = context.type;
     const radius = BorderRadius.all(Radius.circular(AppRadius.input));
@@ -67,7 +93,7 @@ class ParchiInput extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       maxLines: obscureText ? 1 : maxLines,
-      obscureText: obscureText,
+      obscureText: obscureText && !_shown,
       autofillHints: autofillHints,
       style: style ?? type.bodyL,
       textDirection: forceLtr ? TextDirection.ltr : null,
@@ -85,12 +111,26 @@ class ParchiInput extends StatelessWidget {
                   end: AppSpace.s8,
                 ),
                 child: Text(
-                  prefixText!,
+                  prefixText,
                   textDirection: TextDirection.ltr,
                   style: type.bodyL.copyWith(color: t.inkMuted),
                 ),
               ),
         prefixIconConstraints: const BoxConstraints(),
+        suffixIcon: obscureText
+            ? IconButton(
+                tooltip: _shown
+                    ? context.l10n.inputHidePassword
+                    : context.l10n.inputShowPassword,
+                icon: Icon(
+                  _shown
+                      ? PhosphorIconsRegular.eyeSlash
+                      : PhosphorIconsRegular.eye,
+                  color: t.inkMuted,
+                ),
+                onPressed: () => setState(() => _shown = !_shown),
+              )
+            : null,
         contentPadding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpace.s12,
           vertical: AppSpace.s12,

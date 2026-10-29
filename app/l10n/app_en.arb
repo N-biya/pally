@@ -1331,5 +1331,7 @@
   "tourPageTitle": "Your own order page",
   "tourPageBody": "Turn on your order page, share the link, and customers order without WhatsApp back-and-forth. You accept each request in More → Order requests.",
   "tourInsightsTitle": "See how you're doing",
-  "tourInsightsBody": "Insights shows revenue, best sellers, profit after expenses, and a monthly PDF report to share."
+  "tourInsightsBody": "Insights shows revenue, best sellers, profit after expenses, and a monthly PDF report to share.",
+  "inputShowPassword": "Show password",
+  "inputHidePassword": "Hide password"
 }
