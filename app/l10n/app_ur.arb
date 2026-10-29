@@ -831,5 +831,11 @@
   "tourInsightsTitle": "اپنی کارکردگی دیکھیں",
   "tourInsightsBody": "جائزہ میں آمدنی، سب سے زیادہ بکنے والی چیزیں، خرچ کے بعد منافع، اور ماہانہ PDF رپورٹ ملتی ہے۔",
   "inputShowPassword": "پاس ورڈ دکھائیں",
-  "inputHidePassword": "پاس ورڈ چھپائیں"
+  "inputHidePassword": "پاس ورڈ چھپائیں",
+  "menuCardShare": "مینو کارڈ بھیجیں",
+  "menuCardTitle": "مینو",
+  "menuCardEmpty": "یہاں دکھانے کے لیے چیزوں پر \"پیج پر دکھائیں\" آن کریں۔",
+  "menuCardScan": "آرڈر کے لیے اسکین کریں",
+  "menuCardSharePicture": "تصویر",
+  "menuCardSharePdf": "PDF"
 }

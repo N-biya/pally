@@ -1333,5 +1333,11 @@
   "tourInsightsTitle": "See how you're doing",
   "tourInsightsBody": "Insights shows revenue, best sellers, profit after expenses, and a monthly PDF report to share.",
   "inputShowPassword": "Show password",
-  "inputHidePassword": "Hide password"
+  "inputHidePassword": "Hide password",
+  "menuCardShare": "Share menu card",
+  "menuCardTitle": "Menu",
+  "menuCardEmpty": "Turn on \"Shown on page\" for products to list them here.",
+  "menuCardScan": "Scan to order",
+  "menuCardSharePicture": "Picture",
+  "menuCardSharePdf": "PDF"
 }

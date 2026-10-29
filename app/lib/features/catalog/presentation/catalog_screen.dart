@@ -54,6 +54,11 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
         title: Text(l10n.catalogTitle),
         actions: [
           IconButton(
+            tooltip: l10n.menuCardShare,
+            icon: const Icon(PhosphorIconsRegular.shareNetwork),
+            onPressed: () => unawaited(context.push(Routes.menuCard)),
+          ),
+          IconButton(
             tooltip: l10n.catalogShowArchived,
             isSelected: showArchived,
             icon: const Icon(PhosphorIconsRegular.archive),

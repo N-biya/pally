@@ -65,6 +65,7 @@ abstract final class Routes {
   static String product(String productId) => '$catalog/$productId';
   static String recipe(String productId) => '$catalog/$productId/recipe';
   static const shoppingList = '/shopping';
+  static const menuCard = '/menu-card';
 
   /// Id segment meaning "create a new one" (`/catalog/new`,
   /// `/customers/new/edit`).
