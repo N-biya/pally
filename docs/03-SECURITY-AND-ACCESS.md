@@ -46,7 +46,8 @@ Parchi stores **other people's personal data** (customer names, phone numbers, h
 | Secure email change (confirm both addresses) | On |
 | JWT expiry | 3600 s (default); refresh token rotation On; reuse interval default |
 | Allowed redirect URLs | `parchi://app/auth/callback`, `parchi://app/auth/reset` only (set in `supabase/config.toml`, applied with `supabase config push`) |
-| Rate limits | Defaults (sign-in and email-send limits) |
+| Rate limits | Sign-in default; email sends 30/hour |
+| Email sender | Custom SMTP via the owner's Gmail (`smtp.gmail.com:465`, sender "Pally"); the Gmail **app password** lives only in `supabase/.env.local` as `SMTP_PASS` and Supabase's secret store. Revoke at myaccount.google.com/apppasswords. Move to a domain sender before Play launch. |
 | Anonymous sign-ins | Off |
 | Sign-ups | On (anyone can create a business) |
 
