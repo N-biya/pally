@@ -21,3 +21,13 @@ List<MenuCardLine> menuCardLines(
             : '${formatMoney(e.minPaisa)}–${formatAmount(e.maxPaisa)}',
       ),
 ];
+
+/// A sticker on the card: an emoji at a fraction (0–1) of its width and
+/// height, so it stays put however big the card is drawn.
+typedef MenuSticker = ({String emoji, double x, double y});
+
+/// Stickers the seller can put on the card.
+const menuStickerChoices = [
+  '🎂', '🧁', '🍰', '🍪', '🍩', '🥮', '🍛', '🥘', //
+  '🌙', '⭐', '✨', '🎉', '🎁', '💖', '🌸', '🔥',
+];

@@ -1356,5 +1356,11 @@
   "winBackSent": "Opened — open again",
   "winBackNext": "Next",
   "winBackDone": "{count, plural, =0{All done. No messages opened.} =1{All done! 1 message opened.} other{All done! {count} messages opened.}}",
-  "@winBackDone": {"placeholders": {"count": {"type": "int"}}}
+  "@winBackDone": {"placeholders": {"count": {"type": "int"}}},
+  "menuCardColours": "Colours",
+  "menuCardYours": "Your colours",
+  "menuCardHeadline": "Headline (optional)",
+  "menuCardHeadlineHint": "e.g. Eid special",
+  "menuCardStickers": "Stickers",
+  "menuCardStickersHint": "Tap one to add. Drag it on the card to move it; tap it there to remove it."
 }

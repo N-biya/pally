@@ -20,7 +20,7 @@ void main() {
     ('ur', 'سویٹ ٹوتھ بیکس'),
   ]) {
     testWidgets('menu card $lang', (tester) async {
-      tester.view.physicalSize = const Size(400, 720);
+      tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await pumpThemed(
@@ -33,6 +33,8 @@ void main() {
               businessName: name,
               lines: menuCardLines(sampleMenu(), languageCode: lang),
               pageUrl: 'https://pally.pages.dev/sweet-tooth',
+              headline: lang == 'ur' ? 'عید اسپیشل' : 'Eid special',
+              stickers: const [(emoji: '🌙', x: .95, y: .3)],
             ),
           ),
         ),

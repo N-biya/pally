@@ -156,7 +156,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(opened.single.host, 'www.google.com');
     expect(opened.single.queryParameters['query'], 'House 12, DHA');
-    await tester.tap(find.text('Send on WhatsApp'));
+    // No templates in this test: falls back to the plain chat. The
+    // template lookup hits Drift, so let real time pass.
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Send on WhatsApp'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
     await tester.pumpAndSettle();
     expect(opened.last.toString(), 'https://wa.me/923001234567');
   });

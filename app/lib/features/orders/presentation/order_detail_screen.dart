@@ -17,6 +17,7 @@ import 'package:parchi/core/widgets/status_stamp.dart';
 import 'package:parchi/core/widgets/whatsapp_button.dart';
 import 'package:parchi/features/capture/application/review_seed.dart';
 import 'package:parchi/features/capture/presentation/widgets/voice_note_player.dart';
+import 'package:parchi/features/messages/application/order_messages.dart';
 import 'package:parchi/features/messages/presentation/order_messages_panel.dart';
 import 'package:parchi/features/orders/application/order_detail.dart';
 import 'package:parchi/features/orders/application/orders_feed.dart';
@@ -187,6 +188,21 @@ class _Footer extends ConsumerWidget {
   final OrderEntry entry;
   final ContactLauncher launcher;
 
+  /// Opens the chat with the message this status calls for already typed
+  /// (logged like any message); a plain chat only if there's none.
+  Future<void> _whatsApp(WidgetRef ref, String phone) async {
+    final kind = suggestedKind(entry.order, paidPaisa: entry.view.paidPaisa);
+    var sent = false;
+    try {
+      sent =
+          kind != null &&
+          await sendOrderMessage(ref, orderId: entry.order.id, kind: kind);
+    } on Object {
+      // Never leave the button dead: fall back to the plain chat.
+    }
+    if (!sent) await launcher.whatsApp(phone);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -209,7 +225,7 @@ class _Footer extends ConsumerWidget {
                 Expanded(
                   child: WhatsAppButton(
                     expand: true,
-                    onPressed: () => unawaited(launcher.whatsApp(phone)),
+                    onPressed: () => unawaited(_whatsApp(ref, phone)),
                   ),
                 ),
               if (phone != null && next != null)
