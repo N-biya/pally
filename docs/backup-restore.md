@@ -1,6 +1,6 @@
 # Backups and restore (SEC-03)
 
-The `.github/workflows/backup.yml` workflow runs every Sunday at 02:30 Karachi time, and can also be run by hand.
+The `.github/workflows/backup.yml` workflow runs by hand only. Its weekly schedule is off because this repository is public, which makes workflow artifacts downloadable by other GitHub users. Move the output to private storage before turning the schedule back on.
 
 1. `pg_dump` 17, matching the hosted Postgres 17.11, dumps the `public`, `auth` and `storage` schemas in custom format.
 2. The dump is piped straight into `age`, encrypted to the backup public key.
@@ -19,7 +19,7 @@ Payment-proof image files are not in the dump; `storage` holds only their metada
 2. Add two GitHub repository secrets:
    - `BACKUP_AGE_RECIPIENT`: the `age1…` public key.
    - `SUPABASE_DB_URL`: in the Supabase dashboard, go to Connect → Session pooler and copy the URI with the database password filled in.
-3. Actions → *Weekly encrypted backup* → **Run workflow**. Check that an artifact named `backup-<run id>` appears.
+3. Actions → *Encrypted backup* → **Run workflow**. Check that an artifact named `backup-<run id>` appears.
 
 ## Restore
 ```bash
@@ -51,5 +51,5 @@ select count(*) from auth.users;
 Then run `supabase/tests/rls_security_test.sql` against the restored database. It must end with `ALL SECURITY TESTS PASSED`.
 
 ## Status
-- Workflow written. It is inactive until the repo is on GitHub and the two secrets are set.
+- Workflow written. It has not run successfully yet: the schedule is off (see the top of this page) and the two secrets are needed.
 - **The restore test has not been done yet.** The acceptance criteria ask for one restore on a local Supabase, which needs Docker, and this machine doesn't use Docker. Do the rehearsal (step 3a) once on a machine with Docker, or into a spare free Supabase project, then record the date here.

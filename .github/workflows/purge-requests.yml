@@ -15,9 +15,14 @@ jobs:
     steps:
       - name: Call purge-requests
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: https://vphvigmjdmyzyspewklf.supabase.co   # public, same as web/order-page/config.js
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
+          # Forks and fresh clones have no secret: say so instead of failing.
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::warning::CRON_SECRET is not set, so nothing was purged"
+            exit 0
+          fi
           curl --fail --silent --show-error --retry 3 --retry-delay 10 \
             -X POST -H "x-cron-secret: $CRON_SECRET" \
             "$SUPABASE_URL/functions/v1/purge-requests"

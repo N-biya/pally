@@ -95,8 +95,8 @@ $sb = 'E:\tools\supabase-cli\node_modules\.bin\supabase.cmd'
 
 Never commit the service-role key, DB password or API keys; `app/env/*.json` (except `example.json`) is git-ignored.
 
-CI (`.github/workflows/`) runs analyze, format, tests, function tests, the security suite on a throwaway Supabase stack, and gitleaks; `keep-alive.yml` stops the free project pausing; `backup.yml` makes weekly encrypted backups ([`docs/backup-restore.md`](docs/backup-restore.md)).
+CI (`.github/workflows/`) runs analyze, format, tests, function tests, the security suite on a throwaway Supabase stack, and gitleaks; `keep-alive.yml` stops the free project pausing; `purge-requests.yml` removes old order-page requests daily; `backup.yml` makes an encrypted backup when run by hand ([`docs/backup-restore.md`](docs/backup-restore.md)).
 
 ## Status
 
-Phases 1–4 are built (see [`docs/05-FEATURE-TICKETS.md`](docs/05-FEATURE-TICKETS.md)); the remaining release steps (beta with real sellers, Play Store listing) need the owner. Phase 6 — a customer order page with payment-integrity and security work — is planned in the docs.
+Phases 1–4 are built (see [`docs/05-FEATURE-TICKETS.md`](docs/05-FEATURE-TICKETS.md)); the remaining release steps (beta with real sellers, Play Store listing) need the owner. The customer order page (menu, basket, order requests and status) is built too; its code is in `web/order-page/` and `supabase/functions/`.

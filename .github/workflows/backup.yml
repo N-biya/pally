@@ -1,4 +1,4 @@
-name: Weekly encrypted backup
+name: Encrypted backup
 
 # SEC-03 (ARCH §12, SEC §8): pg_dump → age-encrypted → workflow artifact,
 # kept 30 days. The dump never touches disk unencrypted outside the
@@ -8,9 +8,9 @@ name: Weekly encrypted backup
 #   SUPABASE_DB_URL    session-pooler connection string with password
 #                      (Dashboard → Connect → Session pooler)
 #   BACKUP_AGE_RECIPIENT  age public key (age1…); private key stays offline
+# Runs by hand only. This repo is public, and so are its workflow artifacts,
+# so the weekly schedule stays off until backups go to private storage.
 on:
-  schedule:
-    - cron: "30 21 * * 6"   # Sunday 02:30 Karachi
   workflow_dispatch:
 
 permissions:

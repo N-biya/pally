@@ -15,7 +15,7 @@ jobs:
     steps:
       - name: Ping keep-alive function
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: https://vphvigmjdmyzyspewklf.supabase.co   # public, same as web/order-page/config.js
         run: |
           curl --fail --silent --show-error --retry 3 --retry-delay 10 \
             "$SUPABASE_URL/functions/v1/keep-alive"
