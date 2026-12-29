@@ -175,7 +175,8 @@ export const supabasePublicStore = (db: SupabaseClient): PublicStore => ({
   },
   async saveProof(row, bytes, contentType, claimedPaisa) {
     const ext = contentType === "image/webp" ? "webp" : "jpg";
-    const path = `${row.businessId}/${row.requestId}/${crypto.randomUUID()}.${ext}`;
+    const path =
+      `${row.businessId}/${row.requestId}/${crypto.randomUUID()}.${ext}`;
     const up = await db.storage.from("request-proofs").upload(path, bytes, {
       contentType,
       upsert: false,

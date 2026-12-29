@@ -2,7 +2,10 @@ import { HttpError } from "./errors.ts";
 
 /** Counts one AI call and reports the day's total and the limit. */
 export interface QuotaStore {
-  use(businessId: string, day: string): Promise<{ used: number; quota: number }>;
+  use(
+    businessId: string,
+    day: string,
+  ): Promise<{ used: number; quota: number }>;
 }
 
 /** The Asia/Karachi calendar day (UTC+5, no DST) as `YYYY-MM-DD`. */

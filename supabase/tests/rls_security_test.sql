@@ -109,7 +109,7 @@ insert into ingredients (id, business_id, name, unit, created_at, updated_at)
 
 -- 1. Onboarding RPC --------------------------------------------------------
 select rls_test.must_count(
-  'select count(*) from message_templates', 18, 'A got 18 default templates');
+  'select count(*) from message_templates', 21, 'A got 21 default templates');
 select rls_test.must_fail(
   $$select public.create_business(gen_random_uuid(), 'Second', 'other')$$,
   'second business for the same user');
@@ -147,7 +147,7 @@ select rls_test.must_count(
 select rls_test.must_count(
   'select count(*) from business_members where business_id = (select biz_a from rls_test.ids)', 0,
   'B reads A''s memberships');
-select rls_test.must_count('select count(*) from message_templates', 18, 'B sees only own templates');
+select rls_test.must_count('select count(*) from message_templates', 21, 'B sees only own templates');
 
 -- 3. B cannot insert into A's business, in every table ----------------------
 select rls_test.must_fail($$insert into products (id, business_id, name, created_at, updated_at)

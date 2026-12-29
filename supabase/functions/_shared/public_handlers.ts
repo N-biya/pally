@@ -39,12 +39,17 @@ async function wrap(
   body: (cors: Record<string, string>) => Promise<Response>,
 ): Promise<Response> {
   const cors = corsHeaders(req, d.origins);
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: cors });
+  }
   if (req.method !== method) return publicFail("not_found", cors);
   const started = d.now().getTime();
   try {
     const res = await body(cors);
-    d.log("public", { status: res.status, latencyMs: d.now().getTime() - started });
+    d.log("public", {
+      status: res.status,
+      latencyMs: d.now().getTime() - started,
+    });
     return res;
   } catch (e) {
     const code = e instanceof PublicHttpError ? e.code : "internal";
@@ -62,7 +67,9 @@ async function limit(d: PublicDeps, key: string, max: number, secs: number) {
 /** A business that takes page traffic; unknown and disabled look the same. */
 async function liveBusiness(d: PublicDeps, slug: string | null) {
   if (!slug || !SLUG.test(slug)) throw new PublicHttpError("not_found");
-  if (!(await d.store.globalEnabled())) throw new PublicHttpError("unavailable");
+  if (!(await d.store.globalEnabled())) {
+    throw new PublicHttpError("unavailable");
+  }
   const b = await d.store.businessBySlug(slug);
   if (!b || !b.enabled) throw new PublicHttpError("not_found");
   return b;
@@ -84,30 +91,38 @@ export const menu = (req: Request, d: PublicDeps) =>
     }
     const paused = b.pausedUntil !== null && b.pausedUntil > now;
     d.log("public-menu", { businessId: b.id });
-    return publicJson({
-      business: {
-        name: b.name,
-        intro: typeof b.settings.intro === "string" ? b.settings.intro.slice(0, 140) : "",
-        whatsappPhone: b.whatsappPhone,
-        deliveryChargePaisa: b.deliveryChargePaisa,
+    return publicJson(
+      {
+        business: {
+          name: b.name,
+          intro: typeof b.settings.intro === "string"
+            ? b.settings.intro.slice(0, 140)
+            : "",
+          whatsappPhone: b.whatsappPhone,
+          deliveryChargePaisa: b.deliveryChargePaisa,
+        },
+        paused,
+        pausedUntil: paused ? b.pausedUntil!.toISOString() : null,
+        products,
+        days: openDays(now, b.settings, (day) => counts.get(day) ?? 0),
       },
-      paused,
-      pausedUntil: paused ? b.pausedUntil!.toISOString() : null,
-      products,
-      days: openDays(now, b.settings, (day) => counts.get(day) ?? 0),
-    }, 200, { ...cors, "cache-control": "public, max-age=60" });
+      200,
+      { ...cors, "cache-control": "public, max-age=60" },
+    );
   });
 
 // public-order (WEB-04) ------------------------------------------------------
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const OrderInput = z.object({
   slug: z.string().max(32),
-  items: z.array(z.object({
-    productId: z.string().uuid(),
-    variantId: z.string().uuid().optional(),
-    qty: z.number().int().min(1).max(999),
-    note: z.string().max(120).optional(),
-  }).strict()).min(1).max(30),
+  items: z.array(
+    z.object({
+      productId: z.string().uuid(),
+      variantId: z.string().uuid().optional(),
+      qty: z.number().int().min(1).max(999),
+      note: z.string().max(120).optional(),
+    }).strict(),
+  ).min(1).max(30),
   deliveryType: z.enum(["delivery", "pickup"]),
   deliveryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   windowStart: hhmm.optional(),
@@ -159,7 +174,9 @@ export const order = (req: Request, d: PublicDeps) =>
     const lines = o.items.map((i) => {
       const p = products.get(i.productId);
       if (!p) throw new PublicHttpError("invalid_input");
-      const v = i.variantId ? p.variants.find((x) => x.id === i.variantId) : undefined;
+      const v = i.variantId
+        ? p.variants.find((x) => x.id === i.variantId)
+        : undefined;
       if (p.variants.length > 0 ? !v : i.variantId !== undefined) {
         throw new PublicHttpError("invalid_input");
       }
@@ -176,7 +193,9 @@ export const order = (req: Request, d: PublicDeps) =>
       };
     });
     const subtotalPaisa = lines.reduce((s, l) => s + l.linePaisa, 0);
-    const deliveryPaisa = o.deliveryType === "delivery" ? b.deliveryChargePaisa : 0;
+    const deliveryPaisa = o.deliveryType === "delivery"
+      ? b.deliveryChargePaisa
+      : 0;
 
     const problem = dateProblem(
       o.deliveryDate,
@@ -205,26 +224,40 @@ export const order = (req: Request, d: PublicDeps) =>
         qty,
         note: note ?? null,
       })),
-      priced: { lines, subtotalPaisa, deliveryPaisa, totalPaisa: subtotalPaisa + deliveryPaisa },
+      priced: {
+        lines,
+        subtotalPaisa,
+        deliveryPaisa,
+        totalPaisa: subtotalPaisa + deliveryPaisa,
+      },
       customerNote: o.customerNote || null,
     }, await sha256Hex(token));
     d.log("public-order", { businessId: b.id, status: "created" });
-    return publicJson({
-      requestNumber,
-      statusToken: token,
-      totalPaisa: subtotalPaisa + deliveryPaisa,
-      whatsappPhone: b.whatsappPhone,
-    }, 201, cors);
+    return publicJson(
+      {
+        requestNumber,
+        statusToken: token,
+        totalPaisa: subtotalPaisa + deliveryPaisa,
+        whatsappPhone: b.whatsappPhone,
+      },
+      201,
+      cors,
+    );
   });
 
 // order-status (WEB-07) ------------------------------------------------------
-async function requestForToken(d: PublicDeps, token: unknown): Promise<StatusRow> {
+async function requestForToken(
+  d: PublicDeps,
+  token: unknown,
+): Promise<StatusRow> {
   if (typeof token !== "string" || !/^[A-Za-z0-9_-]{22}$/.test(token)) {
     throw new PublicHttpError("not_found");
   }
   const row = await d.store.requestByTokenHash(await sha256Hex(token));
   if (!row) throw new PublicHttpError("not_found");
-  if (row.closedAt && d.now().getTime() - row.closedAt.getTime() > STATUS_TTL_MS) {
+  if (
+    row.closedAt && d.now().getTime() - row.closedAt.getTime() > STATUS_TTL_MS
+  ) {
     throw new PublicHttpError("not_found");
   }
   return row;
@@ -240,19 +273,24 @@ export const status = (req: Request, d: PublicDeps) =>
       throw new PublicHttpError("not_found");
     }
     const r = await requestForToken(d, token);
-    return publicJson({
-      requestNumber: r.requestNumber,
-      status: r.status,
-      businessName: r.businessName,
-      deliveryType: r.deliveryType,
-      deliveryDate: r.deliveryDate,
-      priced: r.priced,
-      hasProof: r.hasProof,
-    }, 200, { ...cors, "cache-control": "no-store" });
+    return publicJson(
+      {
+        requestNumber: r.requestNumber,
+        status: r.status,
+        businessName: r.businessName,
+        deliveryType: r.deliveryType,
+        deliveryDate: r.deliveryDate,
+        priced: r.priced,
+        hasProof: r.hasProof,
+      },
+      200,
+      { ...cors, "cache-control": "no-store" },
+    );
   });
 
 // public-proof (WEB-05) ------------------------------------------------------
-const isJpeg = (b: Uint8Array) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+const isJpeg = (b: Uint8Array) =>
+  b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 const isWebp = (b: Uint8Array) =>
   String.fromCharCode(...b.slice(0, 4)) === "RIFF" &&
   String.fromCharCode(...b.slice(8, 12)) === "WEBP";
@@ -268,18 +306,25 @@ export const proof = (req: Request, d: PublicDeps) =>
     }
     await limit(d, await ipKey(req, d.now()), 10, 3600);
     const row = await requestForToken(d, req.headers.get("x-status-token"));
-    if (row.status !== "new" || row.hasProof) throw new PublicHttpError("not_found");
+    if (row.status !== "new" || row.hasProof) {
+      throw new PublicHttpError("not_found");
+    }
     const declared = Number(req.headers.get("content-length") ?? "0");
-    if (declared > MAX_PROOF_BYTES) throw new PublicHttpError("payload_too_large");
+    if (declared > MAX_PROOF_BYTES) {
+      throw new PublicHttpError("payload_too_large");
+    }
     const bytes = new Uint8Array(await req.arrayBuffer());
-    if (bytes.byteLength > MAX_PROOF_BYTES) throw new PublicHttpError("payload_too_large");
+    if (bytes.byteLength > MAX_PROOF_BYTES) {
+      throw new PublicHttpError("payload_too_large");
+    }
     if (!(type === "image/jpeg" ? isJpeg(bytes) : isWebp(bytes))) {
       throw new PublicHttpError("unsupported_media");
     }
     const claimedRaw = req.headers.get("x-claimed-paisa");
-    const claimed = claimedRaw && /^\d{1,9}$/.test(claimedRaw) && Number(claimedRaw) > 0
-      ? Number(claimedRaw)
-      : null;
+    const claimed =
+      claimedRaw && /^\d{1,9}$/.test(claimedRaw) && Number(claimedRaw) > 0
+        ? Number(claimedRaw)
+        : null;
     try {
       await d.store.saveProof(row, bytes, type, claimed);
     } catch {

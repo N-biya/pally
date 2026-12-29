@@ -58,8 +58,7 @@ function backend(over: Partial<PublicBusiness> = {}) {
   let globalOn = true;
   const store: PublicStore = {
     globalEnabled: () => Promise.resolve(globalOn),
-    businessBySlug: (s) =>
-      Promise.resolve(s === "bia-bakes" ? business : null),
+    businessBySlug: (s) => Promise.resolve(s === "bia-bakes" ? business : null),
     publicProducts: () => Promise.resolve(products),
     bookings: (_b, day) => Promise.resolve(day === "2026-10-27" ? 3 : 0),
     hit: (k, max) => {
@@ -127,7 +126,8 @@ const post = (url: string, body: unknown, headers: HeadersInit = {}) =>
   });
 const placeOrder = (b: ReturnType<typeof backend>, body: unknown, bot = true) =>
   order(post("https://f/public-order", body), b.deps(bot));
-const codeOf = async (r: Response) => ((await r.json()) as { code: string }).code;
+const codeOf = async (r: Response) =>
+  ((await r.json()) as { code: string }).code;
 
 Deno.test("capacity: notice, cutoff, closed days, full days", () => {
   assertEquals(earliestDay(now, {}), "2026-10-24");
@@ -140,8 +140,14 @@ Deno.test("capacity: notice, cutoff, closed days, full days", () => {
     "closed",
   );
   // 26 Oct 2026 is a Monday.
-  assertEquals(dateProblem("2026-10-26", now, { closedWeekdays: [1] }, 0), "closed");
-  assertEquals(dateProblem("2026-10-26", now, { maxPerDay: 2 }, 2), "slot_full");
+  assertEquals(
+    dateProblem("2026-10-26", now, { closedWeekdays: [1] }, 0),
+    "closed",
+  );
+  assertEquals(
+    dateProblem("2026-10-26", now, { maxPerDay: 2 }, 2),
+    "slot_full",
+  );
   const days = openDays(now, { closedWeekdays: [7] }, () => 0, 7);
   assert(!days.some((d) => d.date === "2026-10-25"), "Sunday closed");
 });
@@ -155,7 +161,9 @@ Deno.test("phones normalise to E.164 Pakistani mobiles", () => {
 Deno.test("menu: public fields only, cached, CORS for the page origin", async () => {
   const b = backend();
   const res = await menu(
-    new Request("https://f/public-menu?slug=bia-bakes", { headers: { origin: ORIGIN } }),
+    new Request("https://f/public-menu?slug=bia-bakes", {
+      headers: { origin: ORIGIN },
+    }),
     b.deps(),
   );
   assertEquals(res.status, 200);
@@ -166,9 +174,11 @@ Deno.test("menu: public fields only, cached, CORS for the page origin", async ()
   assertEquals(body.products.length, 2);
   assertEquals(body.paused, false);
   assert(!JSON.stringify(body).includes("biz-1"), "no internal business id");
-  assert(body.days.some((d: { date: string; full: boolean }) =>
-    d.date === "2026-10-27" && d.full
-  ));
+  assert(
+    body.days.some((d: { date: string; full: boolean }) =>
+      d.date === "2026-10-27" && d.full
+    ),
+  );
 });
 
 Deno.test("menu: unknown and disabled slugs look the same", async () => {
@@ -216,21 +226,66 @@ Deno.test("order: priced on the server; tampered prices ignored", async () => {
 });
 
 Deno.test("order: every rejection in SEC §11.9", async () => {
-  const cases: [string, unknown, string, (b: ReturnType<typeof backend>) => void][] = [
+  const cases: [
+    string,
+    unknown,
+    string,
+    (b: ReturnType<typeof backend>) => void,
+  ][] = [
     ["no bot token", goodOrder, "bot_check_failed", () => {}],
-    ["unknown slug", { ...goodOrder, slug: "nobody-here" }, "not_found", () => {}],
-    ["hidden product", {
-      ...goodOrder,
-      items: [{ productId: "44444444-4444-4444-8444-444444444444", qty: 1 }],
-    }, "invalid_input", () => {}],
-    ["variant missing", { ...goodOrder, items: [{ productId: P1, qty: 1 }] }, "invalid_input", () => {}],
-    ["full day", { ...goodOrder, deliveryDate: "2026-10-27" }, "slot_full", () => {}],
-    ["past day", { ...goodOrder, deliveryDate: "2026-10-20" }, "too_soon", () => {}],
+    [
+      "unknown slug",
+      { ...goodOrder, slug: "nobody-here" },
+      "not_found",
+      () => {},
+    ],
+    [
+      "hidden product",
+      {
+        ...goodOrder,
+        items: [{ productId: "44444444-4444-4444-8444-444444444444", qty: 1 }],
+      },
+      "invalid_input",
+      () => {},
+    ],
+    [
+      "variant missing",
+      { ...goodOrder, items: [{ productId: P1, qty: 1 }] },
+      "invalid_input",
+      () => {},
+    ],
+    [
+      "full day",
+      { ...goodOrder, deliveryDate: "2026-10-27" },
+      "slot_full",
+      () => {},
+    ],
+    [
+      "past day",
+      { ...goodOrder, deliveryDate: "2026-10-20" },
+      "too_soon",
+      () => {},
+    ],
     ["no consent", { ...goodOrder, consent: false }, "invalid_input", () => {}],
     ["unknown field", { ...goodOrder, admin: true }, "invalid_input", () => {}],
-    ["bad phone", { ...goodOrder, customerPhone: "12345" }, "invalid_input", () => {}],
-    ["delivery without address", { ...goodOrder, addressText: undefined }, "invalid_input", () => {}],
-    ["qty 0", { ...goodOrder, items: [{ productId: P2, qty: 0 }] }, "invalid_input", () => {}],
+    [
+      "bad phone",
+      { ...goodOrder, customerPhone: "12345" },
+      "invalid_input",
+      () => {},
+    ],
+    [
+      "delivery without address",
+      { ...goodOrder, addressText: undefined },
+      "invalid_input",
+      () => {},
+    ],
+    [
+      "qty 0",
+      { ...goodOrder, items: [{ productId: P2, qty: 0 }] },
+      "invalid_input",
+      () => {},
+    ],
     ["global off", goodOrder, "unavailable", (b) => b.setGlobal(false)],
   ];
   for (const [label, body, code, setup] of cases) {
@@ -243,7 +298,10 @@ Deno.test("order: every rejection in SEC §11.9", async () => {
   const paused = backend({ pausedUntil: new Date("2026-10-30T00:00:00Z") });
   assertEquals(await codeOf(await placeOrder(paused, goodOrder)), "paused");
   const disabled = backend({ enabled: false });
-  assertEquals(await codeOf(await placeOrder(disabled, goodOrder)), "not_found");
+  assertEquals(
+    await codeOf(await placeOrder(disabled, goodOrder)),
+    "not_found",
+  );
   const big = await placeOrder(backend(), "x".repeat(17 * 1024));
   assertEquals(big.status, 413);
 });
@@ -252,13 +310,22 @@ Deno.test("order: per-phone and per-IP rate limits", async () => {
   const b = backend({ settings: {} });
   const codes: number[] = [];
   // A rejected try (closed day) doesn't count against the phone.
-  codes.push((await placeOrder(b, { ...goodOrder, deliveryDate: "2020-01-01" })).status);
-  for (let i = 0; i < 11; i++) codes.push((await placeOrder(b, goodOrder)).status);
+  codes.push(
+    (await placeOrder(b, { ...goodOrder, deliveryDate: "2020-01-01" })).status,
+  );
+  for (let i = 0; i < 11; i++) {
+    codes.push((await placeOrder(b, goodOrder)).status);
+  }
   assertEquals(codes, [409, ...Array(10).fill(201), 429]);
   const c = backend({ settings: {} });
   const ip: number[] = [];
   for (let i = 0; i < 31; i++) {
-    ip.push((await placeOrder(c, { ...goodOrder, customerPhone: `030012345${String(i).padStart(2, "0")}` })).status);
+    ip.push(
+      (await placeOrder(c, {
+        ...goodOrder,
+        customerPhone: `030012345${String(i).padStart(2, "0")}`,
+      })).status,
+    );
   }
   assertEquals(ip.at(-1), 429);
 });
@@ -275,13 +342,18 @@ Deno.test("logs never contain customer details", async () => {
 Deno.test("status: by token only; random tokens not found; expires", async () => {
   const b = backend();
   const { statusToken } = await (await placeOrder(b, goodOrder)).json();
-  const ask = (t: string) => status(post("https://f/order-status", { t }), b.deps());
+  const ask = (t: string) =>
+    status(post("https://f/order-status", { t }), b.deps());
   const ok = await ask(statusToken);
   assertEquals(ok.status, 200);
   const body = await ok.text();
-  for (const pii of ["1234567", "DHA", "Sana"]) assert(!body.includes(pii), pii);
+  for (const pii of ["1234567", "DHA", "Sana"]) {
+    assert(!body.includes(pii), pii);
+  }
   for (let i = 0; i < 10_000; i++) {
-    const t = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
+    const t = btoa(
+      String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))),
+    )
       .replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
     // Bypass the IP limit for the bulk check: ask the store directly.
     assertEquals(await b.store.requestByTokenHash(await sha256Hex(t)), null);
@@ -300,13 +372,20 @@ Deno.test("proof: type, size, magic bytes, single use", async () => {
       new Request("https://f/public-proof", {
         method: "POST",
         body: bytes as unknown as BodyInit,
-        headers: { "content-type": type, "x-status-token": token, origin: ORIGIN },
+        headers: {
+          "content-type": type,
+          "x-status-token": token,
+          origin: ORIGIN,
+        },
       }),
       b.deps(),
     );
   assertEquals((await send(jpeg, "image/png")).status, 415);
   assertEquals((await send(new Uint8Array([1, 2, 3, 4]))).status, 415);
-  assertEquals((await send(new Uint8Array(2 * 1024 * 1024 + 1).fill(0xff))).status, 413);
+  assertEquals(
+    (await send(new Uint8Array(2 * 1024 * 1024 + 1).fill(0xff))).status,
+    413,
+  );
   assertEquals((await send(jpeg, "image/jpeg", "x".repeat(22))).status, 404);
   assertEquals((await send(jpeg)).status, 201);
   assertEquals((await send(jpeg)).status, 404, "second use rejected");
